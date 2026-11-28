@@ -1,0 +1,10 @@
+{
+  "name": "EchinoAI",
+  "short_name": "EchinoAI",
+  "description": "Hydatid cyst staging with evidence and uncertainty, plus VEYRA follow-up monitoring.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F6EFE4",
+  "theme_color": "#1E3A2B",
+  "icons": [{ "src": "favicon.png", "sizes": "128x128", "type": "image/png" }]
+}

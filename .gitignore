@@ -13,3 +13,4 @@ android/local.properties
 
 # ever-learning scan memory (patient-derived, never commit)
 memory_store/
+logs/echinoai.db
