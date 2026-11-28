@@ -21,7 +21,7 @@ function Highlight({ text, signs }) {
   return <div className="report">{out}</div>
 }
 
-export default function StagePage({ meta, onMonitor }) {
+export default function StagePage({ meta }) {
   const [scan, setScan] = useState('Ultrasound')
   const [report, setReport] = useState('')
   const [size, setSize] = useState('')
@@ -107,7 +107,7 @@ export default function StagePage({ meta, onMonitor }) {
             <input ref={fileRef} type="file" accept="image/*,.dcm,application/dicom" hidden onChange={e => onFile(e.target.files[0])} />
           </div>
           <div className="field">
-            <span className="lbl">VEYRA device report <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(PDF from the wearer's VEYRA, optional)</span></span>
+            <span className="lbl">VEYRA device report <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(PDF the patient brought from their VEYRA wearable, optional)</span></span>
             <div className="drop" role="button" tabIndex={0} onClick={() => devRef.current?.click()}
               onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && devRef.current?.click()}
               onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); onDevice(e.dataTransfer.files[0]) }}>
@@ -170,7 +170,6 @@ export default function StagePage({ meta, onMonitor }) {
         {res && <Details res={res} text={shown.report} scan={shown.scan} />}
         {(img || imgErr) && <ImageCard img={img} err={imgErr} res={res} />}
         {res && <Signoff res={res} report={shown.report} size={shown.size} scan={shown.scan} img={img} stages={meta?.stages || []} />}
-        {res && <Stage2 res={res} report={shown.report} size={shown.size} onMonitor={onMonitor} />}
       </div>
     </>
   )
@@ -221,7 +220,7 @@ function EmptyState({ stages }) {
   const steps = [
     ['Add the case', 'Choose the scan type, paste the report, and add the scan image or the VEYRA report PDF if you have them.'],
     ['Read the answer', 'You get the WHO-IWGE stage, how sure EchinoAI is, the treatment options and the words in the report behind them.'],
-    ['Decide', 'Accept or change the stage and sign off. For high-risk cysts, start VEYRA monitoring after treatment.'],
+    ['Decide', 'Accept or change the stage and sign off. Your decision is saved and teaches EchinoAI.'],
   ]
   return (
     <>
@@ -380,47 +379,6 @@ function Details({ res, text, scan }) {
           </Card>
         </div>
       </details>
-    </>
-  )
-}
-
-function Stage2({ res, report, size, onMonitor }) {
-  const p = res.monitoring_profile
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState('')
-  if (!p) return null
-  const none = !p.risk || p.risk === 'none' || p.profile === 'follow_up_only'
-  async function start(source) {
-    setBusy(true); setErr('')
-    try {
-      const s = await api.monitorStart({ report, size_cm: size ? Number(size) : null, source })
-      if (s.started) onMonitor(s.code, source); else setErr(s.message)
-    } catch (e) { setErr(e.message) } finally { setBusy(false) }
-  }
-  return (
-    <>
-      <h2 className="section">Monitoring after treatment</h2>
-      <Card className="r1 no-print">
-        <div className="row" style={{ alignItems: 'flex-start' }}>
-          <div style={{ flex: '2 1 18rem' }}>
-            <h3>What the wearable should watch</h3>
-            <div style={{ fontFamily: 'var(--display)', fontWeight: 800, fontSize: '1.7rem', marginBottom: '.4rem' }}>
-              {p.profile.replace(/_/g, ' ')} {p.risk && p.risk !== 'none' && <span className="tag" style={{ fontSize: '.8rem', verticalAlign: 'middle' }}>{p.risk} risk</span>}
-            </div>
-            <ul style={{ margin: '0 0 .6rem', paddingLeft: '1.1rem' }}>{(p.why || []).map((w, i) => <li key={i}>{w}</li>)}</ul>
-            {!none && <div style={{ opacity: .85 }}>Watch {p.hours} h · {(p.priority || []).map(k => ({ spo2: 'SpO2', hr: 'pulse', skin_temp: 'skin temperature', motion: 'falls', gps: 'location' }[k] || k)).join(', ')} · sample every {p.sample_s} s</div>}
-            <div style={{ opacity: .85 }}>Next scan: {p.next_scan}</div>
-          </div>
-          {!none && (
-            <div style={{ flex: '1 1 14rem', display: 'grid', gap: '.5rem' }}>
-              <button type="button" className="btn primary" disabled={busy} onClick={() => start('live')}>Start VEYRA monitoring</button>
-              <button type="button" className="btn ghost" disabled={busy} onClick={() => start('demo')}>Demo playback</button>
-            </div>
-          )}
-        </div>
-        {err && <div className="note" style={{ marginTop: '.8rem' }}>{err}</div>}
-        <div className="fine" style={{ color: 'rgba(246,239,228,.7)' }}>{p.disclaimer}</div>
-      </Card>
     </>
   )
 }

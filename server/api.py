@@ -5,7 +5,6 @@ One process serves:
   /         the built website (web/dist), if it exists
 
 Start:  uvicorn server.api:app --host 0.0.0.0 --port 8000
-Env:    ECHINOAI_MQTT_HOST (default 127.0.0.1 = Mosquitto on the Pi), ECHINOAI_DB (default logs/echinoai.db)
 
 Same logic as the Streamlit app (echostage/*). Nothing here changes how a stage is decided.
 """
@@ -13,7 +12,6 @@ import csv
 import io
 import json
 import os
-import sqlite3
 import threading
 import time
 from datetime import datetime
@@ -27,20 +25,17 @@ from pydantic import BaseModel, Field
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 os.chdir(ROOT)                                   # echostage modules use repo-relative paths (logs/, models/, data/)
-os.environ.setdefault("ECHINOAI_MQTT_HOST", "127.0.0.1")
 
 from echostage.pipeline import EchoStage, MODEL_PATH, load_csv   # noqa: E402
 from echostage.rules import STAGES, PHASE                        # noqa: E402
 from echostage.continual import ReportLearner                    # noqa: E402
 from echostage.learning import ScanMemory                        # noqa: E402
 from echostage import imaging                                    # noqa: E402
-from echostage import monitor as vmon                            # noqa: E402
 from echostage import veyra_report as vreport                    # noqa: E402
 from echostage import memory_care                                # noqa: E402
 
 VERSION = "web-0.1"
 AUDIT = os.path.join("logs", "audit_log.csv")
-DB = os.environ.get("ECHINOAI_DB", os.path.join("logs", "echinoai.db"))
 WEB_DIST = os.path.join(ROOT, "web", "dist")
 
 
@@ -80,88 +75,6 @@ def model():
     return LEARNER.active()
 
 
-# ---------------- SQLite: monitoring sessions + vitals ----------------
-def db():
-    os.makedirs(os.path.dirname(DB), exist_ok=True)
-    c = sqlite3.connect(DB, check_same_thread=False)
-    c.execute("CREATE TABLE IF NOT EXISTS sessions(code TEXT PRIMARY KEY, created TEXT, profile TEXT, source TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS vitals(code TEXT, t TEXT, row TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS alerts(code TEXT, t TEXT, alert TEXT)")
-    return c
-
-
-DBC = db()
-DB_LOCK = threading.Lock()
-MONITORS = {}                                    # code → vmon.Monitor (live baselines)
-
-
-def _session(code):
-    with DB_LOCK:
-        r = DBC.execute("SELECT profile, source FROM sessions WHERE code=?", (code,)).fetchone()
-    if not r:
-        raise HTTPException(404, f"No monitoring session {code}")
-    return json.loads(r[0]), r[1]
-
-
-def _monitor(code):
-    if code not in MONITORS:
-        prof, _ = _session(code)
-        MONITORS[code] = vmon.Monitor(prof)
-    return MONITORS[code]
-
-
-def _store_reading(code, reading):
-    m = _monitor(code)
-    n_alerts = len(m.alerts)
-    reading.setdefault("t", datetime.now().strftime("%H:%M:%S"))
-    row = clean(m.ingest(reading))
-    with DB_LOCK:
-        DBC.execute("INSERT INTO vitals VALUES(?,?,?)", (code, row["t"], json.dumps(row)))
-        for a in m.alerts[n_alerts:]:
-            DBC.execute("INSERT INTO alerts VALUES(?,?,?)", (code, str(a.get("t")), json.dumps(clean(a))))
-        DBC.commit()
-    return row
-
-
-# ---------------- MQTT bridge to VEYRA (Mosquitto on the Pi) ----------------
-BRIDGE = vmon.MqttBridge(host=os.environ["ECHINOAI_MQTT_HOST"])
-
-
-def _mqtt_loop():
-    """Connect to the broker, then keep moving wearable messages into SQLite. Retries if Mosquitto is not up yet."""
-    while True:
-        if BRIDGE.client is None:
-            BRIDGE.connect()
-            if BRIDGE.client is not None:
-                with DB_LOCK:
-                    codes = [r[0] for r in DBC.execute("SELECT code FROM sessions WHERE source='live'")]
-                for c in codes:
-                    BRIDGE.watch(c)
-            else:
-                time.sleep(10)
-                continue
-        try:
-            while True:
-                m = BRIDGE.inbox.get(timeout=1)
-                topic = m.pop("_topic", "")
-                parts = topic.split("/")             # echinoai/v1/<code>/<kind>
-                if len(parts) != 4:
-                    continue
-                code, kind = parts[2], parts[3]
-                try:
-                    if kind == "vitals":
-                        _store_reading(code, m)
-                    elif kind == "alert":             # SOS / fall sent straight from the wearable
-                        _store_reading(code, dict(m, sos=m.get("sos", True)))
-                except HTTPException:
-                    pass                             # message for a code we never started: ignore
-        except Exception:
-            time.sleep(1)
-
-
-threading.Thread(target=_mqtt_loop, daemon=True).start()
-
-
 # ---------------- app ----------------
 app = FastAPI(title="EchinoAI API", version=VERSION)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -173,7 +86,7 @@ class AnalyseIn(BaseModel):
     scan_type: str = "Ultrasound"
     complication: str | None = None              # rupture / infection / biliary communication / none
     serology: str | None = None
-    device_report_id: str | None = None           # from /api/device_report (VEYRA report PDF)
+    device_report_id: str | None = None           # from /api/device_report (wearable report PDF the patient brought)
 
 
 class SignoffIn(BaseModel):
@@ -186,13 +99,6 @@ class SignoffIn(BaseModel):
     reason: str = ""
     teach_report: bool = True
     image_id: str | None = None                  # teach the scan memory too (from /api/image)
-
-
-class MonitorStartIn(BaseModel):
-    report: str
-    size_cm: float | None = None
-    procedure_planned: str | None = None
-    source: str = "live"                         # live | demo
 
 
 def _fields(size_cm, complication=None, serology=None):
@@ -218,7 +124,6 @@ def _eval():
 def health():
     s = LEARNER.summary()
     return {"ok": True, "version": VERSION, "model_version": s["active"], "n_learned": s["n_learned"],
-            "mqtt": {"host": BRIDGE.host, "connected": BRIDGE.client is not None, "error": BRIDGE.error},
             "image_models": {m: imaging.model_status(m)[1] for m in ("CT scan", "Ultrasound", "MRI")},
             "storage": _storage(s), "time": datetime.now().isoformat(timespec="seconds")}
 
@@ -247,7 +152,7 @@ def meta():
                 samples.append({"case_id": r["case_id"], "note": r.get("note", ""), "report": r["report"],
                                 "size_cm": r.get("size_cm") or None})
     return clean({"stages": STAGES, "phases": PHASE, "samples": samples, "eval": _eval(),
-                  "scenarios": vmon.SCENARIOS, "scan_types": ["Ultrasound", "CT scan", "MRI"],
+                  "scan_types": ["Ultrasound", "CT scan", "MRI"],
                   "modality_notes": getattr(imaging, "MODALITY_NOTES", {})})
 
 
@@ -255,11 +160,10 @@ def meta():
 def analyse(inp: AnalyseIn):
     with LOCK:
         res = model().analyze(inp.report, _fields(inp.size_cm, inp.complication, inp.serology))
-    res["monitoring_profile"] = vmon.monitoring_profile(res)
     res["model_version"] = LEARNER.summary()["active"]
     res["scan_type"] = inp.scan_type
     dev = DEVICE_REPORTS.get(inp.device_report_id or "")
-    if dev:                                       # VEYRA report: decision factor AROUND the stage, never the stage
+    if dev:                                       # device report: decision factor AROUND the stage, never the stage
         confirmed = bool(inp.complication and inp.complication != "none")
         res = vreport.apply_to_result(res, dev, confirmed)
         res["device"] = dict(res["device"], complication_confirmed=confirmed)
@@ -271,7 +175,7 @@ DEVICE_REPORTS = {}
 
 @app.post("/api/device_report")
 async def device_report(file: UploadFile = File(...)):
-    """VEYRA Health report PDF (downloaded from the wearer's device) -> findings for the doctor."""
+    """Report PDF that the patient downloaded from their VEYRA wearable and brought in -> findings for the doctor."""
     data = await file.read()
     if len(data) > 5 * 1024 * 1024:
         raise HTTPException(413, "Report too large (5 MB max).")
@@ -430,72 +334,6 @@ def learning_demo(n: int = 60):
 @app.get("/api/learning/demo")
 def learning_demo_status():
     return DEMO
-
-
-# ---------------- Stage 2: VEYRA monitoring ----------------
-@app.post("/api/monitor/start")
-def monitor_start(inp: MonitorStartIn):
-    with LOCK:
-        res = model().analyze(inp.report, _fields(inp.size_cm))
-    prof = vmon.monitoring_profile(res, inp.procedure_planned)
-    if not prof or prof.get("risk") in (None, "none"):
-        return clean({"started": False, "profile": prof,
-                      "message": "No wearable needed for this stage: follow-up scan reminder only."})
-    code = vmon.new_patient_code()
-    with DB_LOCK:
-        DBC.execute("INSERT INTO sessions VALUES(?,?,?,?)",
-                    (code, datetime.now().isoformat(timespec="seconds"), json.dumps(clean(prof)), inp.source))
-        DBC.commit()
-    sent = False
-    if inp.source == "live" and BRIDGE.client is not None:
-        BRIDGE.watch(code)
-        sent = BRIDGE.send_profile(code, prof)
-        if sent:   # pairing: the wearable listens here and takes the newest patient started on this Pi
-            BRIDGE.client.publish("echinoai/v1/assign", json.dumps(vmon.device_payload(prof, code), separators=(",", ":")),
-                                  qos=1, retain=True)
-    return clean({"started": True, "code": code, "profile": prof, "sent_to_device": sent,
-                  "device_payload": vmon.device_payload(prof, code),
-                  "topic": vmon.TOPIC.format(patient=code, kind="profile"), "broker": BRIDGE.host})
-
-
-@app.post("/api/monitor/{code}/demo")
-def monitor_demo(code: str, scenario: str = "stable"):
-    """Fill a session with simulated readings (labelled as demo)."""
-    _session(code)
-    MONITORS[code] = vmon.Monitor(_session(code)[0])
-    with DB_LOCK:
-        DBC.execute("DELETE FROM vitals WHERE code=?", (code,))
-        DBC.execute("DELETE FROM alerts WHERE code=?", (code,))
-        DBC.commit()
-    for r in vmon.simulate(scenario):
-        _store_reading(code, dict(r, src="demo"))
-    return monitor_get(code)
-
-
-@app.post("/api/monitor/{code}/reading")
-def monitor_reading(code: str, reading: dict):
-    """HTTP fallback for the wearable (if MQTT is not available): POST one vitals JSON."""
-    return _store_reading(code, reading)
-
-
-@app.get("/api/monitor/{code}")
-def monitor_get(code: str, last: int = 360):
-    prof, src = _session(code)
-    with DB_LOCK:
-        rows = [json.loads(r[0]) for r in DBC.execute(
-            "SELECT row FROM vitals WHERE code=? ORDER BY rowid DESC LIMIT ?", (code, last))][::-1]
-        alerts = [json.loads(r[0]) for r in DBC.execute(
-            "SELECT alert FROM alerts WHERE code=? ORDER BY rowid", (code,))]
-    level = rows[-1]["level"] if rows else "WAITING"
-    return clean({"code": code, "profile": prof, "source": src, "level": level, "readings": rows, "alerts": alerts,
-                  "mqtt_connected": BRIDGE.client is not None})
-
-
-@app.get("/api/monitor")
-def monitor_list():
-    with DB_LOCK:
-        return [{"code": r[0], "created": r[1], "source": r[2]}
-                for r in DBC.execute("SELECT code, created, source FROM sessions ORDER BY created DESC LIMIT 30")]
 
 
 # ---------------- website ----------------

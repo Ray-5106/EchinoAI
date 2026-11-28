@@ -1,7 +1,7 @@
 {
   "name": "EchinoAI",
   "short_name": "EchinoAI",
-  "description": "Hydatid cyst staging with evidence and uncertainty, plus VEYRA follow-up monitoring.",
+  "description": "Hydatid cyst staging with evidence and uncertainty.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#F6EFE4",

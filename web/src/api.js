@@ -6,7 +6,7 @@ const DEFAULT = import.meta.env.VITE_API_BASE || ''
 const FROM_URL = (() => { try { return new URLSearchParams(location.search).get('api') || '' } catch { return '' } })()
 
 // Demo mode (open the site once with ?demo, ?demo=0 turns it off): shows the extras we use in the live pitch
-// (example reports, the 58 test cases, the Learning page, monitoring playback). Doctors never need them.
+// (example reports, the 58 test cases, the Learning page). Doctors never need them.
 export const DEMO = (() => {
   try {
     const q = new URLSearchParams(location.search).get('demo')
@@ -61,8 +61,4 @@ export const api = {
   learningDemo: (n = 60) => call(`/api/learning/demo?n=${n}`, { method: 'POST' }),
   learningDemoStatus: () => call('/api/learning/demo'),
   rollback: () => call('/api/learning/rollback', { method: 'POST' }),
-  monitorStart: (b) => call('/api/monitor/start', json('POST', b)),
-  monitorDemo: (code, scenario) => call(`/api/monitor/${code}/demo?scenario=${encodeURIComponent(scenario)}`, { method: 'POST' }),
-  monitor: (code) => call(`/api/monitor/${code}`),
-  monitors: () => call('/api/monitor'),
 }

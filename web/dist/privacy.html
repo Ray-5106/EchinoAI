@@ -17,8 +17,9 @@
   <p class="muted">Last updated 28 November 2026 · Team Tech_Forge, DATANYX'26 (MJCET)</p>
 
   <p>EchinoAI is a research prototype for clinical decision support. It helps a clinician stage hydatid cysts (cystic
-  echinococcosis) from imaging reports and, for high-risk patients, links to the VEYRA research wearable. It is not a
-  medical device and does not give a diagnosis.</p>
+  echinococcosis) from imaging reports. It is not a medical device and does not give a diagnosis. EchinoAI has no
+  connection to any wearable. If a patient brings a report PDF from their own VEYRA wearable, the doctor can choose to
+  upload it.</p>
 
   <h2>Where data goes</h2>
   <p>The app and website send data only to the EchinoAI server run by our team on our own Raspberry Pi. We do not use
@@ -32,8 +33,8 @@
       300 characters of the report, the system's stage and status, the decision and the reason.</li>
     <li><b>Learning</b> (only if "Teach EchinoAI" is ticked): the report text after basic automatic de-identification and
       the confirmed stage. If chosen, a de-identified copy of the scan image.</li>
-    <li><b>Wearable monitoring</b>: a random code (for example EA-7K2QM), never a name; the monitoring profile; and the
-      readings sent by the wearable (pulse, oxygen, skin temperature, motion, and location only in an SOS).</li>
+    <li><b>VEYRA report PDF</b> (only if the doctor uploads one): read on the server to show its findings next to the
+      stage. The findings are kept in the server's memory for the last 20 uploads only and are not saved to disk.</li>
   </ul>
 
   <h2>What you should not enter</h2>

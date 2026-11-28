@@ -14,7 +14,6 @@ from echostage.rules import STAGES, PHASE
 from echostage import imaging
 from echostage.learning import ScanMemory, RETRAIN_EVERY
 from echostage.continual import ReportLearner, RETRAIN_EVERY as REPORT_RETRAIN_EVERY
-from echostage import monitor as vmon
 from echostage.synthetic import generate_new_hospital
 
 st.set_page_config(page_title="EchinoAI - Hydatid Cyst Staging", page_icon="assets/favicon.png",
@@ -207,13 +206,6 @@ def get_memory():
 @st.cache_resource
 def get_learner():
     return ReportLearner(base=get_model())
-
-
-@st.cache_resource
-def get_bridge():
-    b = vmon.MqttBridge()
-    b.connect()
-    return b
 
 
 @st.cache_data
@@ -485,123 +477,6 @@ if not res:
                     f'{PHASE.get(s, "undetermined")}</span></div>' for s in STAGES)
     md(f'<div>{chips}</div>')
 
-# ---------------- Stage 2: VEYRA monitoring ----------------
-LEVEL_STYLE = {"GREEN": ("#276A42", "#E1F0E5", "✓ Normal"), "AMBER": ("#8A5D00", "#FBEFD2", "⚠\ufe0e Watch closely"),
-               "RED": ("#B3392F", "#F8E0DC", "! Alert: call the doctor")}
-
-
-def stage2_section(res):
-    prof = vmon.monitoring_profile(res)
-    md('<div class="ea-section">Stage 2 &middot; VEYRA continuous monitoring</div>')
-    risk_col = {"HIGH": "#B3392F", "MEDIUM": "#8A5D00", "LOW": "#276A42"}[prof["risk"]]
-    watch = "".join(f'<span style="display:inline-block;margin:0 .35rem .35rem 0;padding:.28rem .7rem;border-radius:999px;'
-                    f'border:1px solid {LINE};background:#fff;color:{INK};font-size:.88rem">{esc(vmon.SENSORS[k])}</span>'
-                    for k in prof["priority"]) or \
-        f'<span style="color:{MUTED}">No wearable needed</span>'
-    body = (f'<div class="ea-row"><div>Monitoring need<small>{esc(prof["profile"].replace("_", " "))}'
-            + (f' &middot; {prof["hours"]} h' if prof["hours"] else "") + '</small></div>'
-            f'<span class="ea-tag" style="background:#fff;color:{risk_col};border:1px solid {risk_col}">{prof["risk"]}</span></div>'
-            + "".join(f'<div class="ea-note">{esc(w)}</div>' for w in prof["why"])
-            + f'<div class="ea-k" style="margin:.6rem 0 .3rem">VEYRA watches</div>{watch}'
-            f'<div class="ea-fine">Next scan: {esc(prof["next_scan"])}. {esc(prof["disclaimer"])}</div>')
-    c1, c2 = st.columns([1.4, 1], gap="medium")
-    with c1:
-        card("EchinoAI decides who to watch and what for", body)
-    with c2:
-        md('<div class="ea-card"><div class="ea-k" style="margin-bottom:.4rem">How it links</div>'
-           '<div style="line-height:1.6">EchinoAI sends this profile to our Round 1 <b>VEYRA</b> wearable (ESP32-S3, '
-           'pulse-oximeter, skin temperature, fall sensor, 4G). VEYRA learns this patient\'s own normal, watches the vitals '
-           'above, and sends readings and alerts back here. On a red alert it also texts the doctor over 4G.</div></div>')
-        if prof["risk"] != "LOW":
-            label = "Restart with a new patient code" if st.session_state.get("mon") else "Start VEYRA monitoring for this patient"
-            if st.button(label, type="primary", width="stretch", key="mon_start"):
-                st.session_state["mon"] = {"patient": vmon.new_patient_code(), "profile": prof, "sent": False}
-    monitoring_panel()
-
-
-def _render_monitor(m, rows):
-    import pandas as pd
-    if not rows:
-        st.info("Waiting for readings from the wearable...")
-        return
-    last = rows[-1]
-    col, bg, label = LEVEL_STYLE[m.level]
-    k1, k2, k3, k4 = st.columns(4)
-    k1.markdown(f'<span class="ea-status" role="status" style="background:{bg};color:{col}">{label}</span>', unsafe_allow_html=True)
-    k2.metric("Pulse", f'{last.get("hr", 0):.0f} bpm',
-              None if last.get("hr_base") is None else f'{last["hr"] - last["hr_base"]:+.0f} vs normal', delta_color="inverse")
-    k3.metric("SpO2", f'{last.get("spo2", 0):.0f} %',
-              None if last.get("spo2_base") is None else f'{last["spo2"] - last["spo2_base"]:+.1f} vs normal')
-    k4.metric("Partial NEWS2", last.get("news2_partial", 0), help="NEWS2 sub-scores for SpO2, pulse and temperature only "
-              "(3 of its 6 parameters). Not a full NEWS2.")
-    import altair as alt
-    df = pd.DataFrame(rows)
-    df["min"] = range(len(df))
-    df["min"] = df["min"] * float(st.session_state.get("mon", {}).get("profile", {}).get("sample_s", 5)) / 60.0
-    cols = st.columns(3)
-    for col, (k, title, color, base) in zip(cols, [("hr", "Pulse (bpm)", "#C2410C", "hr_base"),
-                                                     ("spo2", "SpO2 (%)", "#1E3A2B", "spo2_base"),
-                                                     ("skin_temp", "Skin temperature (°C)", "#965B0D", None)]):
-        if k not in df or df[k].isna().all():
-            continue
-        line = alt.Chart(df).mark_line(color=color, strokeWidth=2).encode(
-            x=alt.X("min:Q", title="minutes"), y=alt.Y(f"{k}:Q", title=None, scale=alt.Scale(zero=False)),
-            tooltip=["t", k])
-        layers = [line]
-        if base and base in df and df[base].notna().any():
-            layers.append(alt.Chart(df).mark_line(color="#9AA39C", strokeDash=[4, 4]).encode(x="min:Q", y=f"{base}:Q"))
-        col.caption(title + (" · dashed = this patient's learned normal" if base else ""))
-        col.altair_chart(alt.layer(*layers).properties(height=170), width="stretch")
-    if m.alerts:
-        st.markdown("**Alerts**")
-        for a in m.alerts[::-1][:6]:
-            c, b, _ = LEVEL_STYLE[a["level"]]
-            md(f'<div class="ea-warn" style="border-color:{c};background:{b}"><b>{esc(a["t"])} &middot; {a["level"]}</b> '
-               f'{esc("; ".join(a["why"]))}</div>')
-    st.caption("Baseline = this patient's own normal, learned from their first readings and only from normal readings. "
-               "Hobby sensors, prototype thresholds, not a medical device.")
-
-
-def monitoring_panel():
-    mon = st.session_state.get("mon")
-    if not mon:
-        return
-    prof, pid = mon["profile"], mon["patient"]
-    md(f'<div class="ea-note" style="margin-top:.8rem">Monitoring patient <b style="font-size:1.15rem;letter-spacing:.06em">{pid}</b> '
-       f'&middot; profile <b>{esc(prof["profile"].replace("_", " "))}</b> &middot; the wearable shows this code, never a name.</div>')
-    src = st.radio("Data source", ["Demo playback", "Live from the VEYRA wearable"], horizontal=True, key="mon_src")
-    if src == "Demo playback":
-        sc = st.selectbox("Scenario", list(vmon.SCENARIOS), key="mon_sc")
-        m = vmon.Monitor(prof)
-        rows = [m.ingest(x) for x in vmon.simulate(vmon.SCENARIOS[sc])]
-        _render_monitor(m, rows)
-        st.caption("Demo playback: simulated readings, labelled as such. Switch to Live when the wearable is on.")
-        return
-    bridge = get_bridge()
-    if bridge.client is None:
-        st.warning(f"Can't reach the MQTT broker ({vmon.BROKER}): {bridge.error}. Use Demo playback, or run the "
-                   "Raspberry Pi clinic box broker and set ECHINOAI_MQTT_HOST.")
-        return
-    if not mon["sent"]:
-        bridge.watch(pid)
-        mon["sent"] = bridge.send_profile(pid, prof)
-        mon["monitor"], mon["rows"] = vmon.Monitor(prof), []
-    st.caption(f"Profile sent to `echinoai/v1/{pid}/profile` on {vmon.BROKER}. Set PATIENT = \"{pid}\" on the wearable.")
-    live_monitor()
-
-
-@st.fragment(run_every=3)
-def live_monitor():
-    mon = st.session_state.get("mon")
-    if not mon or "monitor" not in mon:
-        return
-    for msg in get_bridge().drain(mon["patient"]):
-        if msg.get("_topic", "").endswith("/vitals"):
-            msg.setdefault("t", datetime.now().strftime("%H:%M:%S"))
-            mon["rows"].append(mon["monitor"].ingest(msg))
-    _render_monitor(mon["monitor"], mon["rows"][-360:])
-
-
 # ---------------- result ----------------
 if res:
     text = st.session_state["text"]
@@ -723,7 +598,6 @@ if res:
     body += "".join(f'<div class="ea-note">{esc(n)}</div>' for n in mg["notes"])
     body += f'<div class="ea-fine">{esc(mg["disclaimer"])}</div>'
     card("For the clinician to review", body)
-    stage2_section(res)
 
     md('<div class="ea-section">Clinician sign-off</div>')
     with st.container(key="ea_signoff"):
@@ -760,8 +634,8 @@ if res:
                 st.dataframe(load_csv(AUDIT), width="stretch", hide_index=True)
 
 md('<div class="ea-section">About EchinoAI</div>')
-t1, tl, t2, tv, t3, t4, t5, t6 = st.tabs(["How it works", "Continuous learning", "Ever-learning scans", "Stage 2 · VEYRA",
-                                          "Data and testing", "Limitations", "Privacy", "Team and sources"])
+t1, tl, t2, t3, t4, t5, t6 = st.tabs(["How it works", "Continuous learning", "Ever-learning scans",
+                                      "Data and testing", "Limitations", "Privacy", "Team and sources"])
 with tl:
     S = LEARNER.summary()
     st.markdown(
@@ -827,27 +701,6 @@ with tl:
     if b3.checkbox("Allow reset") and b3.button("Reset report learning"):
         LEARNER.reset()
         st.rerun()
-with tv:
-    st.markdown(
-        "**Two stages. EchinoAI decides who to watch and what to watch for; VEYRA watches.**\n\n"
-        "VEYRA is our Round 1 wearable: ESP32-S3, MAX30102 pulse-oximeter, MLX90614 skin temperature, MPU6050 fall "
-        "sensor, GSR, A7670C 4G modem, OLED and an SOS button.\n"
-        "- **Who:** after staging, EchinoAI flags patients at risk: ruptured or infected cysts, active lung cysts, patients "
-        "about to have PAIR / catheterisation / surgery (cyst fluid can cause an allergic reaction), and patients on "
-        "albendazole at home.\n"
-        "- **What:** it sends VEYRA a profile: which vitals come first, for how long, and the alarm limits.\n"
-        "- **How:** VEYRA learns this patient's own normal from their first readings, raises an alarm only when sensors "
-        "agree (pulse up *and* oxygen down for an allergic reaction), shows a partial NEWS2 score, and texts the doctor "
-        "over 4G on a red alert.\n"
-        "- **Link:** MQTT, to a public broker for the online demo or to a Mosquitto broker on the Raspberry Pi clinic box "
-        "for fully offline use. The patient is a random code, never a name.\n\n"
-        "Hobby sensors, prototype thresholds: not a medical device.")
-    st.dataframe([{"EchinoAI finds": a, "Profile": b, "VEYRA watches first": c, "For": d} for a, b, c, d in [
-        ("Rupture / infection / biliary link", "rupture watch (HIGH)", "SpO2, pulse, temperature", "72 h"),
-        ("Active lung cyst", "lung cyst (HIGH)", "SpO2", "72 h"),
-        ("Active cyst, procedure likely", "post-procedure (HIGH)", "SpO2 + pulse, sweating", "48 h"),
-        ("Small active cyst, albendazole", "home (MEDIUM)", "daily temperature", "4 weeks"),
-        ("CE4 / CE5 / CL", "follow-up only (LOW)", "no wearable, scan reminder", "-")]], width="stretch", hide_index=True)
 with t1:
     st.markdown(
         "1. **Find the signs.** A sign extractor reads the report and marks each WHO-IWGE sign with the exact words, "

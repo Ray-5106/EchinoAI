@@ -2,13 +2,11 @@ import React, { useEffect, useState } from 'react'
 import { DEMO, api, apiBase, setApiBase } from './api.js'
 import { Card, Logo, Spinner } from './ui.jsx'
 import StagePage from './StagePage.jsx'
-import MonitorPage from './MonitorPage.jsx'
 import LearningPage from './LearningPage.jsx'
 import AboutPage from './AboutPage.jsx'
 
 const PAGES = [
   ['stage', 'New case', 'M4 12h16M12 4v16'],
-  ['monitor', 'Monitoring', 'M3 12h4l3-7 4 14 3-7h4'],
   ...(DEMO ? [['learning', 'Learning', 'M4 19l5-6 4 3 7-9']] : []),
   ['about', 'About', 'M12 8v.01M11 12h1v5h1'],
 ]
@@ -24,7 +22,6 @@ export default function App() {
   const [meta, setMeta] = useState(null)
   const [health, setHealth] = useState(null)
   const [down, setDown] = useState('')
-  const [mon, setMon] = useState({ code: null, source: null })
   const [settings, setSettings] = useState(false)
 
   const go = p => { setPage(p); history.replaceState(null, '', `#${p}`); window.scrollTo({ top: 0 }) }
@@ -65,8 +62,7 @@ export default function App() {
           </Card>
         ) : !meta ? <Spinner label="Connecting" /> : (
           <>
-            {page === 'stage' && <StagePage meta={meta} onMonitor={(code, source) => { setMon({ code, source }); go('monitor') }} />}
-            {page === 'monitor' && <MonitorPage meta={meta} code={mon.code} source={mon.source} />}
+            {page === 'stage' && <StagePage meta={meta} />}
             {page === 'learning' && DEMO && <LearningPage />}
             {page === 'about' && <AboutPage meta={meta} />}
           </>
@@ -92,7 +88,7 @@ function Settings({ health, onSave }) {
       <label className="lbl" htmlFor="srv">EchinoAI server address</label>
       <input id="srv" type="text" inputMode="url" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://echinoai-pi.your-tailnet.ts.net" />
       <div className="hint">Leave empty on the website served by the Pi. In the phone app, use the Pi's public link, or http://&lt;Pi IP&gt;:8000 on the same Wi-Fi.</div>
-      {health && <div className="fine">Connected · {health.version} · MQTT {health.mqtt.connected ? `on ${health.mqtt.host}` : 'not connected'} · {health.time}</div>}
+      {health && <div className="fine">Connected · {health.version} · {health.time}</div>}
       <div className="row" style={{ marginTop: '.8rem' }}>
         <button className="btn primary" onClick={() => { setApiBase(url.trim()); onSave() }}>Save and connect</button>
       </div>

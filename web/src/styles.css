@@ -158,19 +158,11 @@ textarea:focus, input:focus, select:focus { border-color: var(--green); outline:
 .stagechip b { font-family: var(--display); font-size: 1.35rem; color: var(--green); }
 .stagechip span { font-size: .72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
 
-/* monitor */
-.code { font-family: var(--display); font-weight: 800; font-size: clamp(1.8rem, 6vw, 2.4rem); white-space: nowrap; letter-spacing: .04em; color: var(--green); }
-.level { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem 1.1rem; border-radius: 999px; font-weight: 700; font-size: 1rem; }
-.vital b { font-family: var(--display); font-size: 2.3rem; font-weight: 800; color: var(--green); letter-spacing: -.02em; }
-.vital small { color: var(--muted); }
 .chart { width: 100%; height: auto; display: block; }
 .table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .table th { text-align: left; font-weight: 600; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; padding: .5rem .4rem; border-bottom: 1px solid var(--line); }
 .table td { padding: .55rem .4rem; border-bottom: 1px solid var(--track); vertical-align: top; }
 .scroll { overflow-x: auto; }
-.r1 { background: linear-gradient(135deg, #1E3A2B, #2C5240); color: var(--cream); }
-.r1 h3 { color: rgba(246,239,228,.7); }
-.r1 .tag { background: rgba(246,239,228,.12); color: var(--cream); border: 1px solid rgba(246,239,228,.25); }
 
 details.card summary { cursor: pointer; font-weight: 600; color: var(--green); }
 .foot { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 3rem; }

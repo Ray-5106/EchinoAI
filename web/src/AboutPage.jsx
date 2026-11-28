@@ -22,7 +22,7 @@ export default function AboutPage({ meta }) {
           <Card title="Stage a case in four steps">
             <ol style={{ margin: 0, paddingLeft: '1.2rem' }}>
               <li>Open <b>New case</b> and choose the scan type: ultrasound, CT or MRI.</li>
-              <li>Paste the written report. You can also add the scan image and the patient's VEYRA report PDF.</li>
+              <li>Paste the written report. You can also add the scan image, and the VEYRA report PDF if the patient brought one from their wearable.</li>
               <li>Press <b>Analyse</b>. You get the stage, how sure EchinoAI is, the treatment options and the evidence.</li>
               <li>Accept or change the stage, add your name, and sign off. Your decision is saved and teaches EchinoAI.</li>
             </ol>
@@ -33,12 +33,6 @@ export default function AboutPage({ meta }) {
               <li><b>Needs expert review</b> means more than one stage is possible. EchinoAI tells you which sign would settle it.</li>
               <li><b>Insufficient data</b> means the report does not describe enough signs to stage the cyst.</li>
               <li>A VEYRA report never changes the stage. It can flag a possible complication for you to confirm, and how urgent the case is.</li>
-            </ul>
-          </Card>
-          <Card title="After treatment">
-            <ul>
-              <li>For high-risk cysts, press <b>Start VEYRA monitoring</b> to watch the patient with the wearable.</li>
-              <li>The <b>Monitoring</b> page shows the patient's readings and any alerts.</li>
             </ul>
           </Card>
           <Card title="Where it runs">
@@ -86,7 +80,7 @@ export default function AboutPage({ meta }) {
             <li>Trained and tested on synthetic reports; it needs validation on real, de-identified hospital reports.</li>
             <li>WHO-IWGE stages are defined on ultrasound; CT and MRI signs are mapped to the same stages.</li>
             <li>The CT image model is only an experimental second opinion: on new patients it is right 46% of the time. The written report decides.</li>
-            <li>VEYRA uses hobby sensors; readings are noisy and thresholds are prototype values, not clinical ones.</li>
+            <li>A VEYRA report PDF comes from a separate wearable with hobby sensors and prototype thresholds. EchinoAI only reads it, and it never changes the stage.</li>
           </ul>
         </Card>
       )}
@@ -111,7 +105,7 @@ export default function AboutPage({ meta }) {
             <h3 style={{ marginTop: '.6rem' }}>Team Tech_Forge · DATANYX'26, MJCET · PS 1502</h3>
             <div className="rowi"><div>Monish S<small>team lead · WHO rules, treatment logic, test cases</small></div></div>
             <div className="rowi"><div>Lokesh R<small>CT and MRI image models, CT and MRI report wording</small></div></div>
-            <div className="rowi"><div>Rayhan Hameed<small>app, learning system, Raspberry Pi server, websites, VEYRA link</small></div></div>
+            <div className="rowi"><div>Rayhan Hameed<small>app, learning system, Raspberry Pi server, website, VEYRA report reader</small></div></div>
             <div className="rowi"><div>Darius A<small>presentation</small></div></div>
           </Card>
           <Card title="Sources">
