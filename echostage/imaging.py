@@ -48,9 +48,24 @@ PLACEHOLDERS = {
 
 def image_types(modality):
     types = list(IMAGE_TYPES)
-    if modality in ("CT scan", "MRI") and _has("pydicom"):
+    if _has("pydicom"):
         types.append("dcm")
     return types
+
+
+DICOM_MODALITY = {"CT": "CT scan", "MR": "MRI", "US": "Ultrasound"}
+
+
+def dicom_modality(data, filename=""):
+    """Scan type written inside a DICOM file (tag 0008,0060), mapped to our names, or None."""
+    if not filename.lower().endswith(".dcm"):
+        return None
+    try:
+        import pydicom
+        ds = pydicom.dcmread(io.BytesIO(data), stop_before_pixels=True)
+        return DICOM_MODALITY.get(str(getattr(ds, "Modality", "")).upper())
+    except Exception:
+        return None
 
 
 def _has(mod):

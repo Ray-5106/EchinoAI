@@ -315,11 +315,13 @@ with right:
                         help="Each scan type uses its own image model. A CT model is never run on an ultrasound image.")
         choice = st.selectbox("Or pick any sample report", ["Type or paste your own"] + list(samples), key="sample_choice")
         default = samples.get(choice, "")
-        text = st.text_area(f"{scan} report", value=default, height=150, key=f"txt_{choice}",
-                            placeholder=imaging.PLACEHOLDERS[scan])
-        upload = st.file_uploader(f"{scan} image (optional)", type=imaging.image_types(scan), key=f"img_{scan}")
+        upload = st.file_uploader(f"Upload the {scan} image", type=imaging.image_types(scan), key=f"img_{scan}",
+                                  help="PNG, JPG, TIF or DICOM (.dcm). The image alone is enough to search the case "
+                                       "memory; add the written report for the WHO stage and evidence.")
         ready, img_msg = imaging.model_status(scan)
         st.caption(("✓ " if ready else "ⓘ ") + img_msg)
+        text = st.text_area(f"{scan} report", value=default, height=150, key=f"txt_{choice}",
+                            placeholder=imaging.PLACEHOLDERS[scan])
         with st.expander("Add structured fields (optional)"):
             f1, f2 = st.columns(2)
             size = f1.number_input("Largest diameter (cm)", min_value=0.0, max_value=40.0, value=0.0, step=0.1,
@@ -343,6 +345,11 @@ run = go or st.session_state.pop("autorun", False)
 if run and (text.strip() or upload is not None):
     st.session_state["scan"] = scan
     st.session_state["image"] = None
+    dmod = imaging.dicom_modality(upload.getvalue(), upload.name) if upload is not None else None
+    if dmod and dmod != scan:
+        st.error(f"This DICOM file says it is **{dmod}**, but **{scan}** is selected. Choose {dmod} as the scan type "
+                 "and upload it again: each scan type has its own model, so a mismatch would give a meaningless answer.")
+        upload = None
     if upload is not None:
         try:
             img = imaging.load_image(upload.getvalue(), upload.name)
@@ -357,7 +364,8 @@ if run and (text.strip() or upload is not None):
         st.session_state["text"] = text
     else:
         st.session_state["result"] = None
-        st.info("Image received. Paste the written report too: the WHO stage, evidence and options come from the report.")
+        if st.session_state["image"]:
+            st.info("Image received. Paste the written report too: the WHO stage, evidence and options come from the report.")
 elif go:
     st.warning("Paste a report, pick a sample or upload an image first.")
 
