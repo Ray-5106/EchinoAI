@@ -5,7 +5,7 @@
 </p>
 <p align="center"><sub>EchinoAI, made by Team Tech_Forge</sub></p>
 
-<h3 align="center">EchinoAI × VEYRA: find hydatid disease early, stage it right, and watch the patient afterwards</h3>
+<h3 align="center">EchinoAI: stage hydatid cysts right, with the evidence and an honest level of confidence</h3>
 
 <p align="center">
   <a href="#the-story">The story</a> · <a href="#what-the-doctor-gets">What the doctor gets</a> · <a href="#how-echinoai-decides">How it decides</a> · <a href="#results">Results</a> · <a href="#run-it-yourself">Run it</a><br>
@@ -14,7 +14,7 @@
   <img alt="DATANYX'26, PS 1502" src="https://img.shields.io/badge/DATANYX'26-PS%201502-8250df">
 </p>
 
-EchinoAI is a decision support tool for hydatid disease (cystic echinococcosis). It works together with VEYRA, a wearable that our team built in Round 1. VEYRA tells people at high risk when they should see a doctor. EchinoAI then helps the doctor work out the WHO-IWGE stage of the cyst and choose a treatment, and it always shows the evidence behind its answer and says honestly when it is not sure. The doctor makes every final decision.
+EchinoAI is a decision support tool for hydatid disease (cystic echinococcosis). It helps the doctor work out the WHO-IWGE stage of a cyst from the scan report and choose a treatment, and it always shows the evidence behind its answer and says honestly when it is not sure. The doctor makes every final decision. EchinoAI can also read the report PDF that a patient brings from VEYRA, a separate early-warning wearable made by our team, which lives in its own repository at [Ray-5106/VEYRA](https://github.com/Ray-5106/VEYRA).
 
 ## Why we built it
 
@@ -32,25 +32,24 @@ After some time, VEYRA notices that his skin temperature has gone up on several 
 
 At the hospital, the doctor orders a CT scan. They then open EchinoAI on a laptop or in the Android app and upload the CT image, the written CT report and Ravi's VEYRA report. EchinoAI gives the stage of the cyst along with its evidence, how sure it is, and the treatment options. It also reads the VEYRA report and points out that the repeated fevers might mean the cyst is infected. The doctor checks this and confirms it with one button, and the treatment options change to the ones for a complicated cyst, which means surgery and no PAIR.
 
-After the operation, VEYRA watches Ravi for the next 24 to 48 hours and warns the team early if signs of an allergic reaction or a rupture appear. Finally, when the doctor signs off the case, EchinoAI learns from it, so the next report from that hospital is read a little better.
+Finally, when the doctor signs off the case, EchinoAI learns from it, so the next report from that hospital is read a little better.
+
+VEYRA and EchinoAI are separate products. They never talk to each other, and the only thing that passes between them is the PDF that Ravi carries to the doctor by hand.
 
 ```mermaid
 flowchart LR
-    A[VEYRA watches a high-risk person] --> B[See a doctor + report PDF]
+    A[VEYRA wearable: See a doctor] --> B[Patient downloads the report PDF]
     B --> C[Doctor uploads scan, report and PDF]
     C --> D[EchinoAI: stage, how sure, treatment]
     D --> E[Doctor confirms and signs off]
-    E --> F[VEYRA watches after treatment]
     E --> G[EchinoAI learns from the case]
 ```
 
-## What the wearer sees
+## The VEYRA report
 
-<p align="center"><img src="assets/veyra-health-phone.png" alt="VEYRA Health on a phone" width="300"></p>
+VEYRA is a wearable that makes its own Wi-Fi hotspot and serves its own small website to the wearer's phone, so it works even in a village with no internet. It learns the wearer's own normal pulse, oxygen and skin temperature, keeps the last 20 and the 20 most unusual readings, asks a short symptom check-in, and says **See a doctor** when warning signs appear. The wearer then downloads a report PDF. The readings are stored inside the PDF with a SHA-256 check, so EchinoAI can read them and can tell if the data was changed. The firmware, the website and the warning rules are all in the [VEYRA repository](https://github.com/Ray-5106/VEYRA).
 
-VEYRA Health is a small website that runs on the wearable itself. The person joins the device's own Wi-Fi with their phone and opens a page, so it works even in a village with no internet. On that page they can see their readings right now, their own normal values, their last 20 readings and their 20 most unusual ones. They can also answer the symptom check-in and download the report PDF for their doctor.
-
-A wearable cannot see a cyst, and we are careful to say so. What it can notice are the warning signs that come with complications, such as fever, low oxygen, or a sudden rise in pulse together with a drop in oxygen, which can mean an allergic reaction from a leaking cyst. The early symptoms, like belly pain, a lump or yellow eyes, come from the check-in, because no sensor can feel them. Since the device measures skin temperature and not body temperature, a "fever" means a rise of at least 1 °C above the person's own normal. The full rules are in [hardware/](hardware/).
+A wearable cannot see a cyst, and we are careful to say so. What it can notice are the warning signs that come with complications, such as fever, low oxygen, or a sudden rise in pulse together with a drop in oxygen. The early symptoms, like belly pain, a lump or yellow eyes, come from the check-in.
 
 ## What the doctor gets
 
@@ -148,10 +147,9 @@ The CT model uses 2,247 public CT images in 5 classes. When the images are split
 
 Each part is built so that patient data stays where it belongs.
 
-- **VEYRA** runs on its own with no internet, and the wearer's data stays on the device until they share the PDF.
+- **VEYRA** is a separate device that runs on its own with no internet. Its data stays on the device until the wearer downloads the PDF and hands it to the doctor.
 - **EchinoAI** runs on one Raspberry Pi in the hospital. The Pi holds the models, the learning and the sign-off log, and it serves the EchinoAI website.
 - **Doctors** open EchinoAI on a laptop on the hospital Wi-Fi, or in the Android app through a secure link to the Pi.
-- **After treatment**, VEYRA sends the patient's readings to the hospital Pi.
 
 When many doctors use it at once, their requests wait in a short queue instead of failing. Every night the Pi makes a backup of what it has learned.
 
@@ -171,9 +169,9 @@ python -m uvicorn server.api:app --port 8000
 
 Then open http://localhost:8000, choose a scan type, paste a scan report and press **Analyse**. On macOS or Linux, activate the environment with `source .venv/bin/activate` instead.
 
-The website only shows what a doctor needs. For a demo or for testing, open http://localhost:8000/?demo once instead. This adds example reports and our 58 test cases to the New case page, along with a Learning page and practice data on the Monitoring page. The cases H04, H09 and H13 are good to start with, because they show a clear case, a vague case and a complicated one. To hide these extras again, open the site with `?demo=0`.
+The website only shows what a doctor needs. For a demo or for testing, open http://localhost:8000/?demo once instead. This adds example reports and our 58 test cases to the New case page, along with a Learning page. The cases H04, H09 and H13 are good to start with, because they show a clear case, a vague case and a complicated one. To hide these extras again, open the site with `?demo=0`.
 
-To try VEYRA Health without the wearable, run `python tools/mock_veyra_device.py` and open http://localhost:8090. You can download the report PDF there and upload it in EchinoAI next to a scan. To set up the Raspberry Pi, run `WITH_TORCH=1 bash deploy/pi/pi_setup.sh` on the Pi, which installs everything and starts EchinoAI when the Pi boots.
+To try the VEYRA report, upload `tests/veyra_report_demo.pdf` next to a scan report, and check the reader with `python tools/test_device_report.py`. To set up the Raspberry Pi, run `WITH_TORCH=1 bash deploy/pi/pi_setup.sh` on the Pi, which installs everything and starts EchinoAI when the Pi boots.
 
 ## Project layout
 
@@ -189,11 +187,9 @@ echostage/                the decision engine
   continual.py              learning from doctor sign-offs, with the safety check
   memory_care.py            keeps the memory small so it can learn for years
   learning.py, imaging.py   scan images: image models and the scan memory
-  veyra_report.py           reads the VEYRA report and turns it into findings
-  monitor.py                watching patients with VEYRA after treatment
-hardware/                 VEYRA firmware for the ESP32-S3 and the VEYRA Health website
+  veyra_report.py           reads the VEYRA report PDF and turns it into findings
 deploy/pi/                setup and nightly backup for the Raspberry Pi
-tests/                    the hand-written test cases
+tests/                    the hand-written test cases and a demo VEYRA report PDF
 tools/                    test and demo scripts
 app.py                    the older Streamlit version, kept as a backup
 ```
@@ -202,6 +198,6 @@ app.py                    the older Streamlit version, kept as a backup
 
 <p align="center"><img src="assets/tech-forge-logo.png" alt="Tech_Forge" width="420"></p>
 
-We are Team Tech_Forge, and we built EchinoAI at DATANYX'26 in MJCET, Hyderabad, for problem statement 1502, *Decoding Hydatid Cyst Stages for the Right Treatment*. Monish S led the team and wrote the WHO rules, the treatment logic and the hard test cases. Lokesh R built the CT and MRI image models and the CT and MRI report wording. Rayhan Hameed built the app, the learning system, the Raspberry Pi server, the websites and the link to VEYRA. Darius A made the presentation. VEYRA comes from our Round 1 prototype.
+We are Team Tech_Forge, and we built EchinoAI at DATANYX'26 in MJCET, Hyderabad, for problem statement 1502, *Decoding Hydatid Cyst Stages for the Right Treatment*. Monish S led the team and wrote the WHO rules, the treatment logic and the hard test cases. Lokesh R built the CT and MRI image models and the CT and MRI report wording. Rayhan Hameed built the app, the learning system, the Raspberry Pi server, the website and the VEYRA report reader. Darius A made the presentation. VEYRA, our separate wearable, grew out of our Round 1 prototype.
 
 > **Not a diagnosis. Only to be used as a doctor's aid tool.** Every stage and treatment option that EchinoAI gives has to be checked by a qualified doctor.

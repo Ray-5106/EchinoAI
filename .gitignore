@@ -13,3 +13,7 @@ android/local.properties
 
 # ever-learning scan memory (patient-derived, never commit)
 memory_store/
+
+# website build tools
+web/node_modules/
+logs/echinoai.db
