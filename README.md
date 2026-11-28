@@ -1,4 +1,9 @@
-<p align="center"><img src="assets/echinoai-logo.png" alt="EchinoAI" width="560"></p>
+<p align="center">
+  <img src="assets/echinoai-logo.png" alt="EchinoAI logo" width="520">
+  &nbsp;&nbsp;
+  <img src="assets/tech-forge-logo.png" alt="Team Tech_Forge logo" width="260">
+</p>
+<p align="center"><sub>EchinoAI, made by Team Tech_Forge</sub></p>
 
 <h3 align="center">EchinoAI × VEYRA: find hydatid disease early, stage it right, and watch the patient afterwards</h3>
 
@@ -164,7 +169,9 @@ python eval.py
 python -m uvicorn server.api:app --port 8000
 ```
 
-Then open http://localhost:8000, choose a scan type, pick one of the example reports and press **Analyse**. The cases H04, H09 and H13 are good to start with, because they show a clear case, a vague case and a complicated one. On macOS or Linux, activate the environment with `source .venv/bin/activate` instead.
+Then open http://localhost:8000, choose a scan type, paste a scan report and press **Analyse**. On macOS or Linux, activate the environment with `source .venv/bin/activate` instead.
+
+The website only shows what a doctor needs. For a demo or for testing, open http://localhost:8000/?demo once instead. This adds example reports and our 58 test cases to the New case page, along with a Learning page and practice data on the Monitoring page. The cases H04, H09 and H13 are good to start with, because they show a clear case, a vague case and a complicated one. To hide these extras again, open the site with `?demo=0`.
 
 To try VEYRA Health without the wearable, run `python tools/mock_veyra_device.py` and open http://localhost:8090. You can download the report PDF there and upload it in EchinoAI next to a scan. To set up the Raspberry Pi, run `WITH_TORCH=1 bash deploy/pi/pi_setup.sh` on the Pi, which installs everything and starts EchinoAI when the Pi boots.
 
