@@ -2,48 +2,73 @@
 
 **EchinoAI decides who to watch and what to watch for. VEYRA watches.**
 
-VEYRA is our Round 1 wearable (ESP32-S3, MAX30102, MLX90614, MPU6050, GSR, A7670C 4G, OLED, SOS button). Here it becomes the continuous monitor for patients that EchinoAI flags as high risk.
+VEYRA is our Round 1 wearable (Team Tech Forge). Here it becomes the monitor for patients that EchinoAI flags as
+high risk. Everything runs on our own Raspberry Pi: no cloud.
 
 ```
-report ─► EchinoAI (Stage 1: stage + evidence + doctor sign-off)
-              │  monitoring profile (JSON, MQTT, retained)
-              ▼
-          VEYRA wearable (Stage 2: learns the patient's normal, watches the right vitals)
-              │  vitals every 5 s · alerts · SMS over 4G on RED
-              ▼
-          EchinoAI Monitoring tab (live chart, partial NEWS2, alert log)
+report ─► EchinoAI on the Pi (stage + evidence + doctor sign-off)
+              │  monitoring profile  ─ MQTT (Mosquitto on the Pi, local Wi-Fi) ─►  VEYRA (ESP32-S3)
+              │                                                                     learns the patient's normal,
+              ◄──────────────  vitals every profile interval · alerts  ─────────────  OLED, buzzer, SMS over 4G
+          website + phone app: live chart, partial NEWS2, alert log
 ```
 
-## Which patients, which vitals
+## Board (Round 1 pins)
 
-| EchinoAI finds | Profile | Watches first | How long |
-|---|---|---|---|
-| Rupture / infection / biliary communication | `rupture_watch` (HIGH) | SpO2, pulse, temperature | 72 h |
-| Active lung cyst | `lung_cyst` (HIGH) | SpO2 | 72 h |
-| Active cyst going for PAIR / catheter / surgery | `post_procedure` (HIGH) | SpO2 + pulse (anaphylaxis), GSR as support | 48 h |
-| Small active cyst on albendazole at home | `albendazole_home` (MEDIUM) | daily skin temperature | 4 weeks |
-| CE4 / CE5 / CL | `follow_up_only` (LOW) | no wearable, just a scan reminder | — |
+| Part | Connection |
+|---|---|
+| I2C bus (OLED SSD1306 0x3C, TMP117 0x48, BME688 0x76/0x77, MAX30102, MPU6500 0x68) | SDA 8, SCL 9 |
+| Grove GSR | analog 1 |
+| AD8232 ECG | analog 4, LO+ 5, LO− 6 |
+| LED / passive buzzer / SOS button | 39 / 38 / 40 (button to GND, internal pull-up) |
+| GPS (UART1) | RX 15, TX 16, 9600 baud |
+| A7670C 4G (UART2) | RX 17, TX 18, 115200 baud |
+| microSD (SPI) | CS 10, SCK 12, MOSI 11, MISO 13 |
 
-## Alerts
-- **Learned baseline per patient**: the wearable learns each patient's normal pulse, SpO2 and skin temperature from their first readings. It keeps learning only while readings are normal, and ignores slow drift, so a fever can't become the new normal.
-- **Multi-sensor agreement**: RED for an allergic reaction needs pulse **up** and SpO2 **down** together.
-- **Partial NEWS2** (3 of 6 parameters: SpO2, pulse, temperature) is shown in the app.
-- Skin temperature (MLX90614) is lower than core temperature, so fever = **rise from the patient's own baseline**, not a fixed 38 °C.
-- RED triggers the buzzer, vibration and an SMS to the doctor over 4G (no Wi-Fi needed for the SMS).
+## Firmware: `veyra_echinoai/veyra_echinoai.ino`
 
-## MQTT topics
-Broker: `broker.hivemq.com:1883` for the cloud demo, or Mosquitto on the Raspberry Pi clinic box (set `ECHINOAI_MQTT_HOST`).
-The public broker is open to anyone, so the patient is only ever a random code like `EA-7F3KQ`, never a name.
+The Round 1 test firmware (all sensors, OLED, SD, GPS, A7670C) merged with the EchinoAI link:
+
+- **Pairing:** listens on `echinoai/v1/assign` and takes the newest patient started on the Pi (or set `FIXED_PATIENT`).
+  The OLED shows the patient code (e.g. `EA-7K2QM`), never a name.
+- **Pulse + SpO2:** MAX30102 at 25 samples/s with the Maxim algorithm (SparkFun `spo2_algorithm.h`), 4-reading
+  average for pulse. No finger (IR < 50 000) = no reading sent, never a made-up value.
+- **Skin temperature:** TMP117 (Round 1 uses TMP117, not the MLX90614 in the deck). Fever = rise from the patient's
+  own baseline, because skin is cooler than the body core.
+- **Fall:** MPU6500 impact > 2.5 g, then lying still within ~2 s.
+- **SOS:** hold the button 1.5 s.
+- **Local alarm (works offline):** same rules as `echostage/monitor.py`: learned baseline (only from normal
+  readings), profile thresholds, RED for an allergic reaction only when pulse is up **and** SpO2 is down together.
+  RED = fast beeping + LED + SMS with a Google Maps link (if `ALERT_PHONE` is set), at most one SMS per 10 minutes.
+- **Logs** every 5 s to `/veyra_log.csv` on the microSD.
+- The buzzer no longer beeps every 2 s like the Round 1 test sketch: silent when GREEN.
+
+### Flash it (Arduino IDE)
+1. Boards Manager: **esp32 by Espressif, version 3.x**. Board: *ESP32S3 Dev Module*.
+2. Library Manager: Adafruit SSD1306, Adafruit GFX, Adafruit TMP117, Adafruit BME680, SparkFun MAX3010x,
+   TinyGPSPlus, PubSubClient (Nick O'Leary), ArduinoJson (v7).
+3. At the top of the sketch set `WIFI_SSID`, `WIFI_PASS`, `MQTT_HOST` (the Pi's IP that `pi_setup.sh` prints),
+   and optionally `ALERT_PHONE`.
+4. Upload, open Serial Monitor at 115200: you should see the sensor status line, then a line every few seconds.
+5. In EchinoAI stage a high-risk case (e.g. *Ruptured cyst*) → **Start VEYRA monitoring**. The OLED shows the code
+   within a few seconds and the Monitoring page starts to fill.
+
+**Status:** written against the Round 1 sketch and the library APIs, but **not compiled here** (no Arduino
+toolchain in our build environment). Compile errors, if any, will be small: paste them to Rayhan.
+
+## Test without the hardware
+`python tools/fake_veyra.py --host <Pi IP> --scenario anaphylaxis` speaks exactly the same MQTT protocol. Tested end
+to end: H13 (ruptured cyst) → `rupture_watch` profile → paired → 120 readings → RED allergic-reaction alert.
+
+## MQTT topics (Mosquitto on the Pi, port 1883, local network only)
 
 | Topic | Direction | Example |
 |---|---|---|
-| `echinoai/v1/<code>/profile` (retained) | app → wearable | `{"p":"EA-7F3KQ","prof":"post_procedure","risk":"HIGH","st":"CE2","s":5,"h":48,"th":{"spo2":92,"dspo2":4,"hr":120,"dhr":30,"hrl":45,"dt":1.0,"n":3},"watch":["spo2","hr","skin_temp","gsr"]}` |
-| `echinoai/v1/<code>/vitals` | wearable → app | `{"t":812,"hr":78,"spo2":98,"skin_temp":34.1,"gsr":310,"fall":false,"sos":false,"level":"GREEN"}` |
-| `echinoai/v1/<code>/alert` | wearable → app | `{"level":"RED","why":"ANAPHYLAXIS PATTERN; SpO2 drop; pulse rise;","prof":"post_procedure"}` |
+| `echinoai/v1/assign` (retained) | Pi → wearable | newest patient's profile (same JSON as below) |
+| `echinoai/v1/<code>/profile` (retained) | Pi → wearable | `{"p":"EA-7F3KQ","prof":"rupture_watch","risk":"HIGH","st":"CE2","s":5,"h":72,"th":{"spo2":92,"dspo2":4,"hr":120,"dhr":30,"hrl":45,"dt":1.0,"n":3},"watch":["spo2","hr","skin_temp","motion"]}` |
+| `echinoai/v1/<code>/vitals` | wearable → Pi | `{"hr":78.5,"spo2":98,"skin_temp":34.12,"gsr":310,"ecg_leads":"on","finger":true,"fall":false,"sos":false,"level":"GREEN","src":"veyra"}` |
+| `echinoai/v1/<code>/alert` | wearable → Pi | `{"level":"RED","why":"PULSE UP + O2 DOWN (allergic reaction?); ...","fall":false,"sos":false}` |
 
-Tested: profile → device (retained) → 20 vitals back to the app over a local broker.
-
-## Firmware
-`veyra_echinoai/veyra_echinoai.ino` is a template: MQTT, profile parsing, baseline learning, alert logic, OLED, SMS. It has **not been compiled on our board yet**. Merge it with the Round 1 firmware (keep Round 1's tested sensor and 4G code) and match the pins.
+If MQTT is not possible, the wearable (or anything) can `POST` one vitals JSON to `/api/monitor/<code>/reading`.
 
 **Hobby sensors, not a medical device. Thresholds are prototype values, not clinical ones.**
