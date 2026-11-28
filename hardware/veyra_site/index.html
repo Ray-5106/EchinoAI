@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VEYRA Health</title>
+<link rel="icon" href="data:,">
 <style>
 :root{--ink:#10282E;--teal:#0E4D5C;--teal2:#1B6B7D;--mist:#EEF4F3;--card:#fff;--line:#D5E2E0;--amber:#C77700;--red:#B3261E;--green:#2E7D4F;--mute:#55707A}
 *{box-sizing:border-box}
@@ -63,6 +64,14 @@ details summary{cursor:pointer;font-weight:600}
   </section>
 
   <section class="card">
+    <h2>How are you feeling?</h2>
+    <p class="fine">Tick anything you have now. The device cannot feel these, so your answer matters.</p>
+    <form id="ck"></form>
+    <div class="row" style="margin-top:8px"><label for="days">For how many days?</label><input id="days" type="number" min="0" max="365" value="0" style="width:90px"></div>
+    <p><button type="button" id="cksave">Save check-in</button> <span id="ckmsg" class="fine"></span></p>
+  </section>
+
+  <section class="card">
     <h2>Report for your doctor</h2>
     <p>Your last 20 readings and your 20 most unusual readings, with dates. Take it to the doctor with your scan.</p>
     <button class="big" id="pdf">Download report PDF</button>
@@ -70,23 +79,15 @@ details summary{cursor:pointer;font-weight:600}
   </section>
 
   <section class="card">
-    <h2>Last 20 readings</h2>
+    <h2>Your last 20 readings</h2>
     <svg id="chart" viewBox="0 0 600 150" width="100%" role="img" aria-label="Pulse and skin temperature over the last 20 readings"></svg>
     <div class="scroll"><table id="t_last"></table></div>
   </section>
 
   <section class="card">
-    <h2>20 most unusual readings</h2>
+    <h2>Your 20 most unusual readings</h2>
     <p class="fine">Since you got the device. Score 0 = normal for you, 10 = very unusual.</p>
     <div class="scroll"><table id="t_ab"></table></div>
-  </section>
-
-  <section class="card">
-    <h2>How are you feeling?</h2>
-    <p class="fine">Tick anything you have now. The device cannot feel these, so your answer matters.</p>
-    <form id="ck"></form>
-    <div class="row" style="margin-top:8px"><label for="days">For how many days?</label><input id="days" type="number" min="0" max="365" value="0" style="width:90px"></div>
-    <p><button type="button" id="cksave">Save check-in</button> <span id="ckmsg" class="fine"></span></p>
   </section>
 
   <section class="card">
@@ -103,7 +104,6 @@ details summary{cursor:pointer;font-weight:600}
   <p class="fine">VEYRA is a prototype, not a medical device. It cannot see a cyst: it watches for warning signs
   (fever, low oxygen, allergic reaction) and your symptoms, and tells you when to see a doctor. Skin temperature is
   lower than body temperature, so "fever" means a rise from your own normal.</p>
-  <p class="fine" id="dev"></p>
 </main>
 
 <script>
@@ -153,7 +153,6 @@ function render(){
   const B=S.baseline||{};$("norm").textContent=B.ready?`Your normal: pulse ${f1(B.hr,0)}, SpO2 ${f1(B.spo2,0)}%, skin ${f1(B.temp,1)} °C (learned from your own normal readings).`:"Learning your normal readings...";
   const last=[...(S.last20||[])].reverse();table($("t_last"),last);chart(S.last20||[]);
   table($("t_ab"),S.abnormal20||[]);
-  $("dev").textContent=`${S.device} · reading every ${S.interval_min} min · ${S.time_ok?"clock set":"clock not set"} · ${S.wifi?S.wifi.mode+" "+S.wifi.ip:""}`;
 }
 async function load(first){
   try{S=await api("/api/state");

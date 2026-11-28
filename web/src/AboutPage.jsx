@@ -1,47 +1,50 @@
 import React, { useState } from 'react'
 import { Card, Stat, pct } from './ui.jsx'
+import { DEMO } from './api.js'
 
-const TABS = ['How it works', 'Tested honestly', 'Limitations', 'Privacy', 'Team and sources']
+const TABS = ['How to use', ...(DEMO ? ['Tested honestly'] : []), 'Limits of use', 'Privacy', 'Team']
 
 export default function AboutPage({ meta }) {
   const [tab, setTab] = useState(TABS[0])
   const ev = meta?.eval
   return (
     <>
+      <div className="about-hero"><img src="./echinoai-logo.png" alt="EchinoAI" /></div>
       <h2 className="page">About EchinoAI</h2>
+      <p className="lead" style={{ display: 'block' }}>EchinoAI helps doctors stage hydatid cysts with the WHO-IWGE system and choose a treatment. It shows the
+        words in the report behind every answer, says when it is not sure, and leaves the final decision to the doctor.</p>
       <div className="seg no-print" role="tablist" style={{ margin: '1rem 0 1.4rem', flexWrap: 'wrap', borderRadius: 24 }}>
         {TABS.map(t => <button key={t} role="tab" aria-selected={tab === t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}
       </div>
 
-      {tab === 'How it works' && (
+      {tab === 'How to use' && (
         <div className="grid2">
-          <Card title="Stage 1 · staging with evidence">
+          <Card title="Stage a case in four steps">
+            <ol style={{ margin: 0, paddingLeft: '1.2rem' }}>
+              <li>Open <b>New case</b> and choose the scan type: ultrasound, CT or MRI.</li>
+              <li>Paste the written report. You can also add the scan image and the patient's VEYRA report PDF.</li>
+              <li>Press <b>Analyse</b>. You get the stage, how sure EchinoAI is, the treatment options and the evidence.</li>
+              <li>Accept or change the stage, add your name, and sign off. Your decision is saved and teaches EchinoAI.</li>
+            </ol>
+          </Card>
+          <Card title="Reading the answer">
             <ul>
-              <li><b>Sign reader:</b> finds the WHO-IWGE signs in the report, including negations (“no daughter cysts”) and hedges (“possible”).</li>
-              <li><b>Three engines:</b> a WHO rule checklist, an ML text model (calibrated), and a Hopfield memory of similar confirmed cases.</li>
-              <li><b>Conformal prediction:</b> instead of one guess, a set of stages that contains the true one about 90% of the time.</li>
-              <li><b>Honest status:</b> Confident, Needs expert review, or Insufficient data, each with the reason.</li>
-              <li><b>Guideline options</b> for the stage (albendazole, PAIR, surgery, watch-and-wait) with contraindication warnings.</li>
+              <li><b>Confident</b> means the signs in the report clearly point to one stage.</li>
+              <li><b>Needs expert review</b> means more than one stage is possible. EchinoAI tells you which sign would settle it.</li>
+              <li><b>Insufficient data</b> means the report does not describe enough signs to stage the cyst.</li>
+              <li>A VEYRA report never changes the stage. It can flag a possible complication for you to confirm, and how urgent the case is.</li>
             </ul>
           </Card>
-          <Card title="Stage 2 · follow-up with VEYRA">
+          <Card title="After treatment">
             <ul>
-              <li>The stage decides who needs watching and what for: rupture, allergic reaction after PAIR or surgery, lung cysts, fever at home on albendazole.</li>
-              <li>The Raspberry Pi sends that profile to the VEYRA wearable over local Wi-Fi.</li>
-              <li>VEYRA learns each patient's own normal and alerts only when signs agree.</li>
+              <li>For high-risk cysts, press <b>Start VEYRA monitoring</b> to watch the patient with the wearable.</li>
+              <li>The <b>Monitoring</b> page shows the patient's readings and any alerts.</li>
             </ul>
           </Card>
-          <Card title="It keeps learning, safely">
+          <Card title="Where it runs">
             <ul>
-              <li>Doctor sign-offs teach the model, with text de-identified first.</li>
-              <li>New versions must pass a fixed safety gate, and can be rolled back.</li>
-              <li>Suspicious overrides wait for a second clinician; a drift alert fires if doctors keep disagreeing.</li>
-            </ul>
-          </Card>
-          <Card title="Runs on our own hardware">
-            <ul>
-              <li>The whole backend runs on a Raspberry Pi 4: no cloud, works on a local hotspot.</li>
-              <li>The same interface runs as this website and as the EchinoAI Android app.</li>
+              <li>EchinoAI runs on a small computer inside the hospital, so patient data stays there.</li>
+              <li>Use it on a laptop on the hospital Wi-Fi, or in the EchinoAI Android app.</li>
             </ul>
           </Card>
         </div>
@@ -76,13 +79,13 @@ export default function AboutPage({ meta }) {
         </>
       )}
 
-      {tab === 'Limitations' && (
+      {tab === 'Limits of use' && (
         <Card>
           <ul>
             <li>Research prototype for clinical decision support. Not a medical device and not a diagnosis.</li>
             <li>Trained and tested on synthetic reports; it needs validation on real, de-identified hospital reports.</li>
             <li>WHO-IWGE stages are defined on ultrasound; CT and MRI signs are mapped to the same stages.</li>
-            <li>The CT image model does not generalise to new patients yet (see Tested honestly).</li>
+            <li>The CT image model is only an experimental second opinion: on new patients it is right 46% of the time. The written report decides.</li>
             <li>VEYRA uses hobby sensors; readings are noisy and thresholds are prototype values, not clinical ones.</li>
           </ul>
         </Card>
@@ -101,20 +104,22 @@ export default function AboutPage({ meta }) {
         </Card>
       )}
 
-      {tab === 'Team and sources' && (
+      {tab === 'Team' && (
         <div className="grid2">
-          <Card title="Team XLGAH · DATANYX'26, MJCET · PS 1502">
-            <div className="rowi"><div>Monish S<small>lead · WHO rules, lexicon, treatment, hard test cases</small></div></div>
-            <div className="rowi"><div>Lokesh R<small>CT image AI</small></div></div>
-            <div className="rowi"><div>Rayhan Hameed<small>app, ML, integration, Raspberry Pi backend</small></div></div>
-            <div className="rowi"><div>Darius A<small>slides</small></div></div>
+          <Card>
+            <div className="team-logo"><img src="./tech-forge-logo.png" alt="Team Tech_Forge" /></div>
+            <h3 style={{ marginTop: '.6rem' }}>Team Tech_Forge · DATANYX'26, MJCET · PS 1502</h3>
+            <div className="rowi"><div>Monish S<small>team lead · WHO rules, treatment logic, test cases</small></div></div>
+            <div className="rowi"><div>Lokesh R<small>CT and MRI image models, CT and MRI report wording</small></div></div>
+            <div className="rowi"><div>Rayhan Hameed<small>app, learning system, Raspberry Pi server, websites, VEYRA link</small></div></div>
+            <div className="rowi"><div>Darius A<small>presentation</small></div></div>
           </Card>
           <Card title="Sources">
             <ul>
               <li>Brunetti E, Kern P, Vuitton DA; WHO-IWGE. Expert consensus for the diagnosis and treatment of cystic and alveolar echinococcosis in humans. <i>Acta Tropica</i> 2010;114:1–16.</li>
               <li>WHO guidelines for the treatment of patients with cystic echinococcosis, 2025.</li>
               <li>Royal College of Physicians. National Early Warning Score (NEWS) 2, 2017 (partial: 3 of 6 parameters).</li>
-              <li>CT images: public Kaggle dataset tahamu/hydatid-cyst.</li>
+              <li>CT images: public Kaggle dataset tahamu/hydatid-cyst. MRI images: Bioengineering 2025 supplementary data (not used in the app).</li>
             </ul>
           </Card>
         </div>

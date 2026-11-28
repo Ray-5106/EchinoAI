@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { api } from './api.js'
+import { DEMO, api } from './api.js'
 import { Card, LEVEL, LineChart, Pill, Spinner } from './ui.jsx'
 
 const SENSORS = [
@@ -44,14 +44,14 @@ export default function MonitorPage({ code: initial, source: initialSrc, meta })
 
   return (
     <>
-      <h2 className="page">Stage 2 · VEYRA monitoring</h2>
-      <p className="lead" style={{ display: 'block' }}>EchinoAI decides <b>who</b> to watch and <b>what</b> to watch for. The VEYRA wearable watches,
-        learns each patient's own normal, and raises an alert when several signs agree.</p>
+      <h2 className="page">Monitoring</h2>
+      <p className="lead" style={{ display: 'block' }}>Patients wearing VEYRA after treatment. Each wearable knows the patient's own normal and
+        raises an alert when several warning signs appear together.</p>
 
       {!code && (
         <Card>
-          <div className="note">No patient is being monitored yet. Stage a case on the <b>Stage a case</b> page: for a high-risk cyst you get a
-            <b> Start VEYRA monitoring</b> button.</div>
+          <div className="note">No patient is being monitored yet. Analyse a case on the <b>New case</b> page, and for a high-risk cyst press
+            <b> Start VEYRA monitoring</b>.</div>
           {list.length > 0 && <>
             <h3 style={{ marginTop: '1rem' }}>Recent sessions</h3>
             {list.map(s => <div className="rowi" key={s.code}><div><b>{s.code}</b><small>{s.created} · {s.source}</small></div>
@@ -88,7 +88,7 @@ export default function MonitorPage({ code: initial, source: initialSrc, meta })
             </Card>
           </div>
 
-          <Card className="no-print" style={{ marginTop: '1rem' }}>
+          {DEMO && <Card className="no-print" style={{ marginTop: '1rem' }}>
             <h3>Demo playback</h3>
             <div className="quick">
               {Object.entries(scenarios).map(([label, key]) => (
@@ -96,7 +96,7 @@ export default function MonitorPage({ code: initial, source: initialSrc, meta })
               ))}
             </div>
             <div className="fine" style={{ marginTop: 0 }}>Simulated readings, clearly labelled. In live mode the chart updates every 3 seconds from the wearable.</div>
-          </Card>
+          </Card>}
 
           {rows.length > 0 && (
             <div className="grid2" style={{ marginTop: '1rem' }}>
@@ -123,7 +123,7 @@ export default function MonitorPage({ code: initial, source: initialSrc, meta })
         </>
       )}
 
-      <h2 className="section">The wearable: VEYRA, our Round 1 prototype</h2>
+      {DEMO && <><h2 className="section">The wearable: VEYRA, our Round 1 prototype</h2>
       <div className="grid2">
         <Card className="r1">
           <h3>Team Tech Forge · DATANYX Round 1</h3>
@@ -140,7 +140,7 @@ export default function MonitorPage({ code: initial, source: initialSrc, meta })
             <li>Readings and alerts come back to this page; red alerts also go out by SMS from the 4G module.</li>
           </ol>
         </Card>
-      </div>
+      </div></>}
     </>
   )
 }

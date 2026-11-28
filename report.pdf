@@ -1,0 +1,561 @@
+%PDF-1.7
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(veyra_report.json) 12 0 R] >> >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 2254 >>
+stream
+0.055 0.3 0.36 rg
+0 782 595 60 re f
+1 1 1 rg
+BT /F2 18 Tf 40 804 Td (VEYRA Health report) Tj ET
+BT /F2 11 Tf 380 804 Td (Summary) Tj ET
+0 0 0 rg
+BT /F1 11 Tf 40 752 Td (Wearer: Ravi K \(cattle handler\)    Area: Ranga Reddy, Telangana    Device: VEYRA-01) Tj ET
+BT /F1 10 Tf 40 736 Td (Report made: 28 Nov, 23:18    Readings from 26 Nov, 18:18 to 28 Nov, 23:18 \(one every 60 min\)) Tj ET
+0.78 0.47 0 rg
+40 624 515 86 re f
+1 1 1 rg
+BT /F2 14 Tf 52 690 Td (See a doctor) Tj ET
+BT /F1 10 Tf 52 672 Td (- Repeated fever: 15 readings in the past 7 days) Tj ET
+BT /F1 10 Tf 52 658 Td (- Pain or heaviness in the upper right belly \(check-in\)) Tj ET
+BT /F1 10 Tf 52 644 Td (Possible warning signs. See a doctor in the next few days and ask for an ultrasound or CT scan) Tj ET
+BT /F1 10 Tf 52 630 Td (of the belly \(and chest if you cough\). Take this report with you.) Tj ET
+0 0 0 rg
+BT /F2 12 Tf 40 600 Td (Exposure risk) Tj ET
+BT /F1 10 Tf 52 584 Td (- Handles cattle, sheep or goats) Tj ET
+BT /F1 10 Tf 52 570 Td (- Has dogs at home or works with dogs) Tj ET
+BT /F1 10 Tf 52 556 Td (- Lives in an area where hydatid disease is common) Tj ET
+BT /F2 12 Tf 40 532 Td (Latest symptom check-in) Tj ET
+BT /F1 10 Tf 52 516 Td (28 Nov, 20:18, for 10 day\(s\):) Tj ET
+BT /F1 10 Tf 64 502 Td (- Pain or heaviness in the upper right belly) Tj ET
+BT /F1 10 Tf 64 488 Td (- Feeling feverish or chills) Tj ET
+BT /F2 12 Tf 40 464 Td (Wearer's own normal \(learned by the device\)) Tj ET
+BT /F1 10 Tf 52 448 Td (Pulse 74 /min    SpO2 97 %    Skin temp 33.6 C) Tj ET
+BT /F2 12 Tf 40 422 Td (For the doctor) Tj ET
+BT /F1 9.5 Tf 52 406 Td (Upload this PDF into EchinoAI together with the CT scan. EchinoAI reads the data inside this file.) Tj ET
+BT /F1 9.5 Tf 52 393 Td (The device report does not change the WHO stage. It flags possible complications \(fever, allergic) Tj ET
+BT /F1 9.5 Tf 52 380 Td (reaction, low oxygen\) for you to confirm, the urgency, and whether to image the lungs.) Tj ET
+BT /F1 9.5 Tf 52 367 Td (Skin temperature \(not core\); fever = rise of 1 C or more above the wearer's own normal.) Tj ET
+0.33 0.44 0.48 rg
+BT /F1 8 Tf 40 30 Td (VEYRA prototype wearable, not a medical device. Page 1 of 3. Data check SHA-256: 6babcf23bafbfc1c...) Tj ET
+0 0 0 rg
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 6817 >>
+stream
+0.055 0.3 0.36 rg
+0 782 595 60 re f
+1 1 1 rg
+BT /F2 18 Tf 40 804 Td (VEYRA Health report) Tj ET
+BT /F2 11 Tf 380 804 Td (Last 20 readings) Tj ET
+0 0 0 rg
+BT /F2 12 Tf 40 752 Td (Last 20 readings \(newest first\)) Tj ET
+BT /F2 9 Tf 40 732 Td (Date) Tj ET
+BT /F2 9 Tf 150 732 Td (Pulse) Tj ET
+BT /F2 9 Tf 195 732 Td (SpO2) Tj ET
+BT /F2 9 Tf 240 732 Td (Skin C) Tj ET
+BT /F2 9 Tf 290 732 Td (Rise) Tj ET
+BT /F2 9 Tf 330 732 Td (Score) Tj ET
+BT /F2 9 Tf 365 732 Td (Why) Tj ET
+0.8 0.85 0.84 RG 40 726 m 555 726 l S
+BT /F1 9 Tf 40 713 Td (28 Nov, 23:18) Tj ET
+BT /F1 9 Tf 150 713 Td (73) Tj ET
+BT /F1 9 Tf 195 713 Td (98) Tj ET
+BT /F1 9 Tf 240 713 Td (33.6) Tj ET
+BT /F1 9 Tf 290 713 Td (+0.0) Tj ET
+BT /F1 9 Tf 330 713 Td (0) Tj ET
+BT /F1 8 Tf 365 713 Td () Tj ET
+0.8 0.85 0.84 RG 40 707 m 555 707 l S
+BT /F1 9 Tf 40 694 Td (28 Nov, 22:18) Tj ET
+BT /F1 9 Tf 150 694 Td (94) Tj ET
+BT /F1 9 Tf 195 694 Td (97) Tj ET
+BT /F1 9 Tf 240 694 Td (35.0) Tj ET
+BT /F1 9 Tf 290 694 Td (+1.4) Tj ET
+BT /F2 9 Tf 330 694 Td (4) Tj ET
+BT /F1 8 Tf 365 694 Td (skin temp +1.4 C \(fever?\); pulse 94) Tj ET
+BT /F1 8 Tf 365 684 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 678 m 555 678 l S
+BT /F1 9 Tf 40 665 Td (28 Nov, 21:18) Tj ET
+BT /F1 9 Tf 150 665 Td (90) Tj ET
+BT /F1 9 Tf 195 665 Td (97) Tj ET
+BT /F1 9 Tf 240 665 Td (34.7) Tj ET
+BT /F1 9 Tf 290 665 Td (+1.1) Tj ET
+BT /F2 9 Tf 330 665 Td (4) Tj ET
+BT /F1 8 Tf 365 665 Td (skin temp +1.1 C \(fever?\); pulse 90) Tj ET
+BT /F1 8 Tf 365 655 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 649 m 555 649 l S
+BT /F1 9 Tf 40 636 Td (28 Nov, 20:18) Tj ET
+BT /F1 9 Tf 150 636 Td (90) Tj ET
+BT /F1 9 Tf 195 636 Td (98) Tj ET
+BT /F1 9 Tf 240 636 Td (35.1) Tj ET
+BT /F1 9 Tf 290 636 Td (+1.5) Tj ET
+BT /F2 9 Tf 330 636 Td (4) Tj ET
+BT /F1 8 Tf 365 636 Td (skin temp +1.5 C \(fever?\); pulse 90) Tj ET
+BT /F1 8 Tf 365 626 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 620 m 555 620 l S
+BT /F1 9 Tf 40 607 Td (28 Nov, 19:18) Tj ET
+BT /F1 9 Tf 150 607 Td (96) Tj ET
+BT /F1 9 Tf 195 607 Td (97) Tj ET
+BT /F1 9 Tf 240 607 Td (34.7) Tj ET
+BT /F1 9 Tf 290 607 Td (+1.1) Tj ET
+BT /F2 9 Tf 330 607 Td (4) Tj ET
+BT /F1 8 Tf 365 607 Td (skin temp +1.1 C \(fever?\); pulse 96) Tj ET
+BT /F1 8 Tf 365 597 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 591 m 555 591 l S
+BT /F1 9 Tf 40 578 Td (28 Nov, 18:18) Tj ET
+BT /F1 9 Tf 150 578 Td (95) Tj ET
+BT /F1 9 Tf 195 578 Td (97) Tj ET
+BT /F1 9 Tf 240 578 Td (34.8) Tj ET
+BT /F1 9 Tf 290 578 Td (+1.2) Tj ET
+BT /F2 9 Tf 330 578 Td (4) Tj ET
+BT /F1 8 Tf 365 578 Td (skin temp +1.2 C \(fever?\); pulse 95) Tj ET
+BT /F1 8 Tf 365 568 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 562 m 555 562 l S
+BT /F1 9 Tf 40 549 Td (28 Nov, 17:18) Tj ET
+BT /F1 9 Tf 150 549 Td (75) Tj ET
+BT /F1 9 Tf 195 549 Td (98) Tj ET
+BT /F1 9 Tf 240 549 Td (33.5) Tj ET
+BT /F1 9 Tf 290 549 Td (-0.1) Tj ET
+BT /F1 9 Tf 330 549 Td (0) Tj ET
+BT /F1 8 Tf 365 549 Td () Tj ET
+0.8 0.85 0.84 RG 40 543 m 555 543 l S
+BT /F1 9 Tf 40 530 Td (28 Nov, 16:18) Tj ET
+BT /F1 9 Tf 150 530 Td (70) Tj ET
+BT /F1 9 Tf 195 530 Td (97) Tj ET
+BT /F1 9 Tf 240 530 Td (33.9) Tj ET
+BT /F1 9 Tf 290 530 Td (+0.3) Tj ET
+BT /F1 9 Tf 330 530 Td (0) Tj ET
+BT /F1 8 Tf 365 530 Td () Tj ET
+0.8 0.85 0.84 RG 40 524 m 555 524 l S
+BT /F1 9 Tf 40 511 Td (28 Nov, 15:18) Tj ET
+BT /F1 9 Tf 150 511 Td (79) Tj ET
+BT /F1 9 Tf 195 511 Td (97) Tj ET
+BT /F1 9 Tf 240 511 Td (33.5) Tj ET
+BT /F1 9 Tf 290 511 Td (-0.1) Tj ET
+BT /F1 9 Tf 330 511 Td (0) Tj ET
+BT /F1 8 Tf 365 511 Td () Tj ET
+0.8 0.85 0.84 RG 40 505 m 555 505 l S
+BT /F1 9 Tf 40 492 Td (28 Nov, 14:18) Tj ET
+BT /F1 9 Tf 150 492 Td (75) Tj ET
+BT /F1 9 Tf 195 492 Td (97) Tj ET
+BT /F1 9 Tf 240 492 Td (33.4) Tj ET
+BT /F1 9 Tf 290 492 Td (-0.2) Tj ET
+BT /F1 9 Tf 330 492 Td (0) Tj ET
+BT /F1 8 Tf 365 492 Td () Tj ET
+0.8 0.85 0.84 RG 40 486 m 555 486 l S
+BT /F1 9 Tf 40 473 Td (28 Nov, 13:18) Tj ET
+BT /F1 9 Tf 150 473 Td (77) Tj ET
+BT /F1 9 Tf 195 473 Td (96) Tj ET
+BT /F1 9 Tf 240 473 Td (33.7) Tj ET
+BT /F1 9 Tf 290 473 Td (+0.1) Tj ET
+BT /F1 9 Tf 330 473 Td (0) Tj ET
+BT /F1 8 Tf 365 473 Td () Tj ET
+0.8 0.85 0.84 RG 40 467 m 555 467 l S
+BT /F1 9 Tf 40 454 Td (28 Nov, 12:18) Tj ET
+BT /F1 9 Tf 150 454 Td (74) Tj ET
+BT /F1 9 Tf 195 454 Td (97) Tj ET
+BT /F1 9 Tf 240 454 Td (33.3) Tj ET
+BT /F1 9 Tf 290 454 Td (-0.3) Tj ET
+BT /F1 9 Tf 330 454 Td (0) Tj ET
+BT /F1 8 Tf 365 454 Td () Tj ET
+0.8 0.85 0.84 RG 40 448 m 555 448 l S
+BT /F1 9 Tf 40 435 Td (28 Nov, 11:18) Tj ET
+BT /F1 9 Tf 150 435 Td (79) Tj ET
+BT /F1 9 Tf 195 435 Td (97) Tj ET
+BT /F1 9 Tf 240 435 Td (33.7) Tj ET
+BT /F1 9 Tf 290 435 Td (+0.1) Tj ET
+BT /F1 9 Tf 330 435 Td (0) Tj ET
+BT /F1 8 Tf 365 435 Td () Tj ET
+0.8 0.85 0.84 RG 40 429 m 555 429 l S
+BT /F1 9 Tf 40 416 Td (28 Nov, 10:18) Tj ET
+BT /F1 9 Tf 150 416 Td (80) Tj ET
+BT /F1 9 Tf 195 416 Td (97) Tj ET
+BT /F1 9 Tf 240 416 Td (33.6) Tj ET
+BT /F1 9 Tf 290 416 Td (+0.0) Tj ET
+BT /F1 9 Tf 330 416 Td (0) Tj ET
+BT /F1 8 Tf 365 416 Td () Tj ET
+0.8 0.85 0.84 RG 40 410 m 555 410 l S
+BT /F1 9 Tf 40 397 Td (28 Nov, 09:18) Tj ET
+BT /F1 9 Tf 150 397 Td (74) Tj ET
+BT /F1 9 Tf 195 397 Td (97) Tj ET
+BT /F1 9 Tf 240 397 Td (33.5) Tj ET
+BT /F1 9 Tf 290 397 Td (-0.1) Tj ET
+BT /F1 9 Tf 330 397 Td (0) Tj ET
+BT /F1 8 Tf 365 397 Td () Tj ET
+0.8 0.85 0.84 RG 40 391 m 555 391 l S
+BT /F1 9 Tf 40 378 Td (28 Nov, 08:18) Tj ET
+BT /F1 9 Tf 150 378 Td (70) Tj ET
+BT /F1 9 Tf 195 378 Td (97) Tj ET
+BT /F1 9 Tf 240 378 Td (33.7) Tj ET
+BT /F1 9 Tf 290 378 Td (+0.1) Tj ET
+BT /F1 9 Tf 330 378 Td (0) Tj ET
+BT /F1 8 Tf 365 378 Td () Tj ET
+0.8 0.85 0.84 RG 40 372 m 555 372 l S
+BT /F1 9 Tf 40 359 Td (28 Nov, 07:18) Tj ET
+BT /F1 9 Tf 150 359 Td (76) Tj ET
+BT /F1 9 Tf 195 359 Td (97) Tj ET
+BT /F1 9 Tf 240 359 Td (33.7) Tj ET
+BT /F1 9 Tf 290 359 Td (+0.1) Tj ET
+BT /F1 9 Tf 330 359 Td (0) Tj ET
+BT /F1 8 Tf 365 359 Td () Tj ET
+0.8 0.85 0.84 RG 40 353 m 555 353 l S
+BT /F1 9 Tf 40 340 Td (28 Nov, 06:18) Tj ET
+BT /F1 9 Tf 150 340 Td (71) Tj ET
+BT /F1 9 Tf 195 340 Td (97) Tj ET
+BT /F1 9 Tf 240 340 Td (33.5) Tj ET
+BT /F1 9 Tf 290 340 Td (-0.1) Tj ET
+BT /F1 9 Tf 330 340 Td (0) Tj ET
+BT /F1 8 Tf 365 340 Td () Tj ET
+0.8 0.85 0.84 RG 40 334 m 555 334 l S
+BT /F1 9 Tf 40 321 Td (28 Nov, 05:18) Tj ET
+BT /F1 9 Tf 150 321 Td (68) Tj ET
+BT /F1 9 Tf 195 321 Td (97) Tj ET
+BT /F1 9 Tf 240 321 Td (33.6) Tj ET
+BT /F1 9 Tf 290 321 Td (+0.0) Tj ET
+BT /F1 9 Tf 330 321 Td (0) Tj ET
+BT /F1 8 Tf 365 321 Td () Tj ET
+0.8 0.85 0.84 RG 40 315 m 555 315 l S
+BT /F1 9 Tf 40 302 Td (28 Nov, 04:18) Tj ET
+BT /F1 9 Tf 150 302 Td (73) Tj ET
+BT /F1 9 Tf 195 302 Td (97) Tj ET
+BT /F1 9 Tf 240 302 Td (33.6) Tj ET
+BT /F1 9 Tf 290 302 Td (+0.0) Tj ET
+BT /F1 9 Tf 330 302 Td (0) Tj ET
+BT /F1 8 Tf 365 302 Td () Tj ET
+0.8 0.85 0.84 RG 40 296 m 555 296 l S
+0.33 0.44 0.48 rg
+BT /F1 8 Tf 40 30 Td (VEYRA prototype wearable, not a medical device. Page 2 of 3. Data check SHA-256: 6babcf23bafbfc1c...) Tj ET
+0 0 0 rg
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 6116 >>
+stream
+0.055 0.3 0.36 rg
+0 782 595 60 re f
+1 1 1 rg
+BT /F2 18 Tf 40 804 Td (VEYRA Health report) Tj ET
+BT /F2 11 Tf 380 804 Td (20 most abnormal readings) Tj ET
+0 0 0 rg
+BT /F2 12 Tf 40 752 Td (20 most abnormal readings \(most unusual first\)) Tj ET
+BT /F2 9 Tf 40 732 Td (Date) Tj ET
+BT /F2 9 Tf 150 732 Td (Pulse) Tj ET
+BT /F2 9 Tf 195 732 Td (SpO2) Tj ET
+BT /F2 9 Tf 240 732 Td (Skin C) Tj ET
+BT /F2 9 Tf 290 732 Td (Rise) Tj ET
+BT /F2 9 Tf 330 732 Td (Score) Tj ET
+BT /F2 9 Tf 365 732 Td (Why) Tj ET
+0.8 0.85 0.84 RG 40 726 m 555 726 l S
+BT /F1 9 Tf 40 713 Td (27 Nov, 19:18) Tj ET
+BT /F1 9 Tf 150 713 Td (98) Tj ET
+BT /F1 9 Tf 195 713 Td (98) Tj ET
+BT /F1 9 Tf 240 713 Td (34.9) Tj ET
+BT /F1 9 Tf 290 713 Td (+1.3) Tj ET
+BT /F2 9 Tf 330 713 Td (5) Tj ET
+BT /F1 8 Tf 365 713 Td (skin temp +1.3 C \(fever?\); pulse 98) Tj ET
+BT /F1 8 Tf 365 703 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 697 m 555 697 l S
+BT /F1 9 Tf 40 684 Td (28 Nov, 22:18) Tj ET
+BT /F1 9 Tf 150 684 Td (94) Tj ET
+BT /F1 9 Tf 195 684 Td (97) Tj ET
+BT /F1 9 Tf 240 684 Td (35.0) Tj ET
+BT /F1 9 Tf 290 684 Td (+1.4) Tj ET
+BT /F2 9 Tf 330 684 Td (4) Tj ET
+BT /F1 8 Tf 365 684 Td (skin temp +1.4 C \(fever?\); pulse 94) Tj ET
+BT /F1 8 Tf 365 674 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 668 m 555 668 l S
+BT /F1 9 Tf 40 655 Td (28 Nov, 21:18) Tj ET
+BT /F1 9 Tf 150 655 Td (90) Tj ET
+BT /F1 9 Tf 195 655 Td (97) Tj ET
+BT /F1 9 Tf 240 655 Td (34.7) Tj ET
+BT /F1 9 Tf 290 655 Td (+1.1) Tj ET
+BT /F2 9 Tf 330 655 Td (4) Tj ET
+BT /F1 8 Tf 365 655 Td (skin temp +1.1 C \(fever?\); pulse 90) Tj ET
+BT /F1 8 Tf 365 645 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 639 m 555 639 l S
+BT /F1 9 Tf 40 626 Td (28 Nov, 20:18) Tj ET
+BT /F1 9 Tf 150 626 Td (90) Tj ET
+BT /F1 9 Tf 195 626 Td (98) Tj ET
+BT /F1 9 Tf 240 626 Td (35.1) Tj ET
+BT /F1 9 Tf 290 626 Td (+1.5) Tj ET
+BT /F2 9 Tf 330 626 Td (4) Tj ET
+BT /F1 8 Tf 365 626 Td (skin temp +1.5 C \(fever?\); pulse 90) Tj ET
+BT /F1 8 Tf 365 616 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 610 m 555 610 l S
+BT /F1 9 Tf 40 597 Td (28 Nov, 19:18) Tj ET
+BT /F1 9 Tf 150 597 Td (96) Tj ET
+BT /F1 9 Tf 195 597 Td (97) Tj ET
+BT /F1 9 Tf 240 597 Td (34.7) Tj ET
+BT /F1 9 Tf 290 597 Td (+1.1) Tj ET
+BT /F2 9 Tf 330 597 Td (4) Tj ET
+BT /F1 8 Tf 365 597 Td (skin temp +1.1 C \(fever?\); pulse 96) Tj ET
+BT /F1 8 Tf 365 587 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 581 m 555 581 l S
+BT /F1 9 Tf 40 568 Td (28 Nov, 18:18) Tj ET
+BT /F1 9 Tf 150 568 Td (95) Tj ET
+BT /F1 9 Tf 195 568 Td (97) Tj ET
+BT /F1 9 Tf 240 568 Td (34.8) Tj ET
+BT /F1 9 Tf 290 568 Td (+1.2) Tj ET
+BT /F2 9 Tf 330 568 Td (4) Tj ET
+BT /F1 8 Tf 365 568 Td (skin temp +1.2 C \(fever?\); pulse 95) Tj ET
+BT /F1 8 Tf 365 558 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 552 m 555 552 l S
+BT /F1 9 Tf 40 539 Td (27 Nov, 22:18) Tj ET
+BT /F1 9 Tf 150 539 Td (94) Tj ET
+BT /F1 9 Tf 195 539 Td (98) Tj ET
+BT /F1 9 Tf 240 539 Td (34.9) Tj ET
+BT /F1 9 Tf 290 539 Td (+1.3) Tj ET
+BT /F2 9 Tf 330 539 Td (4) Tj ET
+BT /F1 8 Tf 365 539 Td (skin temp +1.3 C \(fever?\); pulse 94) Tj ET
+BT /F1 8 Tf 365 529 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 523 m 555 523 l S
+BT /F1 9 Tf 40 510 Td (27 Nov, 21:18) Tj ET
+BT /F1 9 Tf 150 510 Td (91) Tj ET
+BT /F1 9 Tf 195 510 Td (97) Tj ET
+BT /F1 9 Tf 240 510 Td (35.1) Tj ET
+BT /F1 9 Tf 290 510 Td (+1.5) Tj ET
+BT /F2 9 Tf 330 510 Td (4) Tj ET
+BT /F1 8 Tf 365 510 Td (skin temp +1.5 C \(fever?\); pulse 90) Tj ET
+BT /F1 8 Tf 365 500 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 494 m 555 494 l S
+BT /F1 9 Tf 40 481 Td (27 Nov, 18:18) Tj ET
+BT /F1 9 Tf 150 481 Td (90) Tj ET
+BT /F1 9 Tf 195 481 Td (97) Tj ET
+BT /F1 9 Tf 240 481 Td (35.2) Tj ET
+BT /F1 9 Tf 290 481 Td (+1.6) Tj ET
+BT /F2 9 Tf 330 481 Td (4) Tj ET
+BT /F1 8 Tf 365 481 Td (skin temp +1.6 C \(fever?\); pulse 90) Tj ET
+BT /F1 8 Tf 365 471 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 465 m 555 465 l S
+BT /F1 9 Tf 40 452 Td (26 Nov, 22:18) Tj ET
+BT /F1 9 Tf 150 452 Td (92) Tj ET
+BT /F1 9 Tf 195 452 Td (97) Tj ET
+BT /F1 9 Tf 240 452 Td (34.7) Tj ET
+BT /F1 9 Tf 290 452 Td (+1.1) Tj ET
+BT /F2 9 Tf 330 452 Td (4) Tj ET
+BT /F1 8 Tf 365 452 Td (skin temp +1.1 C \(fever?\); pulse 92) Tj ET
+BT /F1 8 Tf 365 442 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 436 m 555 436 l S
+BT /F1 9 Tf 40 423 Td (26 Nov, 20:18) Tj ET
+BT /F1 9 Tf 150 423 Td (91) Tj ET
+BT /F1 9 Tf 195 423 Td (98) Tj ET
+BT /F1 9 Tf 240 423 Td (35.0) Tj ET
+BT /F1 9 Tf 290 423 Td (+1.4) Tj ET
+BT /F2 9 Tf 330 423 Td (4) Tj ET
+BT /F1 8 Tf 365 423 Td (skin temp +1.4 C \(fever?\); pulse 90) Tj ET
+BT /F1 8 Tf 365 413 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 407 m 555 407 l S
+BT /F1 9 Tf 40 394 Td (26 Nov, 19:18) Tj ET
+BT /F1 9 Tf 150 394 Td (92) Tj ET
+BT /F1 9 Tf 195 394 Td (97) Tj ET
+BT /F1 9 Tf 240 394 Td (34.9) Tj ET
+BT /F1 9 Tf 290 394 Td (+1.3) Tj ET
+BT /F2 9 Tf 330 394 Td (4) Tj ET
+BT /F1 8 Tf 365 394 Td (skin temp +1.3 C \(fever?\); pulse 92) Tj ET
+BT /F1 8 Tf 365 384 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 378 m 555 378 l S
+BT /F1 9 Tf 40 365 Td (26 Nov, 18:18) Tj ET
+BT /F1 9 Tf 150 365 Td (96) Tj ET
+BT /F1 9 Tf 195 365 Td (97) Tj ET
+BT /F1 9 Tf 240 365 Td (35.0) Tj ET
+BT /F1 9 Tf 290 365 Td (+1.4) Tj ET
+BT /F2 9 Tf 330 365 Td (4) Tj ET
+BT /F1 8 Tf 365 365 Td (skin temp +1.4 C \(fever?\); pulse 96) Tj ET
+BT /F1 8 Tf 365 355 Td (\(normal 74\)) Tj ET
+0.8 0.85 0.84 RG 40 349 m 555 349 l S
+BT /F1 9 Tf 40 336 Td (27 Nov, 20:18) Tj ET
+BT /F1 9 Tf 150 336 Td (88) Tj ET
+BT /F1 9 Tf 195 336 Td (97) Tj ET
+BT /F1 9 Tf 240 336 Td (35.0) Tj ET
+BT /F1 9 Tf 290 336 Td (+1.4) Tj ET
+BT /F2 9 Tf 330 336 Td (3) Tj ET
+BT /F1 8 Tf 365 336 Td (skin temp +1.4 C \(fever?\)) Tj ET
+0.8 0.85 0.84 RG 40 330 m 555 330 l S
+BT /F1 9 Tf 40 317 Td (26 Nov, 21:18) Tj ET
+BT /F1 9 Tf 150 317 Td (89) Tj ET
+BT /F1 9 Tf 195 317 Td (98) Tj ET
+BT /F1 9 Tf 240 317 Td (35.0) Tj ET
+BT /F1 9 Tf 290 317 Td (+1.4) Tj ET
+BT /F2 9 Tf 330 317 Td (3) Tj ET
+BT /F1 8 Tf 365 317 Td (skin temp +1.4 C \(fever?\)) Tj ET
+0.8 0.85 0.84 RG 40 311 m 555 311 l S
+0.33 0.44 0.48 rg
+BT /F1 8 Tf 40 30 Td (VEYRA prototype wearable, not a medical device. Page 3 of 3. Data check SHA-256: 6babcf23bafbfc1c...) Tj ET
+0 0 0 rg
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Type /EmbeddedFile /Subtype /application#2Fjson /Length 6438 >>
+stream
+{"data":"{\"v\":1,\"kind\":\"veyra_report\",\"device\":\"VEYRA-01\",\"wearer\":\"Ravi K (cattle handler)\",\"area\":\"Ranga Reddy, Telangana\",\"generated\":1795888089,\"interval_min\":60,\"risks\":[\"cattle\",\"dogs\",\"endemic\"],\"baseline\":{\"hr\":74,\"spo2\":97,\"temp\":33.6,\"ready\":true},\"last20\":[{\"t\":1795819684,\"hr\":73.3,\"spo2\":97.2,\"temp\":33.61,\"gsr\":1861,\"rise\":0.01,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795823284,\"hr\":68.3,\"spo2\":96.5,\"temp\":33.6,\"gsr\":1717,\"rise\":0,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795826884,\"hr\":70.9,\"spo2\":97.4,\"temp\":33.5,\"gsr\":1850,\"rise\":-0.1,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795830484,\"hr\":76.2,\"spo2\":97.2,\"temp\":33.68,\"gsr\":1791,\"rise\":0.08,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795834084,\"hr\":69.8,\"spo2\":97,\"temp\":33.67,\"gsr\":1757,\"rise\":0.07,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795837684,\"hr\":73.7,\"spo2\":97.4,\"temp\":33.47,\"gsr\":1851,\"rise\":-0.13,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795841284,\"hr\":79.6,\"spo2\":96.7,\"temp\":33.62,\"gsr\":1787,\"rise\":0.02,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795844884,\"hr\":78.6,\"spo2\":97.2,\"temp\":33.73,\"gsr\":1744,\"rise\":0.13,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795848484,\"hr\":74,\"spo2\":97,\"temp\":33.33,\"gsr\":1915,\"rise\":-0.27,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795852084,\"hr\":76.7,\"spo2\":96,\"temp\":33.71,\"gsr\":1789,\"rise\":0.11,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795855684,\"hr\":75.3,\"spo2\":97.2,\"temp\":33.38,\"gsr\":1783,\"rise\":-0.22,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795859284,\"hr\":78.5,\"spo2\":96.7,\"temp\":33.45,\"gsr\":1691,\"rise\":-0.15,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795862884,\"hr\":70.3,\"spo2\":97.2,\"temp\":33.85,\"gsr\":1834,\"rise\":0.25,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795866484,\"hr\":74.7,\"spo2\":98.3,\"temp\":33.52,\"gsr\":1746,\"rise\":-0.08,\"score\":0,\"flags\":[],\"why\":\"\"},{\"t\":1795870084,\"hr\":95.3,\"spo2\":97.3,\"temp\":34.76,\"gsr\":1706,\"rise\":1.16,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.2 C (fever?); pulse 95 (normal 74)\"},{\"t\":1795873684,\"hr\":96,\"spo2\":96.5,\"temp\":34.71,\"gsr\":1817,\"rise\":1.11,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.1 C (fever?); pulse 96 (normal 74)\"},{\"t\":1795877284,\"hr\":89.8,\"spo2\":97.6,\"temp\":35.14,\"gsr\":1770,\"rise\":1.54,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.5 C (fever?); pulse 90 (normal 74)\"},{\"t\":1795880884,\"hr\":89.5,\"spo2\":97,\"temp\":34.71,\"gsr\":1780,\"rise\":1.11,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.1 C (fever?); pulse 90 (normal 74)\"},{\"t\":1795884484,\"hr\":93.9,\"spo2\":97,\"temp\":35.03,\"gsr\":1829,\"rise\":1.43,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.4 C (fever?); pulse 94 (normal 74)\"},{\"t\":1795888084,\"hr\":73,\"spo2\":97.5,\"temp\":33.63,\"gsr\":1693,\"rise\":0.03,\"score\":0,\"flags\":[],\"why\":\"\"}],\"abnormal20\":[{\"t\":1795787284,\"hr\":98,\"spo2\":97.5,\"temp\":34.89,\"gsr\":1796,\"rise\":1.29,\"score\":5,\"flags\":[\"fever\",\"hr_high\"],\"why\":\"skin temp +1.3 C (fever?); pulse 98 (normal 74)\"},{\"t\":1795884484,\"hr\":93.9,\"spo2\":97,\"temp\":35.03,\"gsr\":1829,\"rise\":1.43,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.4 C (fever?); pulse 94 (normal 74)\"},{\"t\":1795880884,\"hr\":89.5,\"spo2\":97,\"temp\":34.71,\"gsr\":1780,\"rise\":1.11,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.1 C (fever?); pulse 90 (normal 74)\"},{\"t\":1795877284,\"hr\":89.8,\"spo2\":97.6,\"temp\":35.14,\"gsr\":1770,\"rise\":1.54,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.5 C (fever?); pulse 90 (normal 74)\"},{\"t\":1795873684,\"hr\":96,\"spo2\":96.5,\"temp\":34.71,\"gsr\":1817,\"rise\":1.11,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.1 C (fever?); pulse 96 (normal 74)\"},{\"t\":1795870084,\"hr\":95.3,\"spo2\":97.3,\"temp\":34.76,\"gsr\":1706,\"rise\":1.16,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.2 C (fever?); pulse 95 (normal 74)\"},{\"t\":1795798084,\"hr\":94.4,\"spo2\":98.3,\"temp\":34.87,\"gsr\":1863,\"rise\":1.27,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.3 C (fever?); pulse 94 (normal 74)\"},{\"t\":1795794484,\"hr\":90.5,\"spo2\":96.8,\"temp\":35.08,\"gsr\":1712,\"rise\":1.48,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.5 C (fever?); pulse 90 (normal 74)\"},{\"t\":1795783684,\"hr\":89.9,\"spo2\":97.3,\"temp\":35.17,\"gsr\":1833,\"rise\":1.57,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.6 C (fever?); pulse 90 (normal 74)\"},{\"t\":1795711684,\"hr\":91.5,\"spo2\":96.8,\"temp\":34.74,\"gsr\":1739,\"rise\":1.14,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.1 C (fever?); pulse 92 (normal 74)\"},{\"t\":1795704484,\"hr\":90.5,\"spo2\":97.7,\"temp\":35.01,\"gsr\":1759,\"rise\":1.41,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.4 C (fever?); pulse 90 (normal 74)\"},{\"t\":1795700884,\"hr\":92.3,\"spo2\":96.8,\"temp\":34.88,\"gsr\":1841,\"rise\":1.28,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.3 C (fever?); pulse 92 (normal 74)\"},{\"t\":1795697284,\"hr\":95.6,\"spo2\":97,\"temp\":34.99,\"gsr\":1659,\"rise\":1.39,\"score\":4,\"flags\":[\"fever\",\"hr_up\"],\"why\":\"skin temp +1.4 C (fever?); pulse 96 (normal 74)\"},{\"t\":1795790884,\"hr\":88.3,\"spo2\":97.3,\"temp\":34.97,\"gsr\":1962,\"rise\":1.37,\"score\":3,\"flags\":[\"fever\"],\"why\":\"skin temp +1.4 C (fever?)\"},{\"t\":1795708084,\"hr\":88.5,\"spo2\":98.1,\"temp\":34.97,\"gsr\":1798,\"rise\":1.37,\"score\":3,\"flags\":[\"fever\"],\"why\":\"skin temp +1.4 C (fever?)\"}],\"checkins\":[{\"t\":1795877284,\"symptoms\":[\"ruq_pain\",\"fever_felt\"],\"days\":10}],\"alert\":{\"level\":\"SEE_DOCTOR\",\"reasons\":[\"Repeated fever: 15 readings in the past 7 days\",\"Pain or heaviness in the upper right belly (check-in)\"],\"advice\":\"Possible warning signs. See a doctor in the next few days and ask for an ultrasound or CT scan of the belly (and chest if you cough). Take this report with you.\"}}","sha256":"6babcf23bafbfc1c34c71c0d1e754934948b1462d5ef09f0e6164b0889eb9b25"}
+endstream
+endobj
+12 0 obj
+<< /Type /Filespec /F (veyra_report.json) /UF (veyra_report.json) /EF << /F 11 0 R >> /Desc (VEYRA data for EchinoAI) >>
+endobj
+13 0 obj
+<< /Type /VEYRAData /Length 8728 >>
+stream
+VEYRA-JSON-BEGIN
+eyJkYXRhIjoie1widlwiOjEsXCJraW5kXCI6XCJ2ZXlyYV9yZXBvcnRcIixcImRldmljZVwiOlwi
+VkVZUkEtMDFcIixcIndlYXJlclwiOlwiUmF2aSBLIChjYXR0bGUgaGFuZGxlcilcIixcImFyZWFc
+IjpcIlJhbmdhIFJlZGR5LCBUZWxhbmdhbmFcIixcImdlbmVyYXRlZFwiOjE3OTU4ODgwODksXCJp
+bnRlcnZhbF9taW5cIjo2MCxcInJpc2tzXCI6W1wiY2F0dGxlXCIsXCJkb2dzXCIsXCJlbmRlbWlj
+XCJdLFwiYmFzZWxpbmVcIjp7XCJoclwiOjc0LFwic3BvMlwiOjk3LFwidGVtcFwiOjMzLjYsXCJy
+ZWFkeVwiOnRydWV9LFwibGFzdDIwXCI6W3tcInRcIjoxNzk1ODE5Njg0LFwiaHJcIjo3My4zLFwi
+c3BvMlwiOjk3LjIsXCJ0ZW1wXCI6MzMuNjEsXCJnc3JcIjoxODYxLFwicmlzZVwiOjAuMDEsXCJz
+Y29yZVwiOjAsXCJmbGFnc1wiOltdLFwid2h5XCI6XCJcIn0se1widFwiOjE3OTU4MjMyODQsXCJo
+clwiOjY4LjMsXCJzcG8yXCI6OTYuNSxcInRlbXBcIjozMy42LFwiZ3NyXCI6MTcxNyxcInJpc2Vc
+IjowLFwic2NvcmVcIjowLFwiZmxhZ3NcIjpbXSxcIndoeVwiOlwiXCJ9LHtcInRcIjoxNzk1ODI2
+ODg0LFwiaHJcIjo3MC45LFwic3BvMlwiOjk3LjQsXCJ0ZW1wXCI6MzMuNSxcImdzclwiOjE4NTAs
+XCJyaXNlXCI6LTAuMSxcInNjb3JlXCI6MCxcImZsYWdzXCI6W10sXCJ3aHlcIjpcIlwifSx7XCJ0
+XCI6MTc5NTgzMDQ4NCxcImhyXCI6NzYuMixcInNwbzJcIjo5Ny4yLFwidGVtcFwiOjMzLjY4LFwi
+Z3NyXCI6MTc5MSxcInJpc2VcIjowLjA4LFwic2NvcmVcIjowLFwiZmxhZ3NcIjpbXSxcIndoeVwi
+OlwiXCJ9LHtcInRcIjoxNzk1ODM0MDg0LFwiaHJcIjo2OS44LFwic3BvMlwiOjk3LFwidGVtcFwi
+OjMzLjY3LFwiZ3NyXCI6MTc1NyxcInJpc2VcIjowLjA3LFwic2NvcmVcIjowLFwiZmxhZ3NcIjpb
+XSxcIndoeVwiOlwiXCJ9LHtcInRcIjoxNzk1ODM3Njg0LFwiaHJcIjo3My43LFwic3BvMlwiOjk3
+LjQsXCJ0ZW1wXCI6MzMuNDcsXCJnc3JcIjoxODUxLFwicmlzZVwiOi0wLjEzLFwic2NvcmVcIjow
+LFwiZmxhZ3NcIjpbXSxcIndoeVwiOlwiXCJ9LHtcInRcIjoxNzk1ODQxMjg0LFwiaHJcIjo3OS42
+LFwic3BvMlwiOjk2LjcsXCJ0ZW1wXCI6MzMuNjIsXCJnc3JcIjoxNzg3LFwicmlzZVwiOjAuMDIs
+XCJzY29yZVwiOjAsXCJmbGFnc1wiOltdLFwid2h5XCI6XCJcIn0se1widFwiOjE3OTU4NDQ4ODQs
+XCJoclwiOjc4LjYsXCJzcG8yXCI6OTcuMixcInRlbXBcIjozMy43MyxcImdzclwiOjE3NDQsXCJy
+aXNlXCI6MC4xMyxcInNjb3JlXCI6MCxcImZsYWdzXCI6W10sXCJ3aHlcIjpcIlwifSx7XCJ0XCI6
+MTc5NTg0ODQ4NCxcImhyXCI6NzQsXCJzcG8yXCI6OTcsXCJ0ZW1wXCI6MzMuMzMsXCJnc3JcIjox
+OTE1LFwicmlzZVwiOi0wLjI3LFwic2NvcmVcIjowLFwiZmxhZ3NcIjpbXSxcIndoeVwiOlwiXCJ9
+LHtcInRcIjoxNzk1ODUyMDg0LFwiaHJcIjo3Ni43LFwic3BvMlwiOjk2LFwidGVtcFwiOjMzLjcx
+LFwiZ3NyXCI6MTc4OSxcInJpc2VcIjowLjExLFwic2NvcmVcIjowLFwiZmxhZ3NcIjpbXSxcIndo
+eVwiOlwiXCJ9LHtcInRcIjoxNzk1ODU1Njg0LFwiaHJcIjo3NS4zLFwic3BvMlwiOjk3LjIsXCJ0
+ZW1wXCI6MzMuMzgsXCJnc3JcIjoxNzgzLFwicmlzZVwiOi0wLjIyLFwic2NvcmVcIjowLFwiZmxh
+Z3NcIjpbXSxcIndoeVwiOlwiXCJ9LHtcInRcIjoxNzk1ODU5Mjg0LFwiaHJcIjo3OC41LFwic3Bv
+MlwiOjk2LjcsXCJ0ZW1wXCI6MzMuNDUsXCJnc3JcIjoxNjkxLFwicmlzZVwiOi0wLjE1LFwic2Nv
+cmVcIjowLFwiZmxhZ3NcIjpbXSxcIndoeVwiOlwiXCJ9LHtcInRcIjoxNzk1ODYyODg0LFwiaHJc
+Ijo3MC4zLFwic3BvMlwiOjk3LjIsXCJ0ZW1wXCI6MzMuODUsXCJnc3JcIjoxODM0LFwicmlzZVwi
+OjAuMjUsXCJzY29yZVwiOjAsXCJmbGFnc1wiOltdLFwid2h5XCI6XCJcIn0se1widFwiOjE3OTU4
+NjY0ODQsXCJoclwiOjc0LjcsXCJzcG8yXCI6OTguMyxcInRlbXBcIjozMy41MixcImdzclwiOjE3
+NDYsXCJyaXNlXCI6LTAuMDgsXCJzY29yZVwiOjAsXCJmbGFnc1wiOltdLFwid2h5XCI6XCJcIn0s
+e1widFwiOjE3OTU4NzAwODQsXCJoclwiOjk1LjMsXCJzcG8yXCI6OTcuMyxcInRlbXBcIjozNC43
+NixcImdzclwiOjE3MDYsXCJyaXNlXCI6MS4xNixcInNjb3JlXCI6NCxcImZsYWdzXCI6W1wiZmV2
+ZXJcIixcImhyX3VwXCJdLFwid2h5XCI6XCJza2luIHRlbXAgKzEuMiBDIChmZXZlcj8pOyBwdWxz
+ZSA5NSAobm9ybWFsIDc0KVwifSx7XCJ0XCI6MTc5NTg3MzY4NCxcImhyXCI6OTYsXCJzcG8yXCI6
+OTYuNSxcInRlbXBcIjozNC43MSxcImdzclwiOjE4MTcsXCJyaXNlXCI6MS4xMSxcInNjb3JlXCI6
+NCxcImZsYWdzXCI6W1wiZmV2ZXJcIixcImhyX3VwXCJdLFwid2h5XCI6XCJza2luIHRlbXAgKzEu
+MSBDIChmZXZlcj8pOyBwdWxzZSA5NiAobm9ybWFsIDc0KVwifSx7XCJ0XCI6MTc5NTg3NzI4NCxc
+ImhyXCI6ODkuOCxcInNwbzJcIjo5Ny42LFwidGVtcFwiOjM1LjE0LFwiZ3NyXCI6MTc3MCxcInJp
+c2VcIjoxLjU0LFwic2NvcmVcIjo0LFwiZmxhZ3NcIjpbXCJmZXZlclwiLFwiaHJfdXBcIl0sXCJ3
+aHlcIjpcInNraW4gdGVtcCArMS41IEMgKGZldmVyPyk7IHB1bHNlIDkwIChub3JtYWwgNzQpXCJ9
+LHtcInRcIjoxNzk1ODgwODg0LFwiaHJcIjo4OS41LFwic3BvMlwiOjk3LFwidGVtcFwiOjM0Ljcx
+LFwiZ3NyXCI6MTc4MCxcInJpc2VcIjoxLjExLFwic2NvcmVcIjo0LFwiZmxhZ3NcIjpbXCJmZXZl
+clwiLFwiaHJfdXBcIl0sXCJ3aHlcIjpcInNraW4gdGVtcCArMS4xIEMgKGZldmVyPyk7IHB1bHNl
+IDkwIChub3JtYWwgNzQpXCJ9LHtcInRcIjoxNzk1ODg0NDg0LFwiaHJcIjo5My45LFwic3BvMlwi
+Ojk3LFwidGVtcFwiOjM1LjAzLFwiZ3NyXCI6MTgyOSxcInJpc2VcIjoxLjQzLFwic2NvcmVcIjo0
+LFwiZmxhZ3NcIjpbXCJmZXZlclwiLFwiaHJfdXBcIl0sXCJ3aHlcIjpcInNraW4gdGVtcCArMS40
+IEMgKGZldmVyPyk7IHB1bHNlIDk0IChub3JtYWwgNzQpXCJ9LHtcInRcIjoxNzk1ODg4MDg0LFwi
+aHJcIjo3MyxcInNwbzJcIjo5Ny41LFwidGVtcFwiOjMzLjYzLFwiZ3NyXCI6MTY5MyxcInJpc2Vc
+IjowLjAzLFwic2NvcmVcIjowLFwiZmxhZ3NcIjpbXSxcIndoeVwiOlwiXCJ9XSxcImFibm9ybWFs
+MjBcIjpbe1widFwiOjE3OTU3ODcyODQsXCJoclwiOjk4LFwic3BvMlwiOjk3LjUsXCJ0ZW1wXCI6
+MzQuODksXCJnc3JcIjoxNzk2LFwicmlzZVwiOjEuMjksXCJzY29yZVwiOjUsXCJmbGFnc1wiOltc
+ImZldmVyXCIsXCJocl9oaWdoXCJdLFwid2h5XCI6XCJza2luIHRlbXAgKzEuMyBDIChmZXZlcj8p
+OyBwdWxzZSA5OCAobm9ybWFsIDc0KVwifSx7XCJ0XCI6MTc5NTg4NDQ4NCxcImhyXCI6OTMuOSxc
+InNwbzJcIjo5NyxcInRlbXBcIjozNS4wMyxcImdzclwiOjE4MjksXCJyaXNlXCI6MS40MyxcInNj
+b3JlXCI6NCxcImZsYWdzXCI6W1wiZmV2ZXJcIixcImhyX3VwXCJdLFwid2h5XCI6XCJza2luIHRl
+bXAgKzEuNCBDIChmZXZlcj8pOyBwdWxzZSA5NCAobm9ybWFsIDc0KVwifSx7XCJ0XCI6MTc5NTg4
+MDg4NCxcImhyXCI6ODkuNSxcInNwbzJcIjo5NyxcInRlbXBcIjozNC43MSxcImdzclwiOjE3ODAs
+XCJyaXNlXCI6MS4xMSxcInNjb3JlXCI6NCxcImZsYWdzXCI6W1wiZmV2ZXJcIixcImhyX3VwXCJd
+LFwid2h5XCI6XCJza2luIHRlbXAgKzEuMSBDIChmZXZlcj8pOyBwdWxzZSA5MCAobm9ybWFsIDc0
+KVwifSx7XCJ0XCI6MTc5NTg3NzI4NCxcImhyXCI6ODkuOCxcInNwbzJcIjo5Ny42LFwidGVtcFwi
+OjM1LjE0LFwiZ3NyXCI6MTc3MCxcInJpc2VcIjoxLjU0LFwic2NvcmVcIjo0LFwiZmxhZ3NcIjpb
+XCJmZXZlclwiLFwiaHJfdXBcIl0sXCJ3aHlcIjpcInNraW4gdGVtcCArMS41IEMgKGZldmVyPyk7
+IHB1bHNlIDkwIChub3JtYWwgNzQpXCJ9LHtcInRcIjoxNzk1ODczNjg0LFwiaHJcIjo5NixcInNw
+bzJcIjo5Ni41LFwidGVtcFwiOjM0LjcxLFwiZ3NyXCI6MTgxNyxcInJpc2VcIjoxLjExLFwic2Nv
+cmVcIjo0LFwiZmxhZ3NcIjpbXCJmZXZlclwiLFwiaHJfdXBcIl0sXCJ3aHlcIjpcInNraW4gdGVt
+cCArMS4xIEMgKGZldmVyPyk7IHB1bHNlIDk2IChub3JtYWwgNzQpXCJ9LHtcInRcIjoxNzk1ODcw
+MDg0LFwiaHJcIjo5NS4zLFwic3BvMlwiOjk3LjMsXCJ0ZW1wXCI6MzQuNzYsXCJnc3JcIjoxNzA2
+LFwicmlzZVwiOjEuMTYsXCJzY29yZVwiOjQsXCJmbGFnc1wiOltcImZldmVyXCIsXCJocl91cFwi
+XSxcIndoeVwiOlwic2tpbiB0ZW1wICsxLjIgQyAoZmV2ZXI/KTsgcHVsc2UgOTUgKG5vcm1hbCA3
+NClcIn0se1widFwiOjE3OTU3OTgwODQsXCJoclwiOjk0LjQsXCJzcG8yXCI6OTguMyxcInRlbXBc
+IjozNC44NyxcImdzclwiOjE4NjMsXCJyaXNlXCI6MS4yNyxcInNjb3JlXCI6NCxcImZsYWdzXCI6
+W1wiZmV2ZXJcIixcImhyX3VwXCJdLFwid2h5XCI6XCJza2luIHRlbXAgKzEuMyBDIChmZXZlcj8p
+OyBwdWxzZSA5NCAobm9ybWFsIDc0KVwifSx7XCJ0XCI6MTc5NTc5NDQ4NCxcImhyXCI6OTAuNSxc
+InNwbzJcIjo5Ni44LFwidGVtcFwiOjM1LjA4LFwiZ3NyXCI6MTcxMixcInJpc2VcIjoxLjQ4LFwi
+c2NvcmVcIjo0LFwiZmxhZ3NcIjpbXCJmZXZlclwiLFwiaHJfdXBcIl0sXCJ3aHlcIjpcInNraW4g
+dGVtcCArMS41IEMgKGZldmVyPyk7IHB1bHNlIDkwIChub3JtYWwgNzQpXCJ9LHtcInRcIjoxNzk1
+NzgzNjg0LFwiaHJcIjo4OS45LFwic3BvMlwiOjk3LjMsXCJ0ZW1wXCI6MzUuMTcsXCJnc3JcIjox
+ODMzLFwicmlzZVwiOjEuNTcsXCJzY29yZVwiOjQsXCJmbGFnc1wiOltcImZldmVyXCIsXCJocl91
+cFwiXSxcIndoeVwiOlwic2tpbiB0ZW1wICsxLjYgQyAoZmV2ZXI/KTsgcHVsc2UgOTAgKG5vcm1h
+bCA3NClcIn0se1widFwiOjE3OTU3MTE2ODQsXCJoclwiOjkxLjUsXCJzcG8yXCI6OTYuOCxcInRl
+bXBcIjozNC43NCxcImdzclwiOjE3MzksXCJyaXNlXCI6MS4xNCxcInNjb3JlXCI6NCxcImZsYWdz
+XCI6W1wiZmV2ZXJcIixcImhyX3VwXCJdLFwid2h5XCI6XCJza2luIHRlbXAgKzEuMSBDIChmZXZl
+cj8pOyBwdWxzZSA5MiAobm9ybWFsIDc0KVwifSx7XCJ0XCI6MTc5NTcwNDQ4NCxcImhyXCI6OTAu
+NSxcInNwbzJcIjo5Ny43LFwidGVtcFwiOjM1LjAxLFwiZ3NyXCI6MTc1OSxcInJpc2VcIjoxLjQx
+LFwic2NvcmVcIjo0LFwiZmxhZ3NcIjpbXCJmZXZlclwiLFwiaHJfdXBcIl0sXCJ3aHlcIjpcInNr
+aW4gdGVtcCArMS40IEMgKGZldmVyPyk7IHB1bHNlIDkwIChub3JtYWwgNzQpXCJ9LHtcInRcIjox
+Nzk1NzAwODg0LFwiaHJcIjo5Mi4zLFwic3BvMlwiOjk2LjgsXCJ0ZW1wXCI6MzQuODgsXCJnc3Jc
+IjoxODQxLFwicmlzZVwiOjEuMjgsXCJzY29yZVwiOjQsXCJmbGFnc1wiOltcImZldmVyXCIsXCJo
+cl91cFwiXSxcIndoeVwiOlwic2tpbiB0ZW1wICsxLjMgQyAoZmV2ZXI/KTsgcHVsc2UgOTIgKG5v
+cm1hbCA3NClcIn0se1widFwiOjE3OTU2OTcyODQsXCJoclwiOjk1LjYsXCJzcG8yXCI6OTcsXCJ0
+ZW1wXCI6MzQuOTksXCJnc3JcIjoxNjU5LFwicmlzZVwiOjEuMzksXCJzY29yZVwiOjQsXCJmbGFn
+c1wiOltcImZldmVyXCIsXCJocl91cFwiXSxcIndoeVwiOlwic2tpbiB0ZW1wICsxLjQgQyAoZmV2
+ZXI/KTsgcHVsc2UgOTYgKG5vcm1hbCA3NClcIn0se1widFwiOjE3OTU3OTA4ODQsXCJoclwiOjg4
+LjMsXCJzcG8yXCI6OTcuMyxcInRlbXBcIjozNC45NyxcImdzclwiOjE5NjIsXCJyaXNlXCI6MS4z
+NyxcInNjb3JlXCI6MyxcImZsYWdzXCI6W1wiZmV2ZXJcIl0sXCJ3aHlcIjpcInNraW4gdGVtcCAr
+MS40IEMgKGZldmVyPylcIn0se1widFwiOjE3OTU3MDgwODQsXCJoclwiOjg4LjUsXCJzcG8yXCI6
+OTguMSxcInRlbXBcIjozNC45NyxcImdzclwiOjE3OTgsXCJyaXNlXCI6MS4zNyxcInNjb3JlXCI6
+MyxcImZsYWdzXCI6W1wiZmV2ZXJcIl0sXCJ3aHlcIjpcInNraW4gdGVtcCArMS40IEMgKGZldmVy
+PylcIn1dLFwiY2hlY2tpbnNcIjpbe1widFwiOjE3OTU4NzcyODQsXCJzeW1wdG9tc1wiOltcInJ1
+cV9wYWluXCIsXCJmZXZlcl9mZWx0XCJdLFwiZGF5c1wiOjEwfV0sXCJhbGVydFwiOntcImxldmVs
+XCI6XCJTRUVfRE9DVE9SXCIsXCJyZWFzb25zXCI6W1wiUmVwZWF0ZWQgZmV2ZXI6IDE1IHJlYWRp
+bmdzIGluIHRoZSBwYXN0IDcgZGF5c1wiLFwiUGFpbiBvciBoZWF2aW5lc3MgaW4gdGhlIHVwcGVy
+IHJpZ2h0IGJlbGx5IChjaGVjay1pbilcIl0sXCJhZHZpY2VcIjpcIlBvc3NpYmxlIHdhcm5pbmcg
+c2lnbnMuIFNlZSBhIGRvY3RvciBpbiB0aGUgbmV4dCBmZXcgZGF5cyBhbmQgYXNrIGZvciBhbiB1
+bHRyYXNvdW5kIG9yIENUIHNjYW4gb2YgdGhlIGJlbGx5IChhbmQgY2hlc3QgaWYgeW91IGNvdWdo
+KS4gVGFrZSB0aGlzIHJlcG9ydCB3aXRoIHlvdS5cIn19Iiwic2hhMjU2IjoiNmJhYmNmMjNiYWZi
+ZmMxYzM0YzcxYzBkMWU3NTQ5MzQ5NDhiMTQ2MmQ1ZWYwOWYwZTYxNjRiMDg4OWViOWIyNSJ9
+VEYRA-JSON-END
+endstream
+endobj
+14 0 obj
+<< /Title (VEYRA Health report) /Producer (VEYRA VEYRA-01) /Subject (veyra_report v1) >>
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000019 00000 n 
+0000000138 00000 n 
+0000000208 00000 n 
+0000000305 00000 n 
+0000000407 00000 n 
+0000002713 00000 n 
+0000002849 00000 n 
+0000009718 00000 n 
+0000009854 00000 n 
+0000016022 00000 n 
+0000016159 00000 n 
+0000022699 00000 n 
+0000022836 00000 n 
+0000031634 00000 n 
+trailer
+<< /Size 15 /Root 1 0 R /Info 14 0 R >>
+startxref
+31739
+%%EOF

@@ -155,7 +155,7 @@ def hero():
 <text x="900" y="426" class="cap" text-anchor="middle" style="font-size:10px">CE2 · DAUGHTER CYSTS · ACTIVE</text>
 <line x1="60" y1="440" x2="{W - 60}" y2="440" stroke="#1c2747"/>
 {"".join(tile_svg)}
-<text x="{W - 60}" y="546" class="cap" text-anchor="end" style="font-size:10px;letter-spacing:2px">Team XLGAH · PS 1502</text>
+<text x="{W - 60}" y="546" class="cap" text-anchor="end" style="font-size:10px;letter-spacing:2px">Team Tech_Forge · PS 1502</text>
 </svg>'''
 
 

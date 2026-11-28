@@ -16,13 +16,7 @@ export const pct = (x, d = 0) => (x == null ? '–' : `${(x * 100).toFixed(d)}%`
 
 export function Logo({ size = 34 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 34 34" aria-hidden="true" focusable="false">
-      <circle cx="17" cy="17" r="17" fill="#E2B23E" />
-      <circle cx="17" cy="17" r="10.5" fill="none" stroke="#1E3A2B" strokeWidth="2.2" />
-      <circle cx="14" cy="16" r="3.2" fill="#1E3A2B" />
-      <circle cx="20.5" cy="14.5" r="2.6" fill="#1E3A2B" opacity=".8" />
-      <circle cx="19" cy="21" r="2.3" fill="#1E3A2B" opacity=".65" />
-    </svg>
+    <img src="./logo-mark.png" width={size} height={size} alt="" aria-hidden="true" style={{ borderRadius: '50%', display: 'block' }} />
   )
 }
 

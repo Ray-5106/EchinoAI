@@ -217,3 +217,14 @@ details.card summary { cursor: pointer; font-weight: 600; color: var(--green); }
   .result .chip { color: #1E3A2B !important; border-color: #1E3A2B !important; background: #fff !important; }
   .rings { display: none; }
 }
+
+/* product pass: folded "How EchinoAI decided", logos */
+details.more { margin-top: 1.4rem; border: 1px solid var(--line, #E3DCCF); border-radius: 18px; padding: .2rem 1rem 1rem; background: rgba(255,255,255,.45); }
+details.more > summary { cursor: pointer; font-weight: 700; padding: .8rem 0 .2rem; list-style: none; }
+details.more > summary::before { content: '▸'; display: inline-block; margin-right: .5rem; transition: transform .2s ease; }
+details.more[open] > summary::before { transform: rotate(90deg); }
+details.more > summary:focus-visible { outline: 3px solid #E2B23E; outline-offset: 4px; border-radius: 8px; }
+.about-hero { display: flex; justify-content: center; margin: .5rem 0 0; }
+.about-hero img { width: min(420px, 90%); border-radius: 22px; box-shadow: 0 10px 30px rgba(10,20,40,.18); }
+.team-logo img { width: 100%; max-width: 360px; border-radius: 16px; display: block; }
+@media (prefers-reduced-motion: reduce) { details.more > summary::before { transition: none; } }

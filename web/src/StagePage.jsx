@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { api } from './api.js'
+import { DEMO, api } from './api.js'
 import { Bars, Card, PHASE_COLOR, Pill, Rings, STATUS, Spinner, pct } from './ui.jsx'
 
 const QUICK = [['H04', 'Clear case'], ['H09', 'Vague report'], ['H13', 'Ruptured cyst']]
@@ -84,12 +84,6 @@ export default function StagePage({ meta, onMonitor }) {
           <h1 className="h1">Stage the cyst.<br />Show the <em>evidence.</em><br />Let the doctor decide.</h1>
           <p className="lead">EchinoAI reads an imaging report, finds the WHO signs, and gives a stage with an honest measure of
             how sure it is. When it isn't sure, it says so and tells you what would settle it.</p>
-          {meta?.eval && (
-            <div className="grid2" style={{ maxWidth: '30rem' }}>
-              <div className="stat"><b>{pct(meta.eval.synthetic_test.accuracy_on_confident, 1)}</b><span>right when it says Confident (synthetic test, n={meta.eval.synthetic_test.n})</span></div>
-              <div className="stat"><b>{pct(meta.eval.synthetic_test.conformal_coverage, 1)}</b><span>of true stages inside the prediction set</span></div>
-            </div>
-          )}
         </div>
 
         <Card className="no-print" aria-labelledby="in-title">
@@ -139,6 +133,7 @@ export default function StagePage({ meta, onMonitor }) {
                 <option value="infection">Infection</option><option value="biliary">Biliary communication</option>
               </select></div>
           </div>
+          {DEMO && <>
           <span className="lbl">Or try an example</span>
           <div className="quick">
             {QUICK.filter(([id]) => samples.some(s => s.case_id === id)).map(([id, l]) =>
@@ -153,6 +148,7 @@ export default function StagePage({ meta, onMonitor }) {
               </select>
             </div>
           )}
+          </>}
           {err && <div className="err" role="alert">{err}</div>}
           <button type="button" className="btn primary" style={{ width: '100%' }} disabled={busy} onClick={() => run()}>
             {busy ? <><Spinner label="Analysing" /> Reading the report…</> : 'Analyse'}
@@ -171,10 +167,10 @@ export default function StagePage({ meta, onMonitor }) {
         )}
         {res && <Result res={res} scan={shown.scan} meta={meta} />}
         {res?.device && <DeviceCard d={res.device} onConfirm={v => { setComp(v); run(shown.report, shown.size, shown.scan, file, v) }} />}
-        {(img || imgErr) && <ImageCard img={img} err={imgErr} res={res} />}
         {res && <Details res={res} text={shown.report} scan={shown.scan} />}
-        {res && <Stage2 res={res} report={shown.report} size={shown.size} onMonitor={onMonitor} />}
+        {(img || imgErr) && <ImageCard img={img} err={imgErr} res={res} />}
         {res && <Signoff res={res} report={shown.report} size={shown.size} scan={shown.scan} img={img} stages={meta?.stages || []} />}
+        {res && <Stage2 res={res} report={shown.report} size={shown.size} onMonitor={onMonitor} />}
       </div>
     </>
   )
@@ -223,13 +219,13 @@ function DeviceCard({ d, onConfirm }) {
 
 function EmptyState({ stages }) {
   const steps = [
-    ['Read', 'Finds the WHO-IWGE signs in the report (wall, membranes, daughter cysts, calcification) and what was said to be absent.'],
-    ['Weigh', 'Three engines vote: a WHO rule checklist, an ML text model and a memory of similar cases. A conformal set shows how sure it is.'],
-    ['Hand over', 'Shows the evidence, guideline management options, and who needs monitoring with the VEYRA wearable. The doctor signs off.'],
+    ['Add the case', 'Choose the scan type, paste the report, and add the scan image or the VEYRA report PDF if you have them.'],
+    ['Read the answer', 'You get the WHO-IWGE stage, how sure EchinoAI is, the treatment options and the words in the report behind them.'],
+    ['Decide', 'Accept or change the stage and sign off. For high-risk cysts, start VEYRA monitoring after treatment.'],
   ]
   return (
     <>
-      <h2 className="section">How it works</h2>
+      <h2 className="section">How to use it</h2>
       <div className="grid3">
         {steps.map(([t, d], i) => <Card key={t}><span className="num">{i + 1}</span><div className="feat">{t}</div><div style={{ color: 'var(--muted)' }}>{d}</div></Card>)}
       </div>
@@ -281,7 +277,7 @@ function Result({ res, scan, meta }) {
 function ImageCard({ img, err, res }) {
   return (
     <>
-      <h2 className="section">Image opinion <span className="exp">Experimental</span></h2>
+      <h2 className="section">Scan image <span className="exp">Experimental second opinion</span></h2>
       <div className="grid2">
         <Card title={img ? `${img.modality} image model` : 'Image'}>
           {err && <div className="err">{err}</div>}
@@ -306,7 +302,7 @@ function ImageCard({ img, err, res }) {
           {img && <div className="fine">{img.note}</div>}
         </Card>
         {img?.memory && (
-          <Card title={`Case memory · confirmed ${img.modality} scans`}>
+          <Card title={`Similar confirmed ${img.modality} scans`}>
             {img.memory.n === 0
               ? <div className="note">No confirmed scans of this type yet. When a doctor signs off this case, the de-identified scan is stored and the next similar scan finds it.</div>
               : <>{img.memory.top_k.map(t => <div className="rowi" key={t.case_id}><div>Case {t.case_id}</div><span className="tag" style={{ background: '#E7EEE8', color: 'var(--green)' }}>{t.stage} · {t.similarity.toFixed(2)}</span></div>)}
@@ -324,26 +320,13 @@ function Details({ res, text, scan }) {
   const top = res.most_likely
   return (
     <>
-      <h2 className="section">Why this stage</h2>
-      <div className="grid3">
-        <Card title="Stage probabilities"><Bars probs={res.probabilities} top={top} highlight={res.prediction_set} /></Card>
-        <Card title="Three independent opinions">
-          {Object.keys(ENGINE).map(k => {
-            const v = res.engines[k], agree = v === top
-            const [bg, col] = agree ? ['#E1F0E5', '#2F7D4F'] : v ? ['#FBEFD2', '#8A5D00'] : ['#EFE9DF', 'var(--muted)']
-            return (
-              <div className="rowi" key={k}>
-                <div>{ENGINE[k][0]}<small>{ENGINE[k][1]}{k === 'rules' ? ` · ${res.rule.confidence} confidence` : ''}</small></div>
-                <span className="tag" style={{ background: bg, color: col }}>{v || 'cannot stage'}</span>
-              </div>
-            )
-          })}
-        </Card>
-        <Card title="WHO rules that fired">
-          {res.rule.fired_rules?.length ? <ul>{res.rule.fired_rules.map((r, i) => <li key={i}>{r}</li>)}</ul>
-            : <div style={{ color: 'var(--muted)' }}>No WHO rule could fire on this report.</div>}
-        </Card>
-      </div>
+      <h2 className="section">Treatment options</h2>
+      <Card title="Guideline options for the doctor to review">
+        <ul>{res.management.options.map((o, i) => <li key={i}>{o}</li>)}</ul>
+        {res.management.warnings.map((w, i) => <div className="warn" key={i}><b>Warning.</b> {w}</div>)}
+        {res.management.notes.map((n, i) => <div className="note" key={i}>{n}</div>)}
+        <div className="fine">{res.management.disclaimer}</div>
+      </Card>
 
       <h2 className="section">Evidence in the report</h2>
       <div className="grid2 wl">
@@ -351,40 +334,52 @@ function Details({ res, text, scan }) {
           <Highlight text={text} signs={res.signs} />
           <div className="legend"><span><span className="yes">green</span> WHO sign found</span><span><span className="no">struck out</span> said to be absent</span></div>
         </Card>
-        <Card title="WHO signs">
-          {known.length ? known.map(([k, s]) => (
-            <div className="rowi" key={k}>
-              <div>{s.label}<small>“{s.evidence}”{s.hedged ? ' · hedged' : ''}</small></div>
-              <span className="tag" style={s.value === 'present' ? { background: '#E1F0E5', color: '#2F7D4F' } : { background: '#EFE9DF', color: '#6B6F68' }}>
-                {s.value === 'present' ? 'Found' : 'Absent'}</span>
-            </div>
-          )) : <div style={{ color: 'var(--muted)' }}>No WHO signs mentioned.</div>}
-          <div className="fine">{signs.length - known.length} other WHO signs are not mentioned in this report.</div>
+        <Card title="What would make it surer">
+          {res.missing.length ? <ul>{res.missing.map(m => <li key={m.sign}>Not mentioned: <b>{m.label}</b>. Check on a repeat {scan.toLowerCase()}.</li>)}</ul>
+            : <div style={{ color: 'var(--muted)' }}>Nothing important is missing from this report.</div>}
         </Card>
       </div>
 
-      <div className="grid2" style={{ marginTop: '1rem' }}>
-        <Card title="What would resolve the uncertainty">
-          {res.missing.length ? <ul>{res.missing.map(m => <li key={m.sign}>Not documented: <b>{m.label}</b>. Check on repeat {scan.toLowerCase()}.</li>)}</ul>
-            : <div style={{ color: 'var(--muted)' }}>No key sign is missing.</div>}
-        </Card>
-        <Card title="Similar reference cases (Hopfield memory)">
-          <div className="fine" style={{ marginTop: 0, marginBottom: '.4rem' }}>Best similarity {res.memory.best_similarity?.toFixed(2)}
-            {res.memory.novel && <b style={{ color: 'var(--bad)' }}> · novel case</b>}</div>
-          {res.memory.top_k.map((c, i) => (
-            <div className="rowi" key={i}><div><small>“{c.snippet}…”</small></div>
-              <span className="tag" style={{ background: '#E7EEE8', color: 'var(--green)' }}>{c.stage} · {c.similarity.toFixed(2)}</span></div>
-          ))}
-        </Card>
-      </div>
-
-      <h2 className="section">Guideline management options</h2>
-      <Card title="For the clinician to review">
-        <ul>{res.management.options.map((o, i) => <li key={i}>{o}</li>)}</ul>
-        {res.management.warnings.map((w, i) => <div className="warn" key={i}><b>Warning.</b> {w}</div>)}
-        {res.management.notes.map((n, i) => <div className="note" key={i}>{n}</div>)}
-        <div className="fine">{res.management.disclaimer}</div>
-      </Card>
+      <details className="more">
+        <summary>How EchinoAI decided</summary>
+        <div className="grid3" style={{ marginTop: '1rem' }}>
+          <Card title="Stage probabilities"><Bars probs={res.probabilities} top={top} highlight={res.prediction_set} /></Card>
+          <Card title="Three independent opinions">
+            {Object.keys(ENGINE).map(k => {
+              const v = res.engines[k], agree = v === top
+              const [bg, col] = agree ? ['#E1F0E5', '#2F7D4F'] : v ? ['#FBEFD2', '#8A5D00'] : ['#EFE9DF', 'var(--muted)']
+              return (
+                <div className="rowi" key={k}>
+                  <div>{ENGINE[k][0]}<small>{ENGINE[k][1]}</small></div>
+                  <span className="tag" style={{ background: bg, color: col }}>{v || 'cannot stage'}</span>
+                </div>
+              )
+            })}
+          </Card>
+          <Card title="WHO rules that matched">
+            {res.rule.fired_rules?.length ? <ul>{res.rule.fired_rules.map((r, i) => <li key={i}>{r}</li>)}</ul>
+              : <div style={{ color: 'var(--muted)' }}>No WHO rule matched this report.</div>}
+          </Card>
+        </div>
+        <div className="grid2" style={{ marginTop: '1rem' }}>
+          <Card title="WHO signs">
+            {known.length ? known.map(([k, s]) => (
+              <div className="rowi" key={k}>
+                <div>{s.label}<small>“{s.evidence}”{s.hedged ? ' · hedged' : ''}</small></div>
+                <span className="tag" style={s.value === 'present' ? { background: '#E1F0E5', color: '#2F7D4F' } : { background: '#EFE9DF', color: '#6B6F68' }}>
+                  {s.value === 'present' ? 'Found' : 'Absent'}</span>
+              </div>
+            )) : <div style={{ color: 'var(--muted)' }}>No WHO signs mentioned.</div>}
+          </Card>
+          <Card title="Similar past cases">
+            {res.memory.novel && <div className="warn" style={{ marginTop: 0 }}>This report is unlike the cases EchinoAI has seen.</div>}
+            {res.memory.top_k.map((c, i) => (
+              <div className="rowi" key={i}><div><small>“{c.snippet}…”</small></div>
+                <span className="tag" style={{ background: '#E7EEE8', color: 'var(--green)' }}>{c.stage}</span></div>
+            ))}
+          </Card>
+        </div>
+      </details>
     </>
   )
 }
@@ -404,7 +399,7 @@ function Stage2({ res, report, size, onMonitor }) {
   }
   return (
     <>
-      <h2 className="section">Stage 2 · VEYRA monitoring</h2>
+      <h2 className="section">Monitoring after treatment</h2>
       <Card className="r1 no-print">
         <div className="row" style={{ alignItems: 'flex-start' }}>
           <div style={{ flex: '2 1 18rem' }}>
@@ -456,7 +451,7 @@ function Signoff({ res, report, size, scan, img, stages }) {
   }
   return (
     <>
-      <h2 className="section">Clinician sign-off</h2>
+      <h2 className="section">Your decision</h2>
       <form className="card no-print" onSubmit={save}>
         <div className="row field">
           <div><span className="lbl" id="dec-l">Decision</span>

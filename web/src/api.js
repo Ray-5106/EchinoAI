@@ -5,6 +5,16 @@ const DEFAULT = import.meta.env.VITE_API_BASE || ''
 // The phone app opens index.html?api=<Pi link>: that becomes the default until the user changes it in Settings.
 const FROM_URL = (() => { try { return new URLSearchParams(location.search).get('api') || '' } catch { return '' } })()
 
+// Demo mode (open the site once with ?demo, ?demo=0 turns it off): shows the extras we use in the live pitch
+// (example reports, the 58 test cases, the Learning page, monitoring playback). Doctors never need them.
+export const DEMO = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get('demo')
+    if (q !== null) localStorage.setItem('echinoai.demo', q === '0' ? '' : '1')
+    return !!localStorage.getItem('echinoai.demo')
+  } catch { return false }
+})()
+
 export function apiBase() {
   try { return localStorage.getItem(KEY) ?? (FROM_URL || DEFAULT) } catch { return FROM_URL || DEFAULT }
 }

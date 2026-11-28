@@ -915,7 +915,7 @@ with t5:
         "- Please **do not paste real patient names or IDs** into the online demo.")
 with t6:
     st.markdown(
-        "**Team XLGAH** at DATANYX'26, MJCET Hyderabad, problem statement 1502: Decoding Hydatid Cyst Stages for the Right Treatment.\n\n"
+        "**Team Tech_Forge** at DATANYX'26, MJCET Hyderabad, problem statement 1502: Decoding Hydatid Cyst Stages for the Right Treatment.\n\n"
         "- **Monish S** (team lead): WHO rules, clinical logic and test cases\n"
         "- **Lokesh R**: CT image AI\n"
         "- **Rayhan Hameed**: app, ML and integration\n"
@@ -926,4 +926,4 @@ with t6:
         "- WHO guidelines for the treatment of patients with cystic echinococcosis. World Health Organization, 2025. "
         "[who.int](https://www.who.int/publications/i/item/9789240110472)")
 md('<div class="ea-foot"><b>Decision support only, not a diagnostic device.</b> '
-   'Every stage and treatment option is for review by a qualified clinician.<br>Team XLGAH &middot; DATANYX\'26, MJCET</div>')
+   'Every stage and treatment option is for review by a qualified clinician.<br>Team Tech_Forge &middot; DATANYX\'26, MJCET</div>')
