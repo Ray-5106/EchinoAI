@@ -36,6 +36,7 @@ from echostage.learning import ScanMemory                        # noqa: E402
 from echostage import imaging                                    # noqa: E402
 from echostage import monitor as vmon                            # noqa: E402
 from echostage import veyra_report as vreport                    # noqa: E402
+from echostage import memory_care                                # noqa: E402
 
 VERSION = "web-0.1"
 AUDIT = os.path.join("logs", "audit_log.csv")
@@ -69,7 +70,7 @@ def _base_model():
     return EchoStage.load()
 
 
-LEARNER = ReportLearner(base=_base_model())
+LEARNER = ReportLearner(base=_base_model(), background=True)   # retrains in a thread: doctors never wait
 SCANS = ScanMemory()
 LOCK = threading.Lock()                          # one analysis / retrain at a time (Pi has 4 cores, keep it simple)
 LAST_IMAGE = {}                                  # image_id → (PIL image, modality); small, last few only
@@ -219,7 +220,21 @@ def health():
     return {"ok": True, "version": VERSION, "model_version": s["active"], "n_learned": s["n_learned"],
             "mqtt": {"host": BRIDGE.host, "connected": BRIDGE.client is not None, "error": BRIDGE.error},
             "image_models": {m: imaging.model_status(m)[1] for m in ("CT scan", "Ultrasound", "MRI")},
-            "time": datetime.now().isoformat(timespec="seconds")}
+            "storage": _storage(s), "time": datetime.now().isoformat(timespec="seconds")}
+
+
+def _storage(s=None):
+    """SD card + memory sizes: learning pauses below 10% free space, the app keeps working."""
+    s = s or LEARNER.summary()
+    disk = memory_care.disk_status(ROOT)
+    scans = {}
+    for m in ("Ultrasound", "CT scan", "MRI"):
+        h = SCANS.history(m)
+        scans[m] = {"confirmed": h.get("n_added", 0), "last_cleanup": h.get("last_cleanup")}
+    return {"disk": disk, "learning_paused": not disk["ok"], "report_memory": s.get("memory"),
+            "scan_memories": scans, "memory_store_mb": memory_care.dir_size_mb(os.path.join(ROOT, "memory_store")),
+            "logs_mb": memory_care.dir_size_mb(os.path.join(ROOT, "logs")),
+            "caps": {"report_memory": LEARNER.memory_cap, "scan_memory_per_type": 2000}}
 
 
 @app.get("/api/meta")

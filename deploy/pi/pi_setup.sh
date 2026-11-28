@@ -67,6 +67,14 @@ UNIT
 sudo systemctl daemon-reload
 sudo systemctl enable --now echinoai-api.service
 
+echo "== nightly backup of learned memory (02:30, keeps 14; also to a USB stick if plugged in)"
+chmod +x "$APP_DIR/deploy/pi/backup.sh"
+( crontab -l 2>/dev/null | grep -v 'deploy/pi/backup.sh'; echo "30 2 * * * APP_DIR=$APP_DIR bash $APP_DIR/deploy/pi/backup.sh >> $HOME/echinoai_backup.log 2>&1" ) | crontab -
+# fewer SD card writes: keep system logs in RAM (journald volatile, capped)
+sudo mkdir -p /etc/systemd/journald.conf.d
+printf "[Journal]\nStorage=volatile\nRuntimeMaxUse=50M\n" | sudo tee /etc/systemd/journald.conf.d/echinoai.conf >/dev/null
+sudo systemctl restart systemd-journald || true
+
 echo "== 6/6  Fixed public https link (Tailscale Funnel)"
 if ! command -v tailscale >/dev/null; then
   curl -fsSL https://tailscale.com/install.sh | sh

@@ -7,9 +7,10 @@ export default function LearningPage() {
   const [err, setErr] = useState('')
   const [demo, setDemo] = useState(null)
   const [msg, setMsg] = useState('')
+  const [store, setStore] = useState(null)
 
   const load = () => api.learning().then(setD).catch(e => setErr(e.message))
-  useEffect(() => { load() }, [])
+  useEffect(() => { load(); api.health().then(h => setStore(h.storage || null)).catch(() => {}) }, [])
   useEffect(() => {
     if (!demo?.running) return
     const t = setInterval(async () => {
@@ -45,6 +46,7 @@ export default function LearningPage() {
         <button className="btn ghost" onClick={rollback}>Roll back the report model</button>
       </div>
       {msg && <div className="note">{msg}</div>}
+      {store?.learning_paused && <div className="warn"><b>Learning paused:</b> storage is almost full. EchinoAI keeps working; free some space on the Pi.</div>}
       {s.n_quarantined > 0 && <div className="warn">{s.n_quarantined} report(s) in quarantine: the doctor's stage contradicts strong WHO evidence, so it waits for a second clinician.</div>}
       {s.drift?.alert && <div className="warn"><b>Drift alert.</b> Doctors overrode {pct(s.drift.override_rate)} of the last {s.drift.n} cases. Something about these reports is new: check before trusting.</div>}
 
@@ -75,3 +77,4 @@ export default function LearningPage() {
     </>
   )
 }
+
