@@ -4,6 +4,8 @@ scikit-learn>=1.3
 pandas
 joblib
 pillow
+pydicom
+paho-mqtt>=2.0
 streamlit>=1.50
 # image module only (run on Kaggle GPU):
 # torch torchvision pillow

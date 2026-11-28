@@ -37,6 +37,8 @@ _Last updated: Sat 28 Nov 2026, 17:15 IST · Judging: Sun 29 Nov, 09:30 IST_
 | 17:05 | NEXT_STEPS.md updated: Round 2 must go to its own `round2` branch |
 | 17:10 | Step-by-step Word task briefs for Monish, Rayhan, Lokesh (to paste into ChatGPT) |
 | 17:15 | This log |
+| 18:10 | **Continuous learning for the report model** (`continual.py`): instant memory, gated retrain every 10 sign-offs, learned fusion weights, quarantine, rollback, honest prequential curve. New-hospital CT test: 65% → 80% right; 60% → 92% right when Confident |
+| 18:10 | **Stage 2 · VEYRA link** (`monitor.py`, `hardware/`): stage → monitoring profile → MQTT → Round 1 wearable; learned patient baseline, anaphylaxis pattern, partial NEWS2, SMS; demo playback + live mode; ESP32-S3 firmware template |
 
 ---
 
@@ -62,6 +64,10 @@ _Last updated: Sat 28 Nov 2026, 17:15 IST · Judging: Sun 29 Nov, 09:30 IST_
 | D16 | **Self-retraining every 5 confirmed scans, with a quality gate, versions and rollback** | A new version goes live only if not worse (cross-validated); the old model's score on new scans is logged before learning them |
 | D17 | **Round 2 goes to its own `round2` branch, then Claude merges** | Main moved at 17:00; copying Round 2 files over main would silently delete the new features |
 | D18 | **Branch per person** (`monish`, `round2`, `lokesh`); only Rayhan / Claude merge to main | Avoid conflicts and broken live demos |
+| D19 | **Report model learns continuously, gated against the BASE model** (not the previous version) | Comparing only to the last version let small allowed losses add up (96.9% → 96.0% when Confident); anchoring to the base stops the slide |
+| D20 | **Stage 2 = Round 1 VEYRA wearable, driven by EchinoAI's stage** | Organisers allow Round 1 parts; staging decides who is at risk (rupture, lung, post-PAIR anaphylaxis, albendazole at home) |
+| D21 | **Wearable learns each patient's normal, only from normal readings, refusing slow drift** | A fever must not become the new normal; same rule as "never learn from your own guesses" |
+| D22 | **MQTT with random patient codes**; public broker for the cloud demo, Mosquitto on the Pi for offline | No names on a public broker |
 
 ---
 

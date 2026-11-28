@@ -129,3 +129,58 @@ if __name__ == "__main__":
     save_csv(generate(300, seed=42), "data/synthetic/train.csv")
     save_csv(generate(80, seed=7), "data/synthetic/test.csv")
     print("wrote data/synthetic/train.csv and test.csv")
+
+
+# ---------------- "a new hospital": CT-style reports with local shorthand ----------------
+# Used ONLY to demonstrate continuous learning honestly: the rule lexicon was written for ultrasound wording,
+# so these reports are a real distribution shift. Never mixed into the fixed test sets.
+CT_PHRASES = {
+    "CL": ["a well-defined hypodense lesion of fluid attenuation with an imperceptible wall",
+           "a simple-looking hypodense cystic lesion, fluid density, wall not seen",
+           "a non-enhancing fluid-density lesion, no wall made out"],
+    "CE1": ["a unilocular fluid-attenuation cyst with a thin slightly hyperdense enhancing wall",
+            "a uniloc cyst, wall +, dependent hyperdense debris (sand) +",
+            "a fluid-density cyst with a well-defined hyperdense rim and layering debris"],
+    "CE2": ["a multiloculated cyst with peripheral lower-attenuation locules in a cartwheel arrangement",
+            "multiple DCs arranged peripherally (wheel-spoke pattern) within the mother cyst",
+            "a mother cyst packed with hypodense locules, cartwheel appearance"],
+    "CE3a": ["linear hyperdense floating membranes within the cyst (serpent sign)",
+             "detached undulating endocyst, whirl sign +",
+             "WLS + with collapsed membranes floating in fluid"],
+    "CE3b": ["hypodense locules (DCs) embedded in a mixed-attenuation solid matrix",
+             "a mixed-density lesion with peripheral locules inside a soft-tissue density matrix",
+             "solid-appearing matrix containing residual DCs"],
+    "CE4": ["a heterogeneous mixed-attenuation pseudotumoral mass with folded internal membranes, no locules",
+            "a solid-appearing heterogeneous lesion, no DCs, convoluted internal linear densities",
+            "an involuted heterogeneous mass, no fluid locules seen"],
+    "CE5": ["a lesion with thick peripheral rim calc. (HU > 200)",
+            "dense eggshell rim calcification with heterogeneous content",
+            "a completely calcified lesion, rim calc. +"],
+}
+CT_OPENERS = ["CECT abdomen:", "CT abdomen (P+C):", "NCCT/CECT shows", "Contrast CT reveals", "CT impression:"]
+CT_DISTRACT = ["No ascites.", "Bowel loops unremarkable.", "No lymphadenopathy.", "Kidneys enhance normally.",
+               "Lung bases clear.", "IVC and portal vein patent."]
+
+
+def make_ct_report(stage, rng, generic=0.2):
+    size, size_txt = _size(rng)
+    loc = rng.choice(LOCS)
+    core = rng.choice(CT_PHRASES[stage])
+    if rng.random() < generic:
+        core = rng.choice(["a cystic lesion", "a complex lesion", "a mixed-density cystic lesion"])
+    parts = [f"{rng.choice(CT_OPENERS)} {core} measuring {size_txt} in the {loc}."]
+    for _ in range(rng.randint(0, 2)):
+        parts.append(rng.choice(CT_DISTRACT))
+    return " ".join(parts), size
+
+
+def generate_new_hospital(n=120, seed=2026):
+    """A stream of CT-style reports from a 'new hospital', in arrival order (stages mixed)."""
+    rng = random.Random(seed)
+    stages = list(CT_PHRASES)
+    rows = []
+    for i in range(n):
+        st = rng.choice(stages)
+        text, size = make_ct_report(st, rng)
+        rows.append({"case_id": f"NH-{i:04d}", "report": text, "size_cm": size, "stage": st})
+    return rows

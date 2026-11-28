@@ -28,6 +28,11 @@ Most of the AI work on hydatid cysts that we came across only looks at images an
 - It gives the stage as CL or CE1 to CE5, keeping CE3a and CE3b apart, along with the phase of the cyst.
 - Instead of a single label, it gives a set of possible stages that contains the true stage about 90% of the time, and it lists the signs that are missing from the report.
 - It shows the management options from the guidelines along with their warnings, and the doctor can then accept or override the result, with every decision being saved to a log.
+- **It keeps learning from the doctors who use it.** A confirmed report joins the case memory at once; every 10 confirmed reports a new model is trained and goes live only if it passes a safety gate on a fixed test set. It never learns from its own guesses, an override that contradicts strong WHO evidence waits for a second clinician, and every version can be rolled back.
+- **Stage 2: it tells our Round 1 VEYRA wearable who to watch and what to watch for.** Ruptured cysts, lung cysts and patients going for PAIR or surgery get a monitoring profile; VEYRA learns the patient's own normal pulse, SpO2 and skin temperature, and alerts (with an SMS over 4G) when the signs of an allergic reaction or infection appear. See [hardware/](hardware/).
+
+> [!NOTE]
+> **Continuous learning, measured honestly.** A simulated "new hospital" sent 120 CT-style reports in wording the rule engine was never written for. Scoring each report *before* EchinoAI saw the doctor's stage: first 20 reports 65% right (60% right when Confident, Confident on 25%); last 20 reports 80% right (92% right when Confident, Confident on 65%). Hard cases stayed 100% right when Confident in every version that went live. `python tools/simulate_new_hospital.py` (synthetic reports).
 
 ## Results
 
@@ -135,9 +140,13 @@ echostage/
   lexicon.py, extract.py     WHO signs, negations and evidence spans
   rules.py, treatment.py     WHO decision rules and management options
   model.py, hopfield.py      ML model and Hopfield case memory
-  conformal.py, pipeline.py  calibration, conformal sets, fusion and status
+  conformal.py, pipeline.py  calibration, conformal sets, learned fusion weights and status
+  continual.py               continuous learning from doctor sign-offs (gate, versions, rollback, quarantine)
+  learning.py                ever-learning scan image memory
+  monitor.py                 Stage 2: monitoring profiles, learned patient baseline, alerts, MQTT link to VEYRA
+hardware/                  VEYRA ESP32-S3 firmware template + MQTT contract
 tests/hard_cases.csv       the hand written test reports
-tools/                     scripts that draw the images in assets/
+tools/                     README art, simulate_new_hospital.py (learning curve)
 ```
 
 ## Team

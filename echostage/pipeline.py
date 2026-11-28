@@ -46,13 +46,34 @@ def _fields(row):
     return f
 
 
-def _fuse(rule_p, ml_p, mem_p):
-    v = W_RULE * np.array([rule_p[s] for s in STAGES]) + W_ML * ml_p + W_MEM * mem_p
+DEFAULT_WEIGHTS = (W_RULE, W_ML, W_MEM)
+
+
+def _fuse(rule_p, ml_p, mem_p, w=DEFAULT_WEIGHTS):
+    v = w[0] * np.array([rule_p[s] for s in STAGES]) + w[1] * ml_p + w[2] * mem_p
     return v / v.sum()
 
 
+def fit_fusion_weights(parts, y, step=0.1, floor=0.1):
+    """Learn how much to trust each engine: grid search over the weight simplex (each weight >= floor),
+    minimising negative log-likelihood of the fused probabilities on held-out calibration cases."""
+    best, best_w = np.inf, DEFAULT_WEIGHTS
+    grid = np.round(np.arange(floor, 1.0 - 2 * floor + 1e-9, step), 2)
+    for a in grid:
+        for b in grid:
+            c = round(1.0 - a - b, 2)
+            if c < floor - 1e-9:
+                continue
+            nll = 0.0
+            for (rp, mp, hp), t in zip(parts, y):
+                nll -= np.log(_fuse(rp, mp, hp, (a, b, c))[t] + 1e-12)
+            if nll < best:
+                best, best_w = nll, (float(a), float(b), float(c))
+    return best_w
+
+
 class EchoStage:
-    def train(self, rows, alpha=0.1):
+    def train(self, rows, alpha=0.1, fit_weights=False):
         tr, ca = _group_split(rows)
         t_txt = [r["report"] for r in tr]
         c_txt = [r["report"] for r in ca]
@@ -71,19 +92,21 @@ class EchoStage:
         c_emb = self.model.embed(c_txt, c_sig)
         self.memory.calibrate_novelty(c_emb, pct=2)
 
-        fused = []
+        parts = []
         for txt, sig, emb, lg in zip(c_txt, c_sig, c_emb, c_logits):
             rp = rule_distribution(stage_by_rules(sig))
             mp = softmax(lg, self.T)
             hp = self.memory.retrieve(emb)["vote"]
-            fused.append(_fuse(rp, mp, hp))
-        fused = np.array(fused)
+            parts.append((rp, mp, hp))
+        self.weights = fit_fusion_weights(parts, c_y) if fit_weights else DEFAULT_WEIGHTS
+        fused = np.array([_fuse(rp, mp, hp, self.weights) for rp, mp, hp in parts])
         self.conformal = ConformalClassifier(alpha=alpha).fit(fused, c_y)
         self.cal_stats = {
             "n_train": len(tr), "n_cal": len(ca), "temperature": self.T, "qhat": self.conformal.qhat,
             "ece_ml_raw": expected_calibration_error(softmax(c_logits, 1.0), c_y),
             "ece_ml_scaled": expected_calibration_error(softmax(c_logits, self.T), c_y),
             "novelty_threshold": self.memory.novelty_threshold,
+            "fusion_weights": {"rules": self.weights[0], "ml": self.weights[1], "memory": self.weights[2]},
         }
         return self
 
@@ -104,7 +127,7 @@ class EchoStage:
         ml_p = softmax(logits, self.T)
         emb = self.model.embed([text], [signs])[0]
         mem = self.memory.retrieve(emb, k=3)
-        fused = _fuse(rule_p, ml_p, mem["vote"])
+        fused = _fuse(rule_p, ml_p, mem["vote"], getattr(self, "weights", DEFAULT_WEIGHTS))
         raw = self.conformal.raw_set(fused)[0]
         no_stage_clears = not raw.any()
         if no_stage_clears:
