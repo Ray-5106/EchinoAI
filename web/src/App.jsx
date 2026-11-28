@@ -54,9 +54,6 @@ export default function App() {
 
       {settings && <Settings health={health} onSave={() => { setSettings(false); connect() }} />}
 
-      <div className="banner" role="note"><span aria-hidden="true">ⓘ</span>
-        <div>Decision support, <b>not a diagnosis</b>. The doctor makes every decision.</div></div>
-
       <main id="main">
         {down && !meta ? (
           <Card>
@@ -76,7 +73,10 @@ export default function App() {
         )}
       </main>
 
-      <footer className="foot">EchinoAI · Team Tech_Forge · DATANYX'26, MJCET · decision support only, the clinician decides · <a href="./privacy.html">Privacy policy</a></footer>
+      <footer className="foot">
+        <div className="disclaimer" role="note"><b>Not a diagnosis.</b> Only to be used as a doctor's aid tool.</div>
+        EchinoAI · Team Tech_Forge · DATANYX'26, MJCET · <a href="./privacy.html">Privacy policy</a>
+      </footer>
 
       <nav className="bottombar" aria-label="Main">
         {PAGES.map(([id, label, d]) => <button key={id} aria-current={page === id ? 'page' : undefined} onClick={() => go(id)}><Icon d={d} />{label}</button>)}

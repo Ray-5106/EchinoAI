@@ -228,3 +228,6 @@ details.more > summary:focus-visible { outline: 3px solid #E2B23E; outline-offse
 .about-hero img { width: min(420px, 90%); border-radius: 22px; box-shadow: 0 10px 30px rgba(10,20,40,.18); }
 .team-logo img { width: 100%; max-width: 360px; border-radius: 16px; display: block; }
 @media (prefers-reduced-motion: reduce) { details.more > summary::before { transition: none; } }
+
+.foot .disclaimer { font-size: .95rem; color: var(--ink, #1E3A2B); background: rgba(255,255,255,.55); border: 1px solid var(--line, #E3DCCF);
+  border-radius: 14px; padding: .6rem 1rem; margin: 0 auto .7rem; max-width: 46rem; text-align: center; }

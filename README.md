@@ -197,4 +197,4 @@ app.py                    the older Streamlit version, kept as a backup
 
 We are Team Tech_Forge, and we built EchinoAI at DATANYX'26 in MJCET, Hyderabad, for problem statement 1502, *Decoding Hydatid Cyst Stages for the Right Treatment*. Monish S led the team and wrote the WHO rules, the treatment logic and the hard test cases. Lokesh R built the CT and MRI image models and the CT and MRI report wording. Rayhan Hameed built the app, the learning system, the Raspberry Pi server, the websites and the link to VEYRA. Darius A made the presentation. VEYRA comes from our Round 1 prototype.
 
-EchinoAI supports decisions and is not a diagnostic device. Every stage and treatment option that it gives has to be checked by a qualified clinician.
+> **Not a diagnosis. Only to be used as a doctor's aid tool.** Every stage and treatment option that EchinoAI gives has to be checked by a qualified doctor.
