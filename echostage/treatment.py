@@ -20,6 +20,8 @@ def management_options(stage, size_cm=None, is_complicated=False, location=None,
                      "lung/other-organ cysts usually need specialist (often surgical) management.")
         if location == "lung":
             warnings.append("PAIR is not used for lung cysts")
+        opts.append("Non-hepatic cyst: specialist assessment required; hepatic stage-specific treatment recommendations do not apply")
+        return _pack(opts, warnings, notes, stage, size_cm, location)
 
     if stage is None:
         opts.append("Insufficient data to stage - repeat ultrasound by an experienced operator, consider serology / CT / MRI")
@@ -27,20 +29,23 @@ def management_options(stage, size_cm=None, is_complicated=False, location=None,
         opts.append("Undetermined cystic lesion: serology + follow-up ultrasound (or MRI) to look for CE signs before any treatment")
     elif stage in ("CE1", "CE3a"):
         if size_cm is None:
-            opts.append("Size needed to choose: <5 cm albendazole alone; 5-10 cm PAIR + albendazole; >10 cm catheterisation or surgery")
+            opts.append("Size needed to choose: <5 cm albendazole alone; 5-10 cm PAIR + albendazole (Tier 3/4 only); >10 cm percutaneous treatment + albendazole (PAIR preferred over standard catheterisation or surgery; Tier 3/4 only). Do not use PAIR if biliary communication is present.")
             notes.append("Cyst size not found in the data - please measure the largest diameter")
         elif size_cm < 5:
             opts.append(f"{size_cm:.1f} cm (<5 cm): albendazole alone")
         elif size_cm <= 10:
-            opts.append(f"{size_cm:.1f} cm (5-10 cm): PAIR + albendazole cover")
+            opts.append(f"{size_cm:.1f} cm (5-10 cm): PAIR + albendazole cover (Tier 3/4 setting; do not use PAIR if biliary communication is present)")
         else:
-            opts.append(f"{size_cm:.1f} cm (>10 cm): percutaneous catheterisation or surgery, with albendazole cover")
+            opts.append(f"{size_cm:.1f} cm (>10 cm): percutaneous treatment with albendazole cover; PAIR is suggested over standard catheterisation or surgery (Tier 3/4 setting; do not use PAIR if biliary communication is present)")
     elif stage in ("CE2", "CE3b"):
-        opts.append("Albendazole, non-PAIR percutaneous techniques (e.g. modified catheterisation), or surgery")
-        warnings.append("PAIR is NOT advised for CE2/CE3b: daughter cysts make it prone to relapse")
-        if stage == "CE3b":
-            warnings.append("CE3b: evidence for the best treatment is weakest - CE3b responds least to non-surgical "
-                            "treatment; uncomplicated, asymptomatic CE3b may be watched - expert review recommended")
+        if size_cm is None:
+            opts.append("Size needed to choose: <=5 cm initial albendazole alone; >5 cm surgery combined with albendazole")
+            notes.append("Cyst size not found - measure the largest diameter")
+        elif size_cm <= 5:
+            opts.append(f"{size_cm:.1f} cm (<=5 cm): initial albendazole alone")
+        else:
+            opts.append(f"{size_cm:.1f} cm (>5 cm): surgery combined with albendazole (open surgery or laparoscopy depending on available expertise and facilities)")
+        warnings.append("PAIR is not recommended as the default treatment for CE2/CE3b")
     elif stage in ("CE4", "CE5"):
         opts.append("Uncomplicated inactive cyst: watch-and-wait with periodic imaging follow-up (no drug/procedure needed)")
         notes.append("Inactive cysts can occasionally reactivate - keep follow-up imaging")
