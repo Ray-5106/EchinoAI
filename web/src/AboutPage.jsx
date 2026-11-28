@@ -55,7 +55,7 @@ export default function AboutPage({ meta }) {
             <Stat value={pct(ev.synthetic_test.confident_rate)}>of cases called Confident</Stat>
             <Stat value={`${ev.hard_cases.n}`}>hand-written hard cases · {pct(ev.hard_cases.accuracy_on_confident)} right when Confident</Stat>
           </div>
-          <div className="warn" style={{ marginTop: '1rem' }}><b>Synthetic data.</b> The main test set (n={ev.synthetic_test.n}) is generated reports, and the 25 hard cases are hand-written by our team.
+          <div className="warn" style={{ marginTop: '1rem' }}><b>Synthetic data.</b> The main test set (n={ev.synthetic_test.n}) is generated reports, and the {ev.hard_cases.n} hard cases are hand-written by our team.
             These numbers show the method works as designed. They are not clinical accuracy.</div>
           <Card title="CT image model: what happened when we tested it properly" style={{ marginTop: '1rem' }}>
             <div className="scroll"><table className="table">

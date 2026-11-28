@@ -32,7 +32,7 @@ Most of the AI work on hydatid cysts that we came across only looks at images an
 - **Stage 2: it tells our Round 1 VEYRA wearable who to watch and what to watch for.** Ruptured cysts, lung cysts and patients going for PAIR or surgery get a monitoring profile; VEYRA learns the patient's own normal pulse, SpO2 and skin temperature, and alerts (with an SMS over 4G) when the signs of an allergic reaction or infection appear. See [hardware/](hardware/).
 
 > [!NOTE]
-> **Continuous learning, measured honestly.** A simulated "new hospital" sent 120 CT-style reports in wording the rule engine was never written for. Scoring each report *before* EchinoAI saw the doctor's stage: first 20 reports 65% right (60% right when Confident, Confident on 25%); last 20 reports 80% right (92% right when Confident, Confident on 65%). Hard cases stayed 100% right when Confident in every version that went live. `python tools/simulate_new_hospital.py` (synthetic reports).
+> **Continuous learning, measured honestly.** A simulated "new hospital" sent 120 CT-style reports in wording the rule engine was never written for. Scoring each report *before* EchinoAI saw the doctor's stage: first 20 reports 65% right (60% right when Confident, Confident on 25%); last 20 reports 80% right (100% right when Confident, Confident on 65%). Hard cases stayed 100% right when Confident in every version that went live. `python tools/simulate_new_hospital.py` (synthetic reports).
 
 ## Results
 
@@ -45,16 +45,16 @@ Most of the AI work on hydatid cysts that we came across only looks at images an
 
 <sub><i>This chart shows the Top-1 accuracy on 560 test reports that were kept aside during training. Overall, EchinoAI gets 87.7% of them right, but on the 70% of cases that it marks as CONFIDENT this goes up to 96.9%, and the remaining cases are sent for expert review.</i></sub>
 
-| | Synthetic test (n = 560) | Hand-Written cases (n = 25) |
+| | Synthetic test (n = 560) | Hand-Written cases (n = 44) |
 |---|---|---|
 | Accuracy when CONFIDENT | 96.9% | 100% |
-| Cases marked CONFIDENT | 70.2% | 64% |
-| Conformal coverage (target 90%) | 92.7% | 96% |
-| Average size of the stage set | 1.33 | 1.48 |
-| Macro-F1 | 0.87 | 0.84 |
+| Cases marked CONFIDENT | 70.2% | 59.1% |
+| Conformal coverage (target 90%) | 92.7% | 97.7% |
+| Average size of the stage set | 1.33 | 1.27 |
+| Macro-F1 | 0.87 | 0.93 |
 
 > [!NOTE]
-> Since the organisers did not provide a dataset, we generated the training and test reports ourselves from the WHO-IWGE criteria, and we also wrote 25 messy cases by hand to test it properly. Because of this, the numbers will most likely be different on real hospital reports.
+> Since the organisers did not provide a dataset, we generated the training and test reports ourselves from the WHO-IWGE criteria, and we also wrote 44 messy cases by hand (including CT and MRI wording) to test it properly. Because of this, the numbers will most likely be different on real hospital reports.
 
 ## How it works
 

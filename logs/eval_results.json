@@ -3,10 +3,15 @@
   "n_train": 1680,
   "n_cal": 420,
   "temperature": 0.95,
-  "qhat": 0.7596452745913613,
-  "ece_ml_raw": 0.04970009167504514,
-  "ece_ml_scaled": 0.041633060970564295,
-  "novelty_threshold": 0.7861088279271302
+  "qhat": 0.7596452745913802,
+  "ece_ml_raw": 0.049700091675062015,
+  "ece_ml_scaled": 0.04163306097058026,
+  "novelty_threshold": 0.7861088279271301,
+  "fusion_weights": {
+   "rules": 0.4,
+   "ml": 0.4,
+   "memory": 0.2
+  }
  },
  "synthetic_test": {
   "n": 560,
@@ -32,24 +37,24 @@
   }
  },
  "hard_cases": {
-  "n": 25,
-  "accuracy_top1_fused": 0.84,
-  "accuracy_fused_with_abstain": 0.84,
-  "macro_f1_fused": 0.8448979591836734,
-  "accuracy_rules_only": 0.84,
-  "accuracy_ml_only": 0.8,
-  "rule_ml_agreement": 0.8,
-  "conformal_coverage": 0.96,
-  "avg_set_size": 1.48,
-  "confident_rate": 0.64,
+  "n": 44,
+  "accuracy_top1_fused": 0.9090909090909091,
+  "accuracy_fused_with_abstain": 0.9090909090909091,
+  "macro_f1_fused": 0.9267879844538883,
+  "accuracy_rules_only": 0.9090909090909091,
+  "accuracy_ml_only": 0.8863636363636364,
+  "rule_ml_agreement": 0.8863636363636364,
+  "conformal_coverage": 0.9772727272727273,
+  "avg_set_size": 1.2727272727272727,
+  "confident_rate": 0.5909090909090909,
   "accuracy_on_confident": 1.0,
-  "review_or_insufficient_rate": 0.36,
+  "review_or_insufficient_rate": 0.40909090909090906,
   "per_class_recall": {
-   "CL": 0.333,
-   "CE1": 0.75,
+   "CL": 0.8,
+   "CE1": 0.917,
    "CE2": 1.0,
    "CE3a": 1.0,
-   "CE3b": 0.75,
+   "CE3b": 0.8,
    "CE4": 1.0,
    "CE5": 1.0
   }
