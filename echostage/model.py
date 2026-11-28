@@ -1,5 +1,5 @@
 """Text/structured ML model: TF-IDF (words + char n-grams) + WHO sign vector -> logistic regression.
-Owner: Friend. Swap in gradient boosting / ensembles later; keep the predict_logits() interface.
+Gradient boosting or an ensemble can be swapped in later, as long as predict_logits() stays the same.
 """
 import numpy as np
 from scipy.sparse import hstack, csr_matrix

@@ -1,5 +1,5 @@
 """Image module for the Kaggle hydatid-cyst CT dataset (kaggle.com/datasets/tahamu/hydatid-cyst).
-Run on a Kaggle notebook with GPU (add the dataset as input). Owner: Friend.
+Run on a Kaggle notebook with GPU (add the dataset as input).
 
 Accuracy playbook (from PLAN.md), steps 1-2 implemented here:
   1. frozen ImageNet backbones (ResNet-50, EfficientNet-B0) -> pooled features

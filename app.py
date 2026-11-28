@@ -1,5 +1,4 @@
 """EchinoAI - Streamlit app.   Run:  streamlit run app.py
-Owner: Friend (Claude v1).
 """
 import csv
 import html
@@ -64,7 +63,7 @@ es = get_model()
 # ---------------- sidebar ----------------
 with st.sidebar:
     st.title("EchinoAI")
-    st.caption("Evidence-first staging of hydatid cysts (WHO-IWGE) with honest uncertainty. Decision support only.")
+    st.caption("Staging of hydatid cysts from written reports, using the WHO-IWGE classification. This is only meant to support the doctor's decision.")
     samples = {}
     if os.path.exists("tests/hard_cases.csv"):
         for r in load_csv("tests/hard_cases.csv"):
@@ -106,7 +105,7 @@ if res:
     st.markdown(f'<div style="padding:10px 14px;border-radius:8px;background:{color}1a;border-left:6px solid {color}">'
                 f'<b style="color:{color};font-size:1.1rem">{icon} {res["status"]}</b><br>'
                 + ("<br>".join("• " + html.escape(r) for r in res["reasons"]) if res["reasons"] else
-                   "All three engines agree, single-stage prediction set, case resembles known reference cases.")
+                   "All 3 engines agree on this stage, only one stage is left in the prediction set, and the case looks similar to the reference cases in memory.")
                 + "</div>", unsafe_allow_html=True)
 
     c1, c2, c3 = st.columns([1.1, 1.2, 1.4])
@@ -152,7 +151,7 @@ if res:
     for name, s in res["signs"].items():
         if isinstance(s, dict):
             rows.append({"WHO sign": s["label"], "status": s["value"] + (" (hedged)" if s.get("hedged") else ""),
-                         "evidence": s["evidence"] or "—"})
+                         "evidence": s["evidence"] or "not found"})
     st.dataframe(rows, width="stretch", hide_index=True)
 
     m1, m2 = st.columns(2)
@@ -181,7 +180,7 @@ if res:
         st.info(n)
     st.caption(mg["disclaimer"])
 
-    st.subheader("Clinician sign-off")
+    st.subheader("Clinician Sign-Off")
     with st.form("signoff"):
         a1, a2, a3 = st.columns(3)
         decision = a1.radio("Decision", ["Accept", "Override"], horizontal=True)

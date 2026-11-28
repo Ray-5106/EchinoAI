@@ -1,4 +1,4 @@
-"""Stage + size + complications -> guideline management options. Owner: Monish.
+"""Stage + size + complications -> guideline management options.
 
 Source: WHO-IWGE Expert Consensus 2010 (Brunetti et al., Acta Tropica 114:1-16) stage-specific
 approach for UNCOMPLICATED hepatic CE, plus WHO 2025 treatment guidelines note on complicated cysts.

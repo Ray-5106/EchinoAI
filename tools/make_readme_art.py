@@ -41,8 +41,8 @@ def logo(t):
     daughters = [(0, -7.5, 5.6), (-8.6, 3.6, 5.0), (8.6, 3.6, 5.0), (0, 12.2, 3.6), (-10.6, -8.6, 2.6), (10.6, -8.6, 2.6)]
     d = "".join(f'<circle cx="{32 + x}" cy="{32 + y}" r="{r}" fill="none" stroke="{c["fg"]}" stroke-width="2"/>'
                 for x, y, r in daughters)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="260" height="64" viewBox="0 0 260 64" role="img" aria-label="EchinoAI">
-<title>EchinoAI</title>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="260" height="64" viewBox="0 0 260 64">
+
 <circle cx="32" cy="32" r="27" fill="none" stroke="{c["fg"]}" stroke-width="3"/>
 <circle cx="32" cy="32" r="22.5" fill="none" stroke="{c["fg"]}" stroke-width="1.2" opacity="0.55"/>
 {d}
@@ -66,7 +66,7 @@ def chart(t):
             f'<text x="{lab_w - 14}" y="{y + 17}" text-anchor="end" font-size="14" font-weight="{weight}" fill="{c["fg"] if hi else c["muted"]}">{name}</text>'
             f'<rect x="{lab_w}" y="{y + 4}" width="{w:.1f}" height="18" rx="3" fill="{col}"/>'
             f'<text x="{lab_w + w + 8:.1f}" y="{y + 18}" font-size="13" font-weight="{weight}" fill="{c["fg"] if hi else c["muted"]}">{v:.1f}%</text>')
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{SANS}" role="img" aria-label="Top-1 accuracy: rules 67.3%, memory 85.7%, EchinoAI all cases 87.7%, ML 88.4%, EchinoAI when confident 96.9%">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{SANS}">
 {"".join(rows)}
 </svg>'''
 
@@ -157,13 +157,12 @@ def stages(t):
         parts.append(f'<text x="{cx}" y="146" text-anchor="middle" font-size="17" font-weight="600" fill="{c["fg"]}">{s}</text>')
         parts.append(f'<text x="{cx}" y="166" text-anchor="middle" font-size="12" font-weight="600" fill="{c[key]}">{ph}</text>')
         parts.append(f'<text x="{cx}" y="184" text-anchor="middle" font-size="12" fill="{c["muted"]}">{sign}</text>')
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{SANS}" role="img" aria-label="WHO-IWGE stages CL, CE1, CE2, CE3a, CE3b, CE4, CE5 drawn as ultrasound sketches">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{SANS}">
 {"".join(parts)}
 </svg>'''
 
 
 for t in THEMES:
-    write(f"logo-{t}.svg", logo(t))
     write(f"accuracy-{t}.svg", chart(t))
     write(f"stages-{t}.svg", stages(t))
 print("wrote", sorted(os.listdir(OUT)))

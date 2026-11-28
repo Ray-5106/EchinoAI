@@ -7,7 +7,6 @@ We use one retrieval step (which converges to a fixed point for well-separated p
   1. attention over stored cases -> top-k similar reference cases (case-based evidence)
   2. memory vote  -> label distribution = attention @ one_hot(labels)
   3. novelty      -> best cosine similarity / energy; low similarity = "unlike anything in memory"
-Owner: Claude v1, Friend integrates.
 """
 import numpy as np
 

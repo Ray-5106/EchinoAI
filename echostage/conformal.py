@@ -1,4 +1,4 @@
-"""Split conformal prediction (LAC / APS-lite) + temperature scaling. Owner: Friend.
+"""Split conformal prediction (LAC / APS-lite) + temperature scaling.
 
 Gives a SET of stages that contains the true stage with probability >= 1 - alpha
 (on data like the calibration set). Set size 1 = confident; bigger = uncertain.

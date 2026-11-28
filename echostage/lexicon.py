@@ -1,6 +1,6 @@
 """WHO-IWGE sign lexicon for hydatid cyst (cystic echinococcosis) reports.
 
-Each sign maps to regex patterns. Owner: Monish (clinical logic).
+Each sign maps to regex patterns.
 Add synonyms here as you see real report wording.
 """
 

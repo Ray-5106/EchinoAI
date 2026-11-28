@@ -1,4 +1,4 @@
-"""Transparent WHO-IWGE (2003) staging rules. Owner: Monish.
+"""Transparent WHO-IWGE (2003) staging rules.
 
 Every decision records which rule fired and why, so the doctor can audit it.
 """
