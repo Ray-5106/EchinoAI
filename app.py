@@ -12,6 +12,7 @@ import streamlit as st
 from echostage.pipeline import EchoStage, MODEL_PATH, load_csv
 from echostage.rules import STAGES, PHASE
 from echostage import imaging
+from echostage.learning import ScanMemory, RETRAIN_EVERY
 
 st.set_page_config(page_title="EchinoAI - Hydatid Cyst Staging", page_icon="assets/favicon.png",
                    layout="wide", initial_sidebar_state="collapsed")
@@ -195,6 +196,11 @@ def get_model():
     return EchoStage.load()
 
 
+@st.cache_resource
+def get_memory():
+    return ScanMemory()
+
+
 @st.cache_data
 def eval_numbers():
     try:
@@ -249,6 +255,7 @@ def card(title, body):
 
 
 es = get_model()
+MEM = get_memory()
 md(CSS)
 
 # ---------------- glass header ----------------
@@ -324,7 +331,8 @@ if run and (text.strip() or upload is not None):
         try:
             img = imaging.load_image(upload.getvalue(), upload.name)
             with st.spinner(f"Checking the {scan} image..."):
-                st.session_state["image"] = {"img": img, "name": upload.name, **imaging.analyze_image(img, scan)}
+                st.session_state["image"] = {"img": img, "name": upload.name, **imaging.analyze_image(img, scan),
+                                             "memory": MEM.query(img, scan)}
         except Exception:
             st.error("Could not open that image. Try a PNG or JPG.")
     if text.strip():
@@ -368,8 +376,64 @@ def image_section(res):
             card(f"{img_res['modality']} image model", f'<div class="ea-note">{esc(img_res["message"])}</div>')
 
 
+def teach_memory(stage, clinician, decision):
+    """Store a clinician-confirmed scan in the ever-learning memory and refresh the panel."""
+    r = MEM.add(img_res["img"], img_res["modality"], stage, clinician, decision)
+    (st.success if r["added"] else st.warning)(r["message"])
+    if "retrain" in r:
+        (st.success if r["retrain"]["accepted"] else st.info)("Retraining: " + r["retrain"]["message"])
+    img_res["memory"] = MEM.query(img_res["img"], img_res["modality"])
+
+
+def memory_section():
+    q = img_res.get("memory") if img_res else None
+    if not q:
+        return
+    mod = img_res["modality"]
+    md(f'<div class="ea-section">Case memory · confirmed {esc(mod)} scans</div>')
+    if q["n"] == 0:
+        md(f'<div class="ea-note">No confirmed {esc(mod)} scans in memory yet. When a doctor confirms this case, the scan is '
+           'stored with every patient detail removed, and the next similar scan will find it as a reference.</div>')
+        return
+    head = f"{q['n']} confirmed scans in memory"
+    if q["novel"]:
+        head += " · this scan is unlike anything in memory: refer to an expert"
+    elif q["novel"] is None:
+        head += f" · novelty check starts at 8 scans"
+    if q["already_stored"]:
+        head += " · this exact scan is already in memory"
+    st.caption(head + f" · {q['embedder']} image features")
+    cols = st.columns(max(3, len(q["top_k"])) + 1, gap="small")
+    for col, t in zip(cols, q["top_k"]):
+        with col:
+            if os.path.exists(t["thumb"]):
+                st.image(t["thumb"], width="stretch")
+            col.markdown(f"**{t['stage']}** · similarity {t['similarity']:.2f}  \ncase `{t['case_id']}`")
+    with cols[-1]:
+        vote = "".join(f'<div class="ea-bar"><span>{esc(s)}</span><div class="t"><div class="f" style="width:{max(2, p * 100):.0f}%;'
+                       f'background:{MUSTARD if i == 0 else "#C9BFAE"}"></div></div><span class="p">{p:.0%}</span></div>'
+                       for i, (s, p) in enumerate(q["vote"].items()))
+        body = '<div class="ea-k" style="margin-bottom:.3rem">Memory vote</div>' + vote
+        pr = q["prediction"]
+        if pr:
+            top = max(pr["probs"], key=pr["probs"].get)
+            body += (f'<div class="ea-note">Self-trained model v{pr["version"]} says <b>{esc(top)}</b> '
+                     f'({pr["probs"][top]:.0%}). Learned from {pr["n_cases"]} confirmed scans, {pr["cv_acc"]:.0%} cross-validated.</div>')
+        else:
+            body += f'<div class="ea-fine">The self-training model starts after enough confirmed scans (retrains every {RETRAIN_EVERY}).</div>'
+        md(f'<div class="ea-card">{body}</div>')
+
+
 if img_res and not res:
     image_section(None)
+    memory_section()
+    with st.form("teach_image_only", border=False):
+        st.markdown("**Doctor: confirm the stage for this scan** to teach the case memory")
+        b1, b2 = st.columns(2)
+        stage_io = b1.selectbox("Confirmed stage", STAGES)
+        who_io = b2.text_input("Clinician name / ID")
+        if st.form_submit_button("Confirm and add to memory", type="primary"):
+            teach_memory(stage_io, who_io, "Confirmed (image only)")
 
 # ---------------- empty state ----------------
 if not res:
@@ -434,6 +498,7 @@ if res:
 
     md(f'<div class="ea-note" style="margin-top:1rem"><b>{esc(scan_used)}.</b> {esc(imaging.MODALITY_NOTES[scan_used])}</div>')
     image_section(res)
+    memory_section()
 
     md('<div class="ea-section">Why this stage</div>')
     c1, c2, c3 = st.columns([1.05, 1.1, 1.2], gap="medium")
@@ -522,6 +587,9 @@ if res:
             final = a2.selectbox("Final stage", STAGES, index=STAGES.index(top))
             who = a3.text_input("Clinician name / ID")
             reason = st.text_input("Reason (required for override)")
+            teach = st.checkbox(f"Teach the case memory with this {scan_used} scan (only the de-identified image and the "
+                                "confirmed stage are kept; crop out any name printed on the image first)",
+                                value=True, disabled=not img_res)
             if st.form_submit_button("Save to audit log", type="primary"):
                 if decision == "Override" and not reason.strip():
                     st.error("Please give a reason for the override.")
@@ -531,12 +599,15 @@ if res:
                                   "prediction_set": "|".join(res["prediction_set"]), "decision": decision,
                                   "final_stage": final, "reason": reason})
                     st.success("Saved to the audit log.")
+                    if teach and img_res:
+                        teach_memory(final, who, decision)
         if os.path.exists(AUDIT):
             with st.expander("Audit log"):
                 st.dataframe(load_csv(AUDIT), width="stretch", hide_index=True)
 
 md('<div class="ea-section">About EchinoAI</div>')
-t1, t2, t3, t4, t5 = st.tabs(["How it works", "Data and testing", "Limitations", "Privacy", "Team and sources"])
+t1, t2, t3, t4, t5, t6 = st.tabs(["How it works", "Ever-learning memory", "Data and testing", "Limitations", "Privacy",
+                                  "Team and sources"])
 with t1:
     st.markdown(
         "1. **Find the signs.** A sign extractor reads the report and marks each WHO-IWGE sign with the exact words, "
@@ -550,6 +621,26 @@ with t1:
         "4. **Doctor decides.** Guideline management options come with warnings. The clinician accepts or overrides "
         "with a reason, and the decision goes to an audit log.")
 with t2:
+    st.markdown(
+        "EchinoAI keeps learning from the doctors who use it, safely:\n"
+        "- **Learns only from confirmed cases.** A scan is added only when a named clinician confirms or overrides the stage. "
+        "It never learns from its own guesses, because that would reinforce its own mistakes.\n"
+        "- **Keeps only the scan.** The image is rebuilt from its raw pixels: file name, EXIF/DICOM tags, report text, "
+        "patient name, ID and age are all dropped, and a random case ID is used.\n"
+        "- **Hopfield memory learns instantly.** A confirmed scan becomes a reference case straight away, so the next "
+        "similar scan finds it.\n"
+        f"- **The model retrains itself every {RETRAIN_EVERY} confirmed scans,** per scan type. A new version goes live only if it "
+        "is not worse than the current one, and every version is kept for rollback.")
+    st.dataframe(MEM.stats(), width="stretch", hide_index=True)
+    rb = st.columns(3)
+    for col, mod in zip(rb, imaging.MODALITIES):
+        if col.button(f"Roll back {mod} model", key=f"rb_{mod}"):
+            col.info(MEM.rollback(mod))
+    with st.expander("Learning log"):
+        ev = [dict(scan=m, **{k: v for k, v in e.items() if k in ("date", "event", "case", "stage", "decision", "version", "cv_acc", "accepted", "why")})
+              for m in imaging.MODALITIES for e in MEM.history(m)["events"]]
+        st.dataframe(ev[-50:][::-1] or [{"info": "nothing learned yet"}], width="stretch", hide_index=True)
+with t3:
     if EV:
         syn, hard = EV["synthetic_test"], EV["hard_cases"]
         st.markdown(
@@ -564,7 +655,7 @@ with t2:
                 "written by hand to be difficult. Numbers on real hospital reports will be different.")
     with st.expander("Calibration details"):
         st.json(es.cal_stats)
-with t3:
+with t4:
     st.markdown(
         "- Trained and tested on synthetic reports only; **not validated on real patients**.\n"
         "- Reads written ultrasound, CT and MRI reports in English. Images: CT has its own model (trained on a public CT set "
@@ -572,14 +663,17 @@ with t3:
         "- CL (cystic lesion) is the hardest stage: vague CL reports usually come back as Insufficient data.\n"
         "- Management options are short summaries of the guidelines, not prescriptions.\n"
         "- Not a medical device. Every result needs a qualified clinician's review.")
-with t4:
+with t5:
     st.markdown(
         "- The report you paste is analysed in memory on the server running this app. It is **not saved** unless a "
         "clinician presses **Save to audit log**.\n"
         "- The audit log stores the time, the clinician name you type, the first 300 characters of the report, the "
         "system stage and status, the decision and the reason. On the online demo it is wiped when the app restarts.\n"
+        "- Scans added to the case memory keep only the re-encoded pixels and the confirmed stage. Text printed on the "
+        "image by the scanner cannot be removed automatically, so crop it out first. On the online demo the memory is wiped "
+        "when the app restarts.\n"
         "- Please **do not paste real patient names or IDs** into the online demo.")
-with t5:
+with t6:
     st.markdown(
         "**Team XLGAH** at DATANYX'26, MJCET Hyderabad, problem statement 1502: Decoding Hydatid Cyst Stages for the Right Treatment.\n\n"
         "- **Monish S** (team lead): WHO rules, clinical logic and test cases\n"
