@@ -227,10 +227,15 @@ function ImageCard({ img, err, res }) {
                 <figcaption className="fine" style={{ marginTop: '.3rem' }}>Warm colour = where the model looked (Grad-CAM). Check it sits on the cyst.</figcaption>
               </figure>}
               <Bars probs={img.probs} top={img.stage} />
-              {img.phase_probs && <div className="fine">Phase: {Object.entries(img.phase_probs).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v)}`).join(' · ')}</div>}
-              {res && (img.stage === res.most_likely || res.prediction_set.includes(img.stage)
-                ? <div className="note">Image agrees with the report ({img.stage}).</div>
-                : <div className="warn"><b>Image and report disagree.</b> Image suggests {img.stage}, report suggests {res.most_likely}. Expert review.</div>)}
+              {img.phase_probs && !img.phase_only && <div className="fine">Phase: {Object.entries(img.phase_probs).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v)}`).join(' · ')}</div>}
+              {img.phase_only && <div className="fine">This model gives the phase only (active / transitional / inactive), not the exact stage.</div>}
+              {res && (img.phase_only
+                ? (PHASE_OF[res.most_likely] === img.stage || res.prediction_set.some(s => PHASE_OF[s] === img.stage)
+                  ? <div className="note">Image agrees with the report ({img.stage} phase).</div>
+                  : <div className="warn"><b>Image and report disagree.</b> Image suggests the {img.stage} phase, report suggests {res.most_likely} ({PHASE_OF[res.most_likely]}). Expert review.</div>)
+                : (img.stage === res.most_likely || res.prediction_set.includes(img.stage)
+                  ? <div className="note">Image agrees with the report ({img.stage}).</div>
+                  : <div className="warn"><b>Image and report disagree.</b> Image suggests {img.stage}, report suggests {res.most_likely}. Expert review.</div>))}
             </>
           ) : <div className="note">{img.message}</div>)}
           {img && <div className="fine">{img.note}</div>}

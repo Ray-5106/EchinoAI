@@ -90,7 +90,7 @@ def model_status(modality):
     if modality in ("Ultrasound", "MRI"):
         name = "ultrasound" if modality == "Ultrasound" else "MRI"
         if find_model(modality) and _has("torch"):
-            return True, f"{modality} image model loaded."
+            return True, f"{modality} image model loaded (ResNet-50 + EfficientNet-B0 features, SVM, experimental)."
         return False, (f"No {name} image model yet (the only labelled image set is CT). You can still upload the image "
                        "to keep it with the case; the stage comes from the written report.")
     if not _has("torch"):
@@ -226,6 +226,32 @@ def _analyze_cnn(img, path):
     return probs, heatmap, phase, meta
 
 
+PHASE_LABELS = ("active", "transitional", "inactive")
+
+
+def _svm_output(p, bundle, modality):
+    """SVM probabilities -> result fields. A model trained on phases only (e.g. the MRI set: active / transitional /
+    inactive) returns phase_only=True, so the app compares it with the report's phase, not its stage."""
+    classes = [str(c) for c in bundle.get("classes", range(len(p)))]
+    mapping = bundle.get("class_to_who") or (DEFAULT_CLASS_TO_WHO if modality == "CT scan" else {})
+    probs = {}
+    for c, pi in zip(classes, p):
+        who = mapping.get(c, c)
+        probs[who] = probs.get(who, 0.0) + float(pi)
+    probs = dict(sorted(probs.items(), key=lambda kv: -kv[1]))
+    res = {"ok": True, "probs": probs, "stage": max(probs, key=probs.get), "model_card": bundle.get("cv_card"),
+           "model": "ResNet-50 + EfficientNet-B0 features, SVM"}
+    if all(k in PHASE_LABELS for k in probs):
+        res.update(phase_only=True, phase_probs=dict(probs))
+    else:
+        phase = {}
+        for s, pi in probs.items():
+            ph = PHASE_OF.get(s, "other")
+            phase[ph] = phase.get(ph, 0.0) + pi
+        res["phase_probs"] = phase
+    return res
+
+
 def analyze_image(img, modality):
     """Returns {"ok": bool, "message": str, "probs": {stage: p}, "stage": str|None, "modality": str}."""
     out = {"ok": False, "message": "", "probs": {}, "stage": None, "modality": modality}
@@ -254,14 +280,7 @@ def analyze_image(img, modality):
         with torch.no_grad():
             feats = [((n(x) + n(torch.flip(x, dims=[3]))) / 2).numpy() for n in nets.values()]  # flip TTA, as in training
         p = clf.predict_proba(np.hstack(feats))[0]
-        classes = [str(c) for c in bundle.get("classes", range(len(p)))]
-        mapping = bundle.get("class_to_who") or (DEFAULT_CLASS_TO_WHO if modality == "CT scan" else {})
-        probs = {}
-        for c, pi in zip(classes, p):
-            who = mapping.get(c, c)
-            probs[who] = probs.get(who, 0.0) + float(pi)
-        out.update(ok=True, probs=dict(sorted(probs.items(), key=lambda kv: -kv[1])),
-                   stage=max(probs, key=probs.get), message=msg)
+        out.update(_svm_output(p, bundle, modality), message=msg)
     except Exception as e:  # never crash the app over the image add-on
         out["message"] = f"Image model could not run ({type(e).__name__}). The stage comes from the written report."
     return out
