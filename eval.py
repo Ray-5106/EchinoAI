@@ -64,7 +64,7 @@ def evaluate(rows, name):
 
 results = {"calibration": es.cal_stats,
            "synthetic_test": evaluate(load_csv("data/synthetic/test.csv"), "Synthetic held-out test (different seed)"),
-           "hard_cases": evaluate(load_csv("tests/hard_cases.csv"), "25 hand-written hard cases")}
+           "hard_cases": evaluate(load_csv("tests/hard_cases.csv"), "44 hand-written hard cases")}
 os.makedirs("logs", exist_ok=True)
 json.dump(results, open("logs/eval_results.json", "w"), indent=1, default=float)
 print("\nsaved logs/eval_results.json")
