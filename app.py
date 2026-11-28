@@ -15,7 +15,7 @@ st.set_page_config(page_title="EchinoAI - Hydatid Cyst Staging", page_icon="🩺
 AUDIT = os.path.join("logs", "audit_log.csv")
 
 PHASE_COLOR = {"active": "#d9480f", "transitional": "#b08900", "inactive": "#2b8a3e", "undetermined": "#5c677d"}
-STATUS_STYLE = {"CONFIDENT": ("#2b8a3e", "✅"), "NEEDS EXPERT REVIEW": ("#b08900", "⚠️"), "INSUFFICIENT DATA": ("#c92a2a", "⛔")}
+STATUS_STYLE = {"CONFIDENT": ("#2b8a3e", "●"), "NEEDS EXPERT REVIEW": ("#b08900", "●"), "INSUFFICIENT DATA": ("#c92a2a", "●")}
 
 
 @st.cache_resource
@@ -63,7 +63,7 @@ es = get_model()
 
 # ---------------- sidebar ----------------
 with st.sidebar:
-    st.title("🩺 EchinoAI")
+    st.title("EchinoAI")
     st.caption("Evidence-first staging of hydatid cysts (WHO-IWGE) with honest uncertainty. Decision support only.")
     samples = {}
     if os.path.exists("tests/hard_cases.csv"):
@@ -137,8 +137,8 @@ if res:
     with c3:
         st.markdown("**Three independent opinions**")
         e = res["engines"]
-        st.markdown(f"- 📏 WHO rule engine: **{e['rules'] or 'cannot stage'}** ({res['rule']['confidence']})\n"
-                    f"- 🤖 ML model: **{e['ml']}**\n- 🧠 Hopfield case memory: **{e['memory']}**")
+        st.markdown(f"- WHO rule engine: **{e['rules'] or 'cannot stage'}** ({res['rule']['confidence']})\n"
+                    f"- ML model: **{e['ml']}**\n- Hopfield case memory: **{e['memory']}**")
         st.markdown("**Rules that fired**")
         for r in res["rule"]["fired_rules"]:
             st.markdown(f"- {r}")
@@ -167,7 +167,7 @@ if res:
         st.subheader("Similar reference cases (Hopfield memory)")
         mem = res["memory"]
         st.caption(f"Best similarity {mem['best_similarity']:.2f} · energy {mem['energy']:.3f}"
-                   + (" · ⚠️ NOVEL CASE" if mem["novel"] else ""))
+                   + (" · NOVEL CASE" if mem["novel"] else ""))
         for c in mem["top_k"]:
             st.markdown(f"- **{c['stage']}** · weight {c['weight']:.2f} · sim {c['similarity']:.2f}  \n  _{html.escape(c['snippet'])}…_")
 

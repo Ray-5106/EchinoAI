@@ -26,7 +26,10 @@
 <br>
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="EchinoAI staging a report as CE3b, with the stage card, fused probabilities and the three engine opinions" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-dark.png">
+    <img src="assets/screenshot-light.png" alt="EchinoAI staging a report as CE3b, with the stage card, fused probabilities and the three engine opinions" width="100%">
+  </picture>
 </p>
 <p align="center"><sub><i>A CE3b report: every sign is traced back to the words that support it, and all three engines agree.</i></sub></p>
 
