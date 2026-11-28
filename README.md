@@ -1,79 +1,91 @@
 <p align="center">
-  <img src="assets/hero.svg" alt="EchinoAI: evidence-first WHO-IWGE hydatid cyst staging" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo-light.svg" alt="EchinoAI" width="260">
+  </picture>
 </p>
 
 <p align="center">
-  <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-0b1124?style=for-the-badge&logo=python&logoColor=white&labelColor=1d2a50">
-  <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-app-0b1124?style=for-the-badge&logo=streamlit&logoColor=white&labelColor=1d2a50">
-  <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-ML-0b1124?style=for-the-badge&logo=scikitlearn&logoColor=white&labelColor=1d2a50">
-  <img alt="Offline" src="https://img.shields.io/badge/runs-offline%20%C2%B7%20CPU%20only-0b1124?style=for-the-badge&labelColor=1d2a50">
-  <img alt="DATANYX'26" src="https://img.shields.io/badge/DATANYX'26-PS%201502-0b1124?style=for-the-badge&labelColor=7c3aed">
+  Evidence-first staging of hydatid cysts from ultrasound reports.<br>
+  It shows its evidence, says when it isn't sure, and leaves the decision to the doctor.
 </p>
-
-<p align="center"><b>Other tools give a black-box label. EchinoAI shows its evidence, says when it isn't sure, and leaves the decision to the doctor.</b></p>
-
----
-
-## What it does
-
-EchinoAI reads an ultrasound or CT **report** (plus optional structured fields) and:
-
-1. **Finds the WHO-IWGE signs** (daughter cysts, water-lily sign, calcified wall …) and highlights the **exact words** that support each one, including negations like *"no daughter cysts"*.
-2. **Stages the cyst** as CL or CE1 to CE5, with CE3a and CE3b handled separately, and gives the phase (active / transitional / inactive).
-3. **Says how sure it is**: a 90% conformal prediction set, a novelty flag, and a list of the signs that are missing from the report.
-4. **Lists guideline management options** (albendazole, PAIR, surgery, watch-and-wait) with warnings, **for the clinician to accept or override**. Every decision goes to an audit log.
 
 <p align="center">
-  <img src="assets/stages.svg" alt="The seven WHO-IWGE stages" width="100%">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#project-layout">Project layout</a>
 </p>
 
-## How it decides
+<p align="center">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue">
+  <img alt="Runs offline" src="https://img.shields.io/badge/runs-offline%2C%20CPU%20only-brightgreen">
+  <img alt="DATANYX'26, PS 1502" src="https://img.shields.io/badge/DATANYX'26-PS%201502-8250df">
+</p>
+
+<br>
+
+<p align="center">
+  <img src="assets/screenshot.png" alt="EchinoAI staging a report as CE3b, with the stage card, fused probabilities and the three engine opinions" width="100%">
+</p>
+<p align="center"><sub><i>A CE3b report: every sign is traced back to the words that support it, and all three engines agree.</i></sub></p>
+
+## Highlights
+
+- Reads a free-text ultrasound or CT report. No images or GPU needed.
+- Finds the WHO-IWGE signs and highlights the exact words behind each one, including negations such as "no daughter cysts".
+- Stages the cyst as CL or CE1 to CE5, with CE3a and CE3b kept apart, and gives the phase.
+- Gives a 90% conformal prediction set instead of a single label, and says which signs are missing from the report.
+- Combines a WHO rule engine, a calibrated ML model and a Hopfield case memory, and flags any disagreement for expert review.
+- Lists guideline management options with warnings, for the clinician to accept or override. Every decision is logged.
+
+## Results
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/accuracy-dark.svg">
+  <img src="assets/accuracy-light.svg" alt="Top-1 accuracy: WHO rules 67.3%, Hopfield memory 85.7%, EchinoAI on all cases 87.7%, ML model 88.4%, EchinoAI when CONFIDENT 96.9%" width="760">
+</picture>
+
+<sub><i>Top-1 accuracy on 560 held-out synthetic reports. EchinoAI calls 70% of them CONFIDENT and sends the rest for expert review.</i></sub>
+
+| | Synthetic test (n = 560) | Hand-written hard cases (n = 25) |
+|---|---|---|
+| Accuracy when CONFIDENT | 96.9% | 100% |
+| Cases called CONFIDENT | 70.2% | 64% |
+| Conformal coverage (target 90%) | 92.7% | 96% |
+| Average prediction-set size | 1.33 | 1.48 |
+| Macro-F1 | 0.87 | 0.84 |
+
+> [!NOTE]
+> The organisers gave no dataset, so the training and test reports are synthetic, generated from the WHO-IWGE criteria. The hard cases are hand-written to be messy. Expect different numbers on real reports.
+
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stages-dark.svg">
+  <img src="assets/stages-light.svg" alt="The seven WHO-IWGE stages: CL, CE1, CE2, CE3a, CE3b, CE4, CE5" width="100%">
+</picture>
 
 ```mermaid
 flowchart LR
-    A[Report text<br/>+ structured fields] --> B[Sign extractor<br/>evidence spans + negation]
-    B --> C[WHO rule engine<br/>transparent checklist]
-    B --> D[ML text model<br/>TF-IDF + signs, calibrated]
-    B --> E[Hopfield case memory<br/>similar cases + novelty]
-    C --> F[Fusion]
+    A[Report text] --> B[Sign extractor]
+    B --> C[WHO rule engine]
+    B --> D[ML model]
+    B --> E[Hopfield memory]
+    C --> F[Fusion and conformal set]
     D --> F
     E --> F
-    F --> G[Conformal set<br/>90% coverage]
-    G --> H{Status}
-    H -->|CONFIDENT| I[Management options]
-    H -->|NEEDS EXPERT REVIEW| I
-    H -->|INSUFFICIENT DATA| J[What's missing]
-    I --> K[Doctor accept / override<br/>audit log]
-    J --> K
+    F --> G[Status and management options]
+    G --> H[Clinician sign-off]
 ```
 
-| Engine | File | What it adds |
-|---|---|---|
-| WHO rule engine | `echostage/rules.py` | Fully transparent, records which rule fired and which signs are missing |
-| ML text model | `echostage/model.py` | TF-IDF words + char n-grams + WHO sign vector, logistic regression, temperature-scaled |
-| Hopfield case memory | `echostage/hopfield.py` | Modern continuous Hopfield network (Ramsauer et al. 2020): similar reference cases, a memory vote, a novelty flag |
+1. **Sign extractor** (`lexicon.py`, `extract.py`) finds each WHO sign, its source words and whether it is present, absent or hedged.
+2. **WHO rule engine** (`rules.py`) applies the consensus checklist and records which rule fired.
+3. **ML model** (`model.py`) uses TF-IDF and the sign vector with logistic regression, temperature-scaled.
+4. **Hopfield case memory** (`hopfield.py`) is a modern continuous Hopfield network ([Ramsauer et al., 2020](https://arxiv.org/abs/2008.02217)) that retrieves similar reference cases and flags novel ones.
+5. **Fusion and conformal prediction** (`pipeline.py`, `conformal.py`) produce a stage set with 90% coverage and a status of CONFIDENT, NEEDS EXPERT REVIEW or INSUFFICIENT DATA.
 
-When the engines disagree, the set has more than one stage, or the case looks unlike anything in memory, EchinoAI says so and asks for expert review.
-
-<p align="center">
-  <img src="assets/card.svg" alt="EchinoAI key results" width="100%">
-</p>
-
-## Results so far
-
-| Metric | Synthetic test (n = 560) | Hand-written hard cases (n = 25) |
-|---|---|---|
-| Top-1 accuracy (fused) | 87.7% | 84% |
-| Macro-F1 | 0.87 | 0.84 |
-| Cases called CONFIDENT | 70.2% | 64% |
-| **Accuracy when CONFIDENT** | **96.9%** | **100%** |
-| Conformal coverage (target 90%) | 92.7% | 96% |
-| Average prediction-set size | 1.33 | 1.48 |
-| Rules only / ML only / memory only | 67.3% / 88.4% / 85.7% | 84% / 80% / – |
-
-> **Honest note:** the text data is synthetic, generated from the WHO-IWGE criteria (there was no organiser dataset). The hard cases are hand-written to be messy. Numbers on real reports will differ.
-
-## Quick start (Windows PowerShell)
+## Quick start
 
 ```powershell
 git clone https://github.com/Ray-5106/EchinoAI.git
@@ -81,35 +93,29 @@ cd EchinoAI
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python eval.py          # trains + evaluates, writes logs/eval_results.json
-streamlit run app.py    # opens http://localhost:8501
+python eval.py
+streamlit run app.py
 ```
 
-Pick a sample in the sidebar (try **H04**, **H09**, **H13**) and press **Analyse**.
+On macOS or Linux, activate with `source .venv/bin/activate`. Open http://localhost:8501, pick a sample report in the sidebar and press **Analyse**. H04, H09 and H13 show a confident case, a vague one and a complicated one.
 
-## Repo map
+## Project layout
 
-| File | Owner | What |
-|---|---|---|
-| `echostage/lexicon.py` | A · Monish | WHO sign patterns, negation and hedge cues |
-| `echostage/extract.py` | A · Monish | text + fields → signs with evidence spans |
-| `echostage/rules.py` | A · Monish | WHO decision rules, candidates, missing signs |
-| `echostage/treatment.py` | A · Monish | stage + size + complications → options + warnings |
-| `tests/hard_cases.csv` | A · Monish | hand-written hard test cases |
-| `image_model.py` | B | CT image module (ResNet-50 / EfficientNet-B0 + SVM, Grad-CAM), runs on Kaggle GPU |
-| `app.py` | C | Streamlit UI, evidence highlights, sign-off, audit log |
-| `echostage/pipeline.py` | C | train / analyse, fusion, status logic |
-| `echostage/model.py` | C | text ML model |
-| `echostage/conformal.py` | C | temperature scaling, conformal sets, ECE |
-| `echostage/hopfield.py` | C | Hopfield case memory |
-| `eval.py` | C | metrics |
-| `echostage/synthetic.py` | Claude | synthetic report generator |
-| `tools/make_readme_art.py` | C | regenerates the README cards in `assets/` |
+```
+app.py                   Streamlit app, evidence highlights, sign-off, audit log
+eval.py                  training and evaluation, writes logs/eval_results.json
+image_model.py           CT image module for the Kaggle hydatid-cyst set (Kaggle GPU)
+echostage/
+  lexicon.py, extract.py   WHO signs, negation, evidence spans
+  rules.py, treatment.py   WHO decision rules and management options
+  model.py, hopfield.py    ML model and case memory
+  conformal.py, pipeline.py  calibration, conformal sets, fusion, status
+tests/hard_cases.csv     hand-written test reports
+tools/make_readme_art.py regenerates the images in assets/
+```
 
-## Team XLGAH
+## Team
 
-Built in 24 hours at **DATANYX'26**, MJCET Hyderabad, for problem statement **1502: Decoding Hydatid Cyst Stages for the Right Treatment**.
+Team XLGAH, DATANYX'26 at MJCET, Hyderabad. Problem statement 1502: *Decoding Hydatid Cyst Stages for the Right Treatment*.
 
----
-
-<p align="center"><sub><b>Decision support only, not a diagnostic device.</b> Every stage and treatment option is for review by a qualified clinician.</sub></p>
+<sub>EchinoAI is decision support, not a diagnostic device. Every stage and treatment option is for review by a qualified clinician.</sub>
