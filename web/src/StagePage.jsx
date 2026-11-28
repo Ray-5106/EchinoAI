@@ -222,7 +222,12 @@ function ImageCard({ img, err, res }) {
           {err && <div className="err">{err}</div>}
           {img && (img.ok ? (
             <>
+              {img.heatmap && <figure style={{ margin: '0 0 .8rem' }}>
+                <img src={img.heatmap} alt={`${img.modality} scan with a heat map of where the model looked`} style={{ width: '100%', maxWidth: 320, borderRadius: 16, display: 'block' }} />
+                <figcaption className="fine" style={{ marginTop: '.3rem' }}>Warm colour = where the model looked (Grad-CAM). Check it sits on the cyst.</figcaption>
+              </figure>}
               <Bars probs={img.probs} top={img.stage} />
+              {img.phase_probs && <div className="fine">Phase: {Object.entries(img.phase_probs).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v)}`).join(' · ')}</div>}
               {res && (img.stage === res.most_likely || res.prediction_set.includes(img.stage)
                 ? <div className="note">Image agrees with the report ({img.stage}).</div>
                 : <div className="warn"><b>Image and report disagree.</b> Image suggests {img.stage}, report suggests {res.most_likely}. Expert review.</div>)}

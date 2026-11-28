@@ -63,11 +63,15 @@ export default function AboutPage({ meta }) {
               <tbody>
                 <tr><td>By image (slices of one patient in both train and test)</td><td>92–97%</td></tr>
                 <tr><td>By look-alike groups</td><td>about 47%</td></tr>
-                <tr><td><b>By patient (each patient only on one side)</b></td><td><b>about 32%</b> (always guessing the commonest class: 30%)</td></tr>
+                <tr><td><b>By patient</b>, frozen features + SVM</td><td>about 32% (always guessing the commonest class: 30%)</td></tr>
+                <tr><td><b>By patient</b>, fine-tuned EfficientNet-B0 (used in the app)</td><td><b>about 46%</b> (macro-F1 0.40) · inactive vs not inactive: <b>79%</b></td></tr>
               </tbody>
             </table></div>
-            <p style={{ marginBottom: 0 }}>The 97% was leakage: neighbouring slices of the same patient look alike. On patients it has never seen, the image model is barely better
-              than guessing, so it is shown only as an experimental opinion and never decides the stage. 2,247 public CT images, about 119 reconstructed patients.</p>
+            <p>The 97% was leakage: neighbouring slices of the same patient look alike. When each patient is kept on one side of the split, accuracy falls to
+              46% at best. So the image model is shown only as an experimental opinion and never decides the stage. 2,247 public CT images, about 119 reconstructed patients,
+              folder-to-stage mapping assumed (Gharbi I–V).</p>
+            <p style={{ marginBottom: 0 }}><b>Where it looks (Grad-CAM):</b> on the cyst for 4 of the 5 classes, but for CE4 it looks at the kidneys and spine, a sign it learned
+              a shortcut from the scans rather than the cyst. That is another reason the report, not the image, decides.</p>
           </Card>
         </>
       )}

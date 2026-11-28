@@ -264,8 +264,17 @@ async def image(file: UploadFile = File(...), scan_type: str = Form("CT scan")):
         LAST_IMAGE.pop(k, None)
     out["image_id"] = image_id
     out["experimental"] = True
-    out["note"] = ("Experimental. On patients the model has never seen, the CT image model is only slightly better "
-                   "than guessing (about 32% vs 30%). The stage comes from the written report.")
+    card = (out.get("model_card") or {})
+    ps = card.get("patient_safe") or {}
+    if ps.get("acc"):
+        iv = card.get("inactive_vs_not")
+        out["note"] = (f"Experimental. Tested on patients it never saw, it picks the right stage {ps['acc']:.0%} of the time "
+                       "(always guessing the commonest stage: 30%)"
+                       + (f" and tells inactive from active or transitional cysts {iv:.0%} of the time" if iv else "")
+                       + ". The stage comes from the written report.")
+    else:
+        out["note"] = ("Experimental. On patients the model has never seen, the CT image model is only slightly better "
+                       "than guessing (about 32% vs 30%). The stage comes from the written report.")
     for t in out["memory"].get("top_k", []):
         t.pop("thumb", None)
     return clean(out)

@@ -3,7 +3,8 @@
 Each modality has its own model. A CT model is never run on an ultrasound image (or the other way round):
 the pictures look completely different, so the answer would be meaningless.
 
-  CT scan     -> frozen ResNet-50 + EfficientNet-B0 features -> SVM, trained by image_model.py on the
+  CT scan     -> models/image_cnn.pt (Lokesh: fine-tuned EfficientNet-B0, flip TTA + Grad-CAM, weights-only load), else
+                 frozen ResNet-50 + EfficientNet-B0 features -> SVM, trained by image_model.py on the
                  Kaggle hydatid-cyst CT set. Needs torch + torchvision and a model file in models/.
   Ultrasound  -> no labelled ultrasound images yet, so no model. The app stages from the written report.
   MRI         -> same: no labelled MRI images yet, staged from the written report.
@@ -19,7 +20,7 @@ MODALITIES = ("Ultrasound", "CT scan", "MRI")
 
 # model files tried in order for each modality (first one that exists wins)
 MODEL_FILES = {
-    "CT scan": ["models/image_svm.joblib", "models/image_head.joblib", "echostage/models/image_svm.joblib"],
+    "CT scan": ["models/image_cnn.pt", "models/image_svm.joblib", "models/image_head.joblib", "echostage/models/image_svm.joblib"],
     "Ultrasound": ["models/us_image_svm.joblib"],
     "MRI": ["models/mri_image_svm.joblib"],
 }
@@ -96,6 +97,8 @@ def model_status(modality):
         return False, "CT image model needs torch, which is not installed on this server. The stage comes from the written report."
     if not find_model(modality):
         return False, "CT image model file not found in models/. Run image_model.py first. The stage comes from the written report."
+    if find_model(modality).endswith(".pt"):
+        return True, "CT image model loaded (fine-tuned EfficientNet-B0, experimental)."
     return True, "CT image model loaded (ResNet-50 + EfficientNet-B0 features, SVM)."
 
 
@@ -137,12 +140,108 @@ def _load_model(path):
     return _CACHE[path]
 
 
+IMAGENET_MEAN, IMAGENET_STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
+PHASE_OF = {"CE1": "active", "CE2": "active", "CE3a": "transitional", "CE3b": "transitional", "CE4": "inactive", "CE5": "inactive"}
+
+
+def _load_cnn(path):
+    """Fine-tuned EfficientNet-B0 saved by Lokesh as {"state_dict", "meta"}. weights_only=True: tensors and plain
+    values only, so loading the file can never run code."""
+    if path not in _CACHE:
+        import torch
+        from torchvision import models
+        ck = torch.load(path, map_location="cpu", weights_only=True)
+        sd = ck["state_dict"] if "state_dict" in ck else ck
+        meta = ck.get("meta", {}) if isinstance(ck, dict) else {}
+        net = models.efficientnet_b0(weights=None)
+        n_out = sd["classifier.1.weight"].shape[0]
+        net.classifier[1] = torch.nn.Linear(net.classifier[1].in_features, n_out)
+        net.load_state_dict(sd)
+        _CACHE[path] = (meta, net.eval())
+    return _CACHE[path]
+
+
+def _pad_square(img):
+    from PIL import Image
+    w, h = img.size
+    s = max(w, h)
+    canvas = Image.new("RGB", (s, s), (0, 0, 0))
+    canvas.paste(img, ((s - w) // 2, (s - h) // 2))
+    return canvas
+
+
+def _analyze_cnn(img, path):
+    """Probabilities (with flip test-time augmentation, as in training) + a Grad-CAM heatmap as a PNG data URL."""
+    import base64
+    import numpy as np
+    import torch
+    import torch.nn.functional as F
+    import torchvision.transforms as T
+    from PIL import Image
+    meta, net = _load_cnn(path)
+    pre = meta.get("preprocess", {})
+    sq = _pad_square(img.convert("RGB")) if pre.get("pad_square", True) else img.convert("RGB")
+    sq = sq.resize((224, 224), Image.BILINEAR)
+    x = T.Normalize(IMAGENET_MEAN, IMAGENET_STD)(T.ToTensor()(sq)).unsqueeze(0)
+
+    acts = {}
+    layer = net.features[-1]
+    def keep(m, i, o):
+        acts["a"] = o
+        o.register_hook(lambda g: acts.__setitem__("g", g))
+    h1 = layer.register_forward_hook(keep)
+    try:
+        logits = net(x)
+        p = F.softmax(logits, 1)
+        if pre.get("flip_tta", True):
+            with torch.no_grad():
+                p = (p + F.softmax(net(torch.flip(x, dims=[3])), 1)) / 2
+        top = int(p.argmax(1))
+        net.zero_grad()
+        logits[0, top].backward()
+        w = acts["g"].mean(dim=(2, 3), keepdim=True)
+        cam = F.relu((w * acts["a"]).sum(1, keepdim=True))
+        cam = F.interpolate(cam, size=(224, 224), mode="bilinear", align_corners=False)[0, 0].detach().numpy()
+        cam = (cam - cam.min()) / (cam.max() - cam.min() + 1e-9)
+    finally:
+        h1.remove()
+    base = np.asarray(sq).astype("float32")
+    heat = np.stack([cam, cam * 0.55, np.zeros_like(cam)], -1) * 255          # warm overlay, no matplotlib needed
+    blend = np.clip(base * (1 - 0.45 * cam[..., None]) + heat * 0.45 * cam[..., None] * 1.6, 0, 255).astype("uint8")
+    buf = io.BytesIO()
+    Image.fromarray(blend).save(buf, format="PNG")
+    heatmap = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+    probs_raw = p[0].detach().numpy()
+    classes = [str(c) for c in meta.get("classes", range(len(probs_raw)))]
+    mapping = meta.get("class_to_who") or DEFAULT_CLASS_TO_WHO
+    probs = {}
+    for c, pi in zip(classes, probs_raw):
+        who = mapping.get(c, c)
+        probs[who] = probs.get(who, 0.0) + float(pi)
+    phase = {}
+    for s, pi in probs.items():
+        ph = PHASE_OF.get(s, "other")
+        phase[ph] = phase.get(ph, 0.0) + pi
+    return probs, heatmap, phase, meta
+
+
 def analyze_image(img, modality):
     """Returns {"ok": bool, "message": str, "probs": {stage: p}, "stage": str|None, "modality": str}."""
     out = {"ok": False, "message": "", "probs": {}, "stage": None, "modality": modality}
     ready, msg = model_status(modality)
     if not ready:
         out["message"] = msg
+        return out
+    path = find_model(modality)
+    if path.endswith(".pt"):
+        try:
+            probs, heatmap, phase, meta = _analyze_cnn(img, path)
+            out.update(ok=True, probs=dict(sorted(probs.items(), key=lambda kv: -kv[1])), stage=max(probs, key=probs.get),
+                       heatmap=heatmap, phase_probs=phase, model_card=meta.get("cv_card"), model="fine-tuned EfficientNet-B0",
+                       message=msg)
+        except Exception as e:  # never crash the app over the image add-on
+            out["message"] = f"Image model could not run ({type(e).__name__}). The stage comes from the written report."
         return out
     try:
         import numpy as np
