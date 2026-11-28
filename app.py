@@ -542,7 +542,7 @@ def _render_monitor(m, rows):
         if base and base in df and df[base].notna().any():
             layers.append(alt.Chart(df).mark_line(color="#9AA39C", strokeDash=[4, 4]).encode(x="min:Q", y=f"{base}:Q"))
         col.caption(title + (" · dashed = this patient's learned normal" if base else ""))
-        col.altair_chart(alt.layer(*layers).properties(height=170), use_container_width=True)
+        col.altair_chart(alt.layer(*layers).properties(height=170), width="stretch")
     if m.alerts:
         st.markdown("**Alerts**")
         for a in m.alerts[::-1][:6]:
