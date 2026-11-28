@@ -1,0 +1,15 @@
+case_id,report,size_cm,stage,note
+M01,"MRI liver: 5.5 cm unilocular lesion in segment VIII, T1 hypointense, T2 hyperintense with a thin continuous low signal rim. No internal septa, no daughter cysts.",,CE1,MRI CE1 rim sign
+M02,"MRCP/MRI: 9 x 8 cm cyst right lobe containing multiple rounded T2 hyperintense daughter cysts arranged peripherally (rosette). T2 hypointense capsule.",,CE2,MRI CE2 rosette
+M03,"MRI abdomen: 7 cm cystic lesion with undulating T2 hypointense linear bands floating in the fluid, serpentine sign. Daughter cysts are not seen.",,CE3a,MRI CE3a serpentine
+M04,"MRI: 10 cm complex lesion, daughter vesicles of high T2 signal embedded in an intermediate-signal matrix.",,CE3b,MRI CE3b matrix
+M05,"MRI liver: 6 cm heterogeneous predominantly T2 hypointense lesion with whorled internal architecture. No daughter cysts. No fluid component.",,CE4,MRI CE4 whorled
+M06,"MRI: 4 cm hepatic lesion, signal void along the wall on all sequences, s/o calcified hydatid.",,CE5,MRI CE5 signal void
+M07,"MRI: 3.5 cm simple appearing T2 hyperintense unilocular cyst, no rim, no septa, no debris.",,CL,MRI CL
+M08,"CECT abdomen: 6.4 cm well-defined hypodense cyst of fluid attenuation (8 HU) in right lobe with thin enhancing wall and dependent hyperdense debris. No calcification.",,CE1,CT CE1 sand
+M09,"CT: 11 cm multilocular cyst left lobe with numerous daughter cysts of lower attenuation than the mother cyst fluid.",,CE2,CT CE2
+M10,"CT abdomen: 8 cm cyst in segment VI with floating curvilinear hyperdense structures within it (water lily sign). No calcification.",,CE3a,CT CE3a
+M11,"CECT: 9 cm lesion with hypodense daughter vesicles embedded in a higher attenuation matrix and focal mural calcification.",,CE3b,CT CE3b partial calcification
+M12,"NCCT: 5 cm heterogeneous mixed attenuation lesion with folded membranes, pseudotumoural appearance, no daughter cysts, no calcification.",,CE4,CT CE4
+M13,"CT: 4.5 cm lesion with thick dense eggshell calcified wall in right lobe of liver.",,CE5,CT CE5
+M14,"CT chest: 5 cm well-defined fluid-density cyst in left upper lobe of lung with a thin enhancing wall. No air-fluid level.",,CE1,CT lung CE1

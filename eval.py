@@ -63,8 +63,12 @@ def evaluate(rows, name):
 
 
 results = {"calibration": es.cal_stats,
-           "synthetic_test": evaluate(load_csv("data/synthetic/test.csv"), "Synthetic held-out test (different seed)"),
-           "hard_cases": evaluate(load_csv("tests/hard_cases.csv"), "44 hand-written hard cases")}
+           "synthetic_test": evaluate(load_csv("data/synthetic/test.csv"), "Synthetic held-out test, ultrasound (different seed)"),
+           "hard_cases": evaluate(load_csv("tests/hard_cases.csv"), "hand-written hard cases (H01-H44)")}
+if os.path.exists("data/synthetic/test_ct_mri.csv"):
+    results["synthetic_test_ct_mri"] = evaluate(load_csv("data/synthetic/test_ct_mri.csv"), "Synthetic held-out test, CT + MRI reports")
+if os.path.exists("tests/hard_cases_ct_mri.csv"):
+    results["hard_cases_ct_mri"] = evaluate(load_csv("tests/hard_cases_ct_mri.csv"), "hand-written CT + MRI cases (M01-M14)")
 os.makedirs("logs", exist_ok=True)
 json.dump(results, open("logs/eval_results.json", "w"), indent=1, default=float)
 print("\nsaved logs/eval_results.json")

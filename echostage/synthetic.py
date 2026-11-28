@@ -1,4 +1,4 @@
-"""Synthetic ultrasound-report generator built from WHO-IWGE criteria.
+"""Synthetic ultrasound / CT / MRI report generator built from WHO-IWGE criteria.
 
 Clearly SYNTHETIC - tell the judges. Designed to be realistic and hard:
 varied phrasing, negations, hedges, missing key signs ("general description"),
@@ -55,6 +55,64 @@ STAGE_PHRASES = {
     },
 }
 
+# CT and MRI wording for the same WHO-IWGE stages (WHO stages are defined on ultrasound; these are the usual
+# cross-sectional descriptions: CT = attenuation / density, MRI = T2 signal; calcification is best seen on CT).
+MOD_PHRASES = {
+    "CT": {
+        "CL": {"core": ["a well-defined hypodense cystic lesion of fluid attenuation", "a simple-appearing hypodense cyst",
+                        "a homogeneous water-density cyst"],
+               "support": [], "negate": ["no visible wall", "no internal septa", "no calcification", "no enhancement"]},
+        "CE1": {"core": ["a unilocular hypodense cyst of fluid attenuation", "a unilocular cyst of water density"],
+                "support": ["with a thin enhancing wall", "with a well-defined slightly hyperattenuating wall",
+                            "with dependent hyperdense debris (hydatid sand)"],
+                "negate": ["no daughter cysts", "no internal septa", "no calcification"]},
+        "CE2": {"core": ["a multilocular cyst with multiple peripheral daughter cysts of lower attenuation",
+                         "a cyst with multiple daughter cysts giving a rosette pattern", "a multivesicular cyst with daughter cysts"],
+                "support": ["daughter cysts are hypodense relative to the mother cyst fluid"],
+                "negate": ["no calcification", "no solid matrix"]},
+        "CE3a": {"core": ["floating curvilinear hyperdense structures within the cyst (detached membranes)",
+                          "a water lily sign with floating membranes", "detached endocyst with a serpentine sign"],
+                 "support": ["fluid attenuation around the floating membranes"],
+                 "negate": ["no daughter cysts", "no calcification"]},
+        "CE3b": {"core": ["daughter cysts embedded in a hyperattenuating matrix", "hypodense daughter vesicles within a solid matrix",
+                          "a complex cyst with daughter cysts in a soft-tissue-density matrix"],
+                 "support": ["the matrix is heterogeneous"], "negate": ["no rupture"]},
+        "CE4": {"core": ["a heterogeneous mixed-attenuation solid-appearing lesion with folded membranes",
+                         "a pseudotumoural heterogeneous density lesion"],
+                "support": ["whorled internal pattern"], "negate": ["no daughter cysts", "no enhancement"]},
+        "CE5": {"core": ["a lesion with thick calcified wall", "dense eggshell calcification of the cyst wall",
+                         "a completely calcified cyst"],
+                "support": ["heterogeneous content within"], "negate": ["no daughter cysts", "no fluid component"]},
+    },
+    "MRI": {
+        "CL": {"core": ["a simple-appearing T1 hypointense, T2 hyperintense cyst", "a homogeneously T2 hyperintense unilocular cyst"],
+               "support": [], "negate": ["no hypointense rim", "no internal septa", "no daughter cysts"]},
+        "CE1": {"core": ["a unilocular cyst with homogeneous T2 hyperintense fluid", "a T1 hypointense, T2 hyperintense unilocular cyst"],
+                "support": ["with a continuous T2 hypointense rim (rim sign)", "with a low-signal wall",
+                            "with dependent debris (hydatid sand)"],
+                "negate": ["no daughter cysts", "no internal septa", "no detached membrane"]},
+        "CE2": {"core": ["a multilocular cyst with multiple T2 hyperintense daughter cysts",
+                         "daughter cysts arranged in a rosette within the mother cyst", "a multivesicular cyst"],
+                "support": ["daughter cysts slightly hypointense to the mother cyst fluid on T1", "T2 hypointense rim"],
+                "negate": ["no solid matrix", "no detached membrane"]},
+        "CE3a": {"core": ["floating undulating T2 hypointense linear structures within the cyst", "detached membranes with a serpentine sign",
+                          "a water lily sign on T2-weighted images"],
+                 "support": ["T2 hyperintense fluid around the membranes"], "negate": ["no daughter cysts"]},
+        "CE3b": {"core": ["T2 hyperintense daughter vesicles embedded in a T2 hypointense solid matrix",
+                          "daughter cysts within an intermediate-signal matrix"],
+                 "support": ["heterogeneous matrix"], "negate": ["no rupture"]},
+        "CE4": {"core": ["a heterogeneous predominantly T2 hypointense lesion with a whorled pattern",
+                         "folded membranes giving a ball of wool appearance on T2"],
+                "support": ["low signal on T1 and T2"], "negate": ["no daughter cysts", "no fluid component"]},
+        "CE5": {"core": ["a lesion with signal void of the wall consistent with calcification", "a calcified cyst wall with signal void"],
+                "support": ["low signal on all sequences"], "negate": ["no daughter cysts"]},
+    },
+}
+MOD_OPENERS = {"CT": ["CECT abdomen shows", "CT abdomen reveals", "Contrast-enhanced CT demonstrates", "NCCT abdomen: there is"],
+               "MRI": ["MRI abdomen shows", "MR imaging reveals", "MRI liver demonstrates", "On T2-weighted MRI there is"]}
+MOD_GENERIC = {"CT": ["a hypodense lesion", "a complex cystic lesion", "a low-attenuation lesion"],
+               "MRI": ["a T2 hyperintense lesion", "a complex cystic lesion", "a cystic lesion"]}
+
 GHARBI = {"CE1": "Gharbi type I", "CE2": "Gharbi type III", "CE3a": "Gharbi type II", "CE4": "Gharbi type IV", "CE5": "Gharbi type V"}
 LOCS = ["right lobe of the liver", "left lobe of the liver", "segment VI of the liver", "segment VII of the liver",
         "liver segment IVa", "right hepatic lobe", "spleen", "right lung lower lobe"]
@@ -71,11 +129,12 @@ def _size(rng):
     return a, (f"{a} x {b} cm" if rng.random() < 0.7 else f"{int(a*10)} mm")
 
 
-def make_report(stage, rng, difficulty=0.3):
-    ph = STAGE_PHRASES[stage]
+def make_report(stage, rng, difficulty=0.3, modality="US"):
+    ph = STAGE_PHRASES[stage] if modality == "US" else MOD_PHRASES[modality][stage]
+    openers = OPENERS if modality == "US" else MOD_OPENERS[modality]
     size, size_txt = _size(rng)
     loc = rng.choice(LOCS)
-    parts = [f"{rng.choice(OPENERS)} {rng.choice(ph['core'])} measuring {size_txt} in the {loc}."]
+    parts = [f"{rng.choice(openers)} {rng.choice(ph['core'])} measuring {size_txt} in the {loc}."]
     if ph["support"] and rng.random() < 0.6:
         parts.append(rng.choice(ph["support"]).capitalize() + ".")
     if rng.random() < 0.6:
@@ -93,25 +152,39 @@ def make_report(stage, rng, difficulty=0.3):
 
     # difficulty: degrade to a "general description" (drop the pathognomonic phrase)
     if rng.random() < difficulty:
-        generic = rng.choice(["a cystic lesion", "a complex cystic lesion", "a cyst with internal echoes", "a hepatic cyst"])
-        text = f"{rng.choice(OPENERS)} {generic} measuring {size_txt} in the {loc}. " + " ".join(parts[1:])
+        generic = rng.choice(["a cystic lesion", "a complex cystic lesion", "a cyst with internal echoes", "a hepatic cyst"]
+                             if modality == "US" else MOD_GENERIC[modality])
+        text = f"{rng.choice(openers)} {generic} measuring {size_txt} in the {loc}. " + " ".join(parts[1:])
     if rng.random() < 0.1:
         text = text.replace(rng.choice(ph["core"]), rng.choice(HEDGES) + rng.choice(ph["core"]))
     return text, size, loc
 
 
-def generate(n_per_stage=300, seed=42, difficulty=0.3, label_noise=0.02):
+def generate(n_per_stage=300, seed=42, difficulty=0.3, label_noise=0.02, modalities=None):
+    """modalities: None = ultrasound only (reproduces the original data exactly), or e.g.
+    {"US": 0.6, "CT": 0.2, "MRI": 0.2} to mix in CT and MRI wording."""
     rng = random.Random(seed)
     stages = list(STAGE_PHRASES)
     rows = []
     for st in stages:
         for i in range(n_per_stage):
-            text, size, loc = make_report(st, rng, difficulty)
+            modality = "US"
+            if modalities:
+                r, acc = rng.random(), 0.0
+                for m, pm in modalities.items():
+                    acc += pm
+                    if r < acc:
+                        modality = m
+                        break
+            text, size, loc = make_report(st, rng, difficulty, modality)
             label = st
             if rng.random() < label_noise:
                 label = rng.choice(stages)
-            rows.append({"case_id": f"SYN-{st}-{i:04d}", "patient_id": f"P{rng.randint(0, 10**6):06d}",
-                         "report": text, "size_cm": size, "stage": label})
+            row = {"case_id": f"SYN-{st}-{i:04d}", "patient_id": f"P{rng.randint(0, 10**6):06d}",
+                   "report": text, "size_cm": size, "stage": label}
+            if modalities:
+                row["modality"] = modality
+            rows.append(row)
     rng.shuffle(rows)
     return rows
 
@@ -126,9 +199,11 @@ def save_csv(rows, path):
 if __name__ == "__main__":
     import os
     os.makedirs("data/synthetic", exist_ok=True)
-    save_csv(generate(300, seed=42), "data/synthetic/train.csv")
+    save_csv(generate(300, seed=42), "data/synthetic/train.csv")                    # ultrasound only (unchanged)
     save_csv(generate(80, seed=7), "data/synthetic/test.csv")
-    print("wrote data/synthetic/train.csv and test.csv")
+    # CT + MRI test reports: the model is NOT trained on these; CT/MRI wording is handled by the sign lexicon
+    save_csv(generate(40, seed=11, modalities={"CT": 0.5, "MRI": 0.5}), "data/synthetic/test_ct_mri.csv")
+    print("wrote data/synthetic/train.csv, test.csv, test_ct_mri.csv")
 
 
 # ---------------- "a new hospital": CT-style reports with local shorthand ----------------

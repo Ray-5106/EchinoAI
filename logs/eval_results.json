@@ -58,5 +58,51 @@
    "CE4": 1.0,
    "CE5": 1.0
   }
+ },
+ "synthetic_test_ct_mri": {
+  "n": 280,
+  "accuracy_top1_fused": 0.8071428571428572,
+  "accuracy_fused_with_abstain": 0.7607142857142857,
+  "macro_f1_fused": 0.8321006519598068,
+  "accuracy_rules_only": 0.6928571428571428,
+  "accuracy_ml_only": 0.8142857142857143,
+  "rule_ml_agreement": 0.6928571428571428,
+  "conformal_coverage": 0.8857142857142857,
+  "avg_set_size": 1.4035714285714285,
+  "confident_rate": 0.6428571428571429,
+  "accuracy_on_confident": 0.9722222222222222,
+  "review_or_insufficient_rate": 0.3571428571428571,
+  "per_class_recall": {
+   "CL": 0.718,
+   "CE1": 0.659,
+   "CE2": 0.825,
+   "CE3a": 0.756,
+   "CE3b": 0.897,
+   "CE4": 0.707,
+   "CE5": 0.769
+  }
+ },
+ "hard_cases_ct_mri": {
+  "n": 14,
+  "accuracy_top1_fused": 1.0,
+  "accuracy_fused_with_abstain": 1.0,
+  "macro_f1_fused": 1.0,
+  "accuracy_rules_only": 1.0,
+  "accuracy_ml_only": 0.9285714285714286,
+  "rule_ml_agreement": 0.9285714285714286,
+  "conformal_coverage": 1.0,
+  "avg_set_size": 1.0714285714285714,
+  "confident_rate": 0.5714285714285714,
+  "accuracy_on_confident": 1.0,
+  "review_or_insufficient_rate": 0.4285714285714286,
+  "per_class_recall": {
+   "CL": 1.0,
+   "CE1": 1.0,
+   "CE2": 1.0,
+   "CE3a": 1.0,
+   "CE3b": 1.0,
+   "CE4": 1.0,
+   "CE5": 1.0
+  }
  }
 }

@@ -284,9 +284,10 @@ EV = eval_numbers()
 
 # ---------------- hero + input ----------------
 samples = {}
-if os.path.exists("tests/hard_cases.csv"):
-    for r in load_csv("tests/hard_cases.csv"):
-        samples[f"{r['case_id']} · {r['note']}"] = r["report"]
+for _f in ("tests/hard_cases.csv", "tests/hard_cases_ct_mri.csv"):
+    if os.path.exists(_f):
+        for r in load_csv(_f):
+            samples[f"{r['case_id']} · {r['note']}"] = r["report"]
 QUICK = [("Clear case", "H04"), ("Vague report", "H09"), ("Ruptured cyst", "H13")]
 
 
