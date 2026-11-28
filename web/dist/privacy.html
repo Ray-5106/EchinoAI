@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EchinoAI · Privacy policy</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #F6EFE4; color: #17211B; line-height: 1.6; margin: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { color: #1E3A2B; font-size: 2rem; margin: 0 0 .3rem; } h2 { color: #1E3A2B; font-size: 1.2rem; margin-top: 2rem; }
+  .muted { color: #5E6B62; } a { color: #1E3A2B; }
+</style>
+</head>
+<body>
+<main>
+  <h1>EchinoAI privacy policy</h1>
+  <p class="muted">Last updated 28 November 2026 · Team XLGAH, DATANYX'26 (MJCET)</p>
+
+  <p>EchinoAI is a research prototype for clinical decision support. It helps a clinician stage hydatid cysts (cystic
+  echinococcosis) from imaging reports and, for high-risk patients, links to the VEYRA research wearable. It is not a
+  medical device and does not give a diagnosis.</p>
+
+  <h2>Where data goes</h2>
+  <p>The app and website send data only to the EchinoAI server run by our team on our own Raspberry Pi. We do not use
+  advertising, analytics or tracking services, and we do not sell or share data with third parties. The public link to
+  the server passes through Tailscale Funnel, which carries the encrypted (HTTPS) connection.</p>
+
+  <h2>What is processed and stored</h2>
+  <ul>
+    <li><b>Imaging report text and scan images</b> you enter are analysed on the server to produce a stage suggestion.</li>
+    <li><b>Audit log</b> (when a clinician presses "Save to audit log"): time, the clinician name or ID typed, the first
+      300 characters of the report, the system's stage and status, the decision and the reason.</li>
+    <li><b>Learning</b> (only if "Teach EchinoAI" is ticked): the report text after basic automatic de-identification and
+      the confirmed stage. If chosen, a de-identified copy of the scan image.</li>
+    <li><b>Wearable monitoring</b>: a random code (for example EA-7K2QM), never a name; the monitoring profile; and the
+      readings sent by the wearable (pulse, oxygen, skin temperature, motion, and location only in an SOS).</li>
+  </ul>
+
+  <h2>What you should not enter</h2>
+  <p>Do not enter real patient names, hospital numbers or other identifying details. The de-identification is
+  pattern-based and not perfect, and names printed on scan images cannot be removed automatically.</p>
+
+  <h2>On the phone</h2>
+  <p>The app stores only the server address you choose, on the phone. It asks for no permissions beyond internet
+  access; when you pick a scan to upload, Android's own file picker is used and only the chosen file is read.</p>
+
+  <h2>Keeping and deleting data</h2>
+  <p>Data is kept on the Raspberry Pi for the duration of the research prototype and can be deleted on request.
+  Contact the team to ask for deletion of anything you entered.</p>
+
+  <h2>Contact</h2>
+  <p>Team XLGAH, EchinoAI · DATANYX'26, Muffakham Jah College of Engineering and Technology, Hyderabad.
+  Contact: <a href="mailto:REPLACE-WITH-TEAM-EMAIL">REPLACE-WITH-TEAM-EMAIL</a></p>
+</main>
+</body>
+</html>

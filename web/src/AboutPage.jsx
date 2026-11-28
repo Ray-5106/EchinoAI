@@ -93,6 +93,7 @@ export default function AboutPage({ meta }) {
             <li>The wearable only ever sees a random code like EA-7K2QM, never a name.</li>
             <li>Please do not enter real patient names or hospital IDs in this demo.</li>
           </ul>
+          <p style={{ marginBottom: 0 }}><a href="./privacy.html">Full privacy policy</a></p>
         </Card>
       )}
 

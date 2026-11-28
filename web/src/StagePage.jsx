@@ -407,7 +407,7 @@ function Signoff({ res, report, size, scan, img, stages }) {
         {msgs.map((m, i) => <div className="note" role="status" key={i}>{m}</div>)}
         <div className="row" style={{ marginTop: '.6rem' }}>
           <button type="submit" className="btn primary" disabled={busy}>{busy ? <><Spinner /> Saving…</> : 'Save to audit log'}</button>
-          <button type="button" className="btn ghost" onClick={() => window.print()}>Download case report (PDF)</button>
+          <button type="button" className="btn ghost" onClick={() => (window.EchinoAndroid ? window.EchinoAndroid.print() : window.print())}>Download case report (PDF)</button>
         </div>
       </form>
     </>

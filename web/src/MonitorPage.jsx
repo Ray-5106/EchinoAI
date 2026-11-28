@@ -3,9 +3,9 @@ import { api } from './api.js'
 import { Card, LEVEL, LineChart, Pill, Spinner } from './ui.jsx'
 
 const SENSORS = [
-  ['ESP32-S3', 'controller, sensor fusion, TinyML'], ['MAX30102', 'pulse + SpO2'], ['MLX90614', 'skin temperature'],
-  ['MPU6050', 'motion and falls'], ['A7670C 4G', 'SMS alerts'], ['NEO-6M', 'GPS for SOS'], ['OLED', 'patient code + readings'],
-  ['Grove GSR', 'sweating, supporting sign only'],
+  ['ESP32-S3', 'controller, Wi-Fi link to the Pi'], ['MAX30102', 'pulse + SpO2'], ['TMP117', 'skin temperature'],
+  ['MPU6500', 'motion and falls'], ['A7670C 4G', 'SMS alerts'], ['GPS', 'location for SOS'], ['SSD1306 OLED', 'patient code + readings'],
+  ['AD8232', 'single-lead ECG'], ['BME688', 'environment'], ['Grove GSR', 'sweating, supporting sign only'], ['microSD', 'offline log'], ['SOS button + buzzer', 'manual alarm'],
 ]
 
 export default function MonitorPage({ code: initial, source: initialSrc, meta }) {
@@ -65,7 +65,7 @@ export default function MonitorPage({ code: initial, source: initialSrc, meta })
           <div className="grid2 wl">
             <Card title="Patient on the wearable">
               <div className="code">{code}</div>
-              <div className="fine" style={{ marginTop: '.2rem' }}>The wearable shows this code, never a name. Set <code>PATIENT = "{code}"</code> in the firmware, or pick it on the device.</div>
+              <div className="fine" style={{ marginTop: '.2rem' }}>The wearable shows this code, never a name. It picks up the newest patient started on this Pi automatically.</div>
               {data && <div style={{ marginTop: '1rem' }}>
                 <div style={{ fontWeight: 700, color: 'var(--green)', fontSize: '1.15rem' }}>{data.profile.profile.replace(/_/g, ' ')} · {data.profile.stage} · {data.profile.risk} risk</div>
                 <ul style={{ paddingLeft: '1.1rem' }}>{data.profile.why.map((w, i) => <li key={i}>{w}</li>)}</ul>

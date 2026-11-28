@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#2563EB</color>
-    <color name="brand_dark">#1D4ED8</color>
-    <color name="bg">#FFFFFF</color>
-    <color name="text">#0F172A</color>
-    <color name="muted">#5C677D</color>
+    <color name="brand">#1E3A2B</color>
+    <color name="brand_dark">#16301F</color>
+    <color name="accent">#E2B23E</color>
+    <color name="bg">#F6EFE4</color>
+    <color name="text">#17211B</color>
+    <color name="muted">#5E6B62</color>
 </resources>

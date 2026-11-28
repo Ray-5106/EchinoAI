@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">EchinoAI</string>
-    <!-- The online app this APK opens. Change it here if the Streamlit link changes. -->
-    <string name="app_url">https://echinoai.streamlit.app/?embed=true</string>
-    <string name="offline_title">Can\'t reach EchinoAI</string>
-    <string name="offline_body">Check that the phone has internet, then tap to try again.\n\nIf the app was asleep, it can take up to a minute to wake up.</string>
+    <!-- The Raspberry Pi backend the app talks to (public Tailscale Funnel link). Can also be changed inside the app: tap the dot at the top right. -->
+    <string name="server_url">https://CHANGE-ME.ts.net</string>
 </resources>

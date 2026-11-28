@@ -391,6 +391,9 @@ def monitor_start(inp: MonitorStartIn):
     if inp.source == "live" and BRIDGE.client is not None:
         BRIDGE.watch(code)
         sent = BRIDGE.send_profile(code, prof)
+        if sent:   # pairing: the wearable listens here and takes the newest patient started on this Pi
+            BRIDGE.client.publish("echinoai/v1/assign", json.dumps(vmon.device_payload(prof, code), separators=(",", ":")),
+                                  qos=1, retain=True)
     return clean({"started": True, "code": code, "profile": prof, "sent_to_device": sent,
                   "device_payload": vmon.device_payload(prof, code),
                   "topic": vmon.TOPIC.format(patient=code, kind="profile"), "broker": BRIDGE.host})

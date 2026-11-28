@@ -2,8 +2,11 @@
 const KEY = 'echinoai.api'
 const DEFAULT = import.meta.env.VITE_API_BASE || ''
 
+// The phone app opens index.html?api=<Pi link>: that becomes the default until the user changes it in Settings.
+const FROM_URL = (() => { try { return new URLSearchParams(location.search).get('api') || '' } catch { return '' } })()
+
 export function apiBase() {
-  try { return localStorage.getItem(KEY) ?? DEFAULT } catch { return DEFAULT }
+  try { return localStorage.getItem(KEY) ?? (FROM_URL || DEFAULT) } catch { return FROM_URL || DEFAULT }
 }
 export function setApiBase(url) {
   try { url ? localStorage.setItem(KEY, url.replace(/\/+$/, '')) : localStorage.removeItem(KEY) } catch { /* private mode */ }

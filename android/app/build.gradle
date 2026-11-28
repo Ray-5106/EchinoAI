@@ -10,13 +10,29 @@ android {
         applicationId 'com.echinoai.app'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode((System.getenv('VERSION_CODE') ?: '2').toInteger())
+        versionName '2.0'
+    }
+
+    // Play upload key: set these 4 GitHub secrets to get a signed .aab (see android/README.md)
+    signingConfigs {
+        upload {
+            def ks = System.getenv('ECHINOAI_KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ECHINOAI_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ECHINOAI_KEY_ALIAS')
+                keyPassword System.getenv('ECHINOAI_KEY_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            if (System.getenv('ECHINOAI_KEYSTORE_FILE')) {
+                signingConfig signingConfigs.upload
+            }
         }
     }
 
@@ -24,4 +40,8 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
 }

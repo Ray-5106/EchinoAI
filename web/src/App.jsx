@@ -76,7 +76,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="foot">EchinoAI · Team XLGAH · DATANYX'26, MJCET · decision support only, the clinician decides</footer>
+      <footer className="foot">EchinoAI · Team XLGAH · DATANYX'26, MJCET · decision support only, the clinician decides · <a href="./privacy.html">Privacy policy</a></footer>
 
       <nav className="bottombar" aria-label="Main">
         {PAGES.map(([id, label, d]) => <button key={id} aria-current={page === id ? 'page' : undefined} onClick={() => go(id)}><Icon d={d} />{label}</button>)}

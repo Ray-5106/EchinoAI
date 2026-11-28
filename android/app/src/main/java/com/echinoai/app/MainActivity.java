@@ -2,38 +2,43 @@ package com.echinoai.app;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
-import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.TextView;
+
+import androidx.webkit.WebViewAssetLoader;
 
 /**
- * EchinoAI phone app: opens the online EchinoAI app full-screen.
- * The staging itself runs on the server (Streamlit), so the phone needs internet.
+ * EchinoAI phone app.
+ * The interface (the same website the Raspberry Pi serves) is bundled inside the app, so it opens instantly
+ * and never shows a blank page. Only the data goes over the network: the app calls the EchinoAI API on the Pi
+ * (public Tailscale link, or http://<Pi IP>:8000 on the same Wi-Fi). Change the server inside the app
+ * (tap the dot at the top right) or in res/values/strings.xml → server_url.
  */
 public class MainActivity extends Activity {
 
     private static final int FILE_REQUEST = 1001;
+    private static final String HOST = "appassets.androidplatform.net";
 
     private WebView web;
     private ProgressBar bar;
-    private View offline;
     private ValueCallback<Uri[]> fileCallback;
 
     @Override
@@ -44,20 +49,14 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(getColor(R.color.bg));
 
         web = new WebView(this);
+        web.setBackgroundColor(getColor(R.color.bg));
         root.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
-        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.brand)));
-        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(4), Gravity.TOP);
-        root.addView(bar, barLp);
-
-        offline = buildOfflineView();
-        offline.setVisibility(View.GONE);
-        root.addView(offline, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.accent)));
+        root.addView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4), Gravity.TOP));
 
         setContentView(root);
         setupWebView();
@@ -65,35 +64,51 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {
-            web.loadUrl(getString(R.string.app_url));
+            String api = Uri.encode(getString(R.string.server_url));
+            web.loadUrl("https://" + HOST + "/assets/www/index.html?api=" + api);
         }
     }
 
     private void setupWebView() {
+        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .setDomain(HOST)
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
         WebSettings s = web.getSettings();
-        s.setJavaScriptEnabled(true);          // Streamlit needs JavaScript
-        s.setDomStorageEnabled(true);
-        s.setDatabaseEnabled(true);
-        s.setLoadWithOverviewMode(true);
-        s.setUseWideViewPort(true);
-        s.setBuiltInZoomControls(false);
-        s.setMediaPlaybackRequiresUserGesture(true);
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);           // remembers the server address
         s.setAllowFileAccess(false);
+        s.setAllowContentAccess(true);          // file picker for scan uploads
+        s.setMediaPlaybackRequiresUserGesture(true);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);   // allow http://<Pi IP>:8000 on a local hotspot
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
 
-        CookieManager cookies = CookieManager.getInstance();
-        cookies.setAcceptCookie(true);
-        cookies.setAcceptThirdPartyCookies(web, true);
+        // "Download case report (PDF)" → Android print dialog → Save as PDF
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void print() {
+                runOnUiThread(() -> {
+                    PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    PrintDocumentAdapter adapter = web.createPrintDocumentAdapter("EchinoAI case report");
+                    pm.print("EchinoAI case report", adapter, new PrintAttributes.Builder().build());
+                });
+            }
+        }, "EchinoAndroid");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                return loader.shouldInterceptRequest(req.getUrl());
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri uri = req.getUrl();
-                String scheme = uri.getScheme() == null ? "" : uri.getScheme();
-                if (scheme.equals("http") || scheme.equals("https")) {
-                    return false;               // stay inside the app
+                if (HOST.equals(uri.getHost())) {
+                    return false;               // our own bundled pages
                 }
-                try {                           // mailto:, tel:, intent: etc. open outside
+                try {                           // any outside link opens in the browser
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 } catch (ActivityNotFoundException ignored) { }
                 return true;
@@ -102,13 +117,6 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 bar.setVisibility(View.GONE);
-            }
-
-            @Override
-            public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
-                if (req.isForMainFrame()) {
-                    offline.setVisibility(View.VISIBLE);
-                }
             }
         });
 
@@ -119,16 +127,16 @@ public class MainActivity extends Activity {
                 bar.setProgress(progress);
             }
 
-            // Lets st.file_uploader (batch CSV, CT image) open the phone's file picker
             @Override
-            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
-                                             FileChooserParams params) {
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) {
                     fileCallback.onReceiveValue(null);
                 }
                 fileCallback = callback;
                 try {
-                    startActivityForResult(params.createIntent(), FILE_REQUEST);
+                    Intent i = params.createIntent();
+                    i.setType("*/*");               // allow DICOM (.dcm) as well as images
+                    startActivityForResult(i, FILE_REQUEST);
                 } catch (ActivityNotFoundException e) {
                     fileCallback = null;
                     return false;
@@ -136,55 +144,6 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-    }
-
-    private View buildOfflineView() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER);
-        box.setPadding(dp(32), dp(32), dp(32), dp(32));
-        box.setBackgroundColor(getColor(R.color.bg));
-
-        TextView title = new TextView(this);
-        title.setText(R.string.offline_title);
-        title.setTextSize(20);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setTextColor(getColor(R.color.text));
-        title.setGravity(Gravity.CENTER);
-
-        TextView body = new TextView(this);
-        body.setText(R.string.offline_body);
-        body.setTextSize(15);
-        body.setTextColor(getColor(R.color.muted));
-        body.setGravity(Gravity.CENTER);
-        body.setPadding(0, dp(12), 0, dp(24));
-
-        TextView retry = new TextView(this);
-        retry.setText("Try again");
-        retry.setTextSize(16);
-        retry.setTextColor(Color.WHITE);
-        retry.setTypeface(Typeface.DEFAULT_BOLD);
-        retry.setBackgroundColor(getColor(R.color.brand));
-        retry.setPadding(dp(28), dp(12), dp(28), dp(12));
-        retry.setGravity(Gravity.CENTER);
-
-        box.addView(title);
-        box.addView(body);
-        box.addView(retry);
-
-        box.setOnClickListener(v -> reload());
-        retry.setOnClickListener(v -> reload());
-        return box;
-    }
-
-    private void reload() {
-        offline.setVisibility(View.GONE);
-        String current = web.getUrl();
-        if (current == null || current.isEmpty() || current.startsWith("about:")) {
-            web.loadUrl(getString(R.string.app_url));
-        } else {
-            web.reload();
-        }
     }
 
     @Override
@@ -217,7 +176,6 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         web.onPause();
-        CookieManager.getInstance().flush();
     }
 
     @Override
