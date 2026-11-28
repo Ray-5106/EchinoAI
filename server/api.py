@@ -35,6 +35,7 @@ from echostage.continual import ReportLearner                    # noqa: E402
 from echostage.learning import ScanMemory                        # noqa: E402
 from echostage import imaging                                    # noqa: E402
 from echostage import monitor as vmon                            # noqa: E402
+from echostage import veyra_report as vreport                    # noqa: E402
 
 VERSION = "web-0.1"
 AUDIT = os.path.join("logs", "audit_log.csv")
@@ -171,6 +172,7 @@ class AnalyseIn(BaseModel):
     scan_type: str = "Ultrasound"
     complication: str | None = None              # rupture / infection / biliary communication / none
     serology: str | None = None
+    device_report_id: str | None = None           # from /api/device_report (VEYRA report PDF)
 
 
 class SignoffIn(BaseModel):
@@ -240,7 +242,35 @@ def analyse(inp: AnalyseIn):
     res["monitoring_profile"] = vmon.monitoring_profile(res)
     res["model_version"] = LEARNER.summary()["active"]
     res["scan_type"] = inp.scan_type
+    dev = DEVICE_REPORTS.get(inp.device_report_id or "")
+    if dev:                                       # VEYRA report: decision factor AROUND the stage, never the stage
+        confirmed = bool(inp.complication and inp.complication != "none")
+        res = vreport.apply_to_result(res, dev, confirmed)
+        res["device"] = dict(res["device"], complication_confirmed=confirmed)
     return clean(res)
+
+
+DEVICE_REPORTS = {}
+
+
+@app.post("/api/device_report")
+async def device_report(file: UploadFile = File(...)):
+    """VEYRA Health report PDF (downloaded from the wearer's device) -> findings for the doctor."""
+    data = await file.read()
+    if len(data) > 5 * 1024 * 1024:
+        raise HTTPException(413, "Report too large (5 MB max).")
+    try:
+        payload, ok = vreport.parse_report_pdf(data)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    except Exception:
+        raise HTTPException(422, "Could not read this VEYRA report.")
+    f = vreport.findings_from_report(payload, ok)
+    rid = f"dev{int(time.time() * 1000)}"
+    DEVICE_REPORTS[rid] = f
+    for k in list(DEVICE_REPORTS)[:-20]:
+        DEVICE_REPORTS.pop(k, None)
+    return clean(dict(f, report_id=rid))
 
 
 @app.post("/api/image")

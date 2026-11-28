@@ -41,6 +41,10 @@ export const api = {
     const f = new FormData(); f.append('file', file); f.append('scan_type', scanType)
     return call('/api/image', { method: 'POST', body: f, timeout: 120000 })
   },
+  deviceReport: (file) => {
+    const f = new FormData(); f.append('file', file)
+    return call('/api/device_report', { method: 'POST', body: f, timeout: 60000 })
+  },
   signoff: (b) => call('/api/signoff', json('POST', b), ),
   audit: () => call('/api/audit'),
   learning: () => call('/api/learning'),

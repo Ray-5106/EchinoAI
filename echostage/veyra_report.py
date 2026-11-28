@@ -253,13 +253,22 @@ def findings_from_report(payload, checksum_ok=True):
     if alert.get("level") == "URGENT":
         urgent = True
     exposure = [RISKS[k] for k in payload.get("risks", []) if k in RISKS]
+    # which value of EchinoAI's "Complication" field the doctor would confirm (rupture > biliary > infection)
+    suggest = None
+    if al or "blood_cough" in sym:
+        suggest = "rupture"
+    elif "jaundice" in sym:
+        suggest = "biliary"
+    elif len(fev) >= 2:
+        suggest = "infection"
     ts = [r["t"] for r in allr if r.get("t")]
     return {
         "device": payload.get("device"), "wearer": payload.get("wearer"), "area": payload.get("area"),
         "generated": payload.get("generated"), "checksum_ok": checksum_ok,
         "period": {"from": min(ts) if ts else None, "to": max(ts) if ts else None, "n_last": len(last), "n_abnormal": len(ab)},
         "device_alert": alert, "baseline": payload.get("baseline"), "exposure": exposure, "items": items,
-        "complication_suspected": bool(comp), "complication_reasons": comp, "check_lungs": lungs,
+        "complication_suspected": bool(comp), "complication_reasons": comp, "suggested_complication": suggest,
+        "check_lungs": lungs,
         "urgency": "URGENT" if urgent else ("SOON" if alert.get("level") == "SEE_DOCTOR" or comp else "ROUTINE"),
         "note": ("Device findings do not change the WHO stage (stages are defined on imaging). They flag possible "
                  "complications for the doctor to confirm, the urgency, and whether to image the lungs. "
@@ -267,14 +276,16 @@ def findings_from_report(payload, checksum_ok=True):
     }
 
 
-def apply_to_result(res, findings):
+def apply_to_result(res, findings, confirmed=False):
     """Add the device factor to an EchinoAI analyse() result. Stage, set and probabilities are left untouched."""
     res = dict(res)
     res["device"] = findings
-    tr = dict(res.get("treatment") or {})
+    tr = dict(res.get("management") or {})
     warnings = list(tr.get("warnings", []))
     notes = list(tr.get("notes", []))
-    if findings["complication_suspected"]:
+    if findings["complication_suspected"] and confirmed:
+        notes.insert(0, "Complication confirmed by the doctor after the VEYRA report (" + ", ".join(findings["complication_reasons"]) + ").")
+    elif findings["complication_suspected"]:
         warnings.insert(0, "VEYRA report suggests a possible complication (" + ", ".join(findings["complication_reasons"])
                         + "). If you confirm it, the complicated-cyst pathway applies: surgery is usually preferred, "
                           "PAIR is contraindicated with biliary communication or rupture.")
@@ -283,7 +294,7 @@ def apply_to_result(res, findings):
     if findings["urgency"] == "URGENT":
         warnings.insert(0, "URGENT per VEYRA report: review today.")
     tr["warnings"], tr["notes"] = warnings, notes
-    res["treatment"] = tr
+    res["management"] = tr
     return res
 
 

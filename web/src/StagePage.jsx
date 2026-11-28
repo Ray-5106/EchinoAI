@@ -34,16 +34,26 @@ export default function StagePage({ meta, onMonitor }) {
   const [img, setImg] = useState(null)
   const [imgErr, setImgErr] = useState('')
   const [shown, setShown] = useState({ report: '', scan: 'Ultrasound' })
+  const [dev, setDev] = useState(null)
+  const [devErr, setDevErr] = useState('')
+  const [devBusy, setDevBusy] = useState(false)
+  const devRef = useRef(null)
   const resultRef = useRef(null)
   const fileRef = useRef(null)
   const samples = meta?.samples || []
 
-  async function run(text = report, sz = size, sc = scan, f = file) {
+  async function onDevice(f) {
+    if (!f) return
+    setDevBusy(true); setDevErr(''); setDev(null)
+    try { setDev(await api.deviceReport(f)) } catch (e) { setDevErr(e.message) } finally { setDevBusy(false) }
+  }
+
+  async function run(text = report, sz = size, sc = scan, f = file, cp = comp) {
     if (!text.trim() && !f) { setErr('Paste a report, pick an example or upload a scan first.'); return }
     setBusy(true); setErr(''); setImgErr(''); setImg(null)
     try {
       const jobs = []
-      if (text.trim()) jobs.push(api.analyse({ report: text, size_cm: sz ? Number(sz) : null, scan_type: sc, complication: comp }).then(setRes))
+      if (text.trim()) jobs.push(api.analyse({ report: text, size_cm: sz ? Number(sz) : null, scan_type: sc, complication: cp, device_report_id: dev?.report_id || null }).then(setRes))
       else setRes(null)
       if (f) jobs.push(api.image(f, sc).then(setImg).catch(e => setImgErr(e.message)))
       await Promise.all(jobs)
@@ -103,6 +113,19 @@ export default function StagePage({ meta, onMonitor }) {
             <input ref={fileRef} type="file" accept="image/*,.dcm,application/dicom" hidden onChange={e => onFile(e.target.files[0])} />
           </div>
           <div className="field">
+            <span className="lbl">VEYRA device report <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(PDF from the wearer's VEYRA, optional)</span></span>
+            <div className="drop" role="button" tabIndex={0} onClick={() => devRef.current?.click()}
+              onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && devRef.current?.click()}
+              onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); onDevice(e.dataTransfer.files[0]) }}>
+              {devBusy ? <><Spinner label="Reading the report" /> Reading the VEYRA report…</>
+                : dev ? <><b>{dev.wearer || dev.device}</b> · {LEVEL_WORD[dev.device_alert?.level] || 'report'} · {dev.checksum_ok ? 'data check OK' : 'data check FAILED'}
+                  <button type="button" className="btn small ghost" style={{ marginLeft: '.5rem' }} onClick={e => { e.stopPropagation(); setDev(null) }}>Remove</button></>
+                : <><b>Tap to choose</b> the VEYRA report PDF</>}
+            </div>
+            <input ref={devRef} type="file" accept="application/pdf,.pdf" hidden onChange={e => { onDevice(e.target.files[0]); e.target.value = '' }} />
+            {devErr && <div className="err" role="alert">{devErr}</div>}
+          </div>
+          <div className="field">
             <label className="lbl" htmlFor="rep">Imaging report</label>
             <textarea id="rep" value={report} onChange={e => setReport(e.target.value)}
               placeholder="e.g. Liver: 6 cm cyst with a detached floating membrane (water-lily sign)..." />
@@ -147,11 +170,53 @@ export default function StagePage({ meta, onMonitor }) {
           </div>
         )}
         {res && <Result res={res} scan={shown.scan} meta={meta} />}
+        {res?.device && <DeviceCard d={res.device} onConfirm={v => { setComp(v); run(shown.report, shown.size, shown.scan, file, v) }} />}
         {(img || imgErr) && <ImageCard img={img} err={imgErr} res={res} />}
         {res && <Details res={res} text={shown.report} scan={shown.scan} />}
         {res && <Stage2 res={res} report={shown.report} size={shown.size} onMonitor={onMonitor} />}
         {res && <Signoff res={res} report={shown.report} size={shown.size} scan={shown.scan} img={img} stages={meta?.stages || []} />}
       </div>
+    </>
+  )
+}
+
+const LEVEL_WORD = { NONE: 'no warning signs', SEE_DOCTOR: 'see a doctor', URGENT: 'urgent' }
+const COMP_WORD = { infection: 'Infection', biliary: 'Biliary communication', rupture: 'Rupture' }
+const fmtT = t => t ? new Date(t * 1000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '?'
+
+function DeviceCard({ d, onConfirm }) {
+  const urg = { URGENT: ['#FBE3E1', '#B3261E'], SOON: ['#FBEFD2', '#8A5D00'], ROUTINE: ['#E1F0E5', '#2F7D4F'] }[d.urgency] || ['#EFE9DF', 'var(--muted)']
+  return (
+    <>
+      <h2 className="section">VEYRA device report <span className="exp">Decision factor</span></h2>
+      <Card>
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '.5rem' }}>
+          <div><b>{d.wearer || 'Wearer'}</b>{d.area ? ` · ${d.area}` : ''} · {d.device} · {fmtT(d.period?.from)} to {fmtT(d.period?.to)}</div>
+          <span style={{ background: urg[0], color: urg[1], borderRadius: 999, padding: '.15rem .7rem', fontWeight: 700 }}>Urgency: {d.urgency}</span>
+        </div>
+        <div className="fine" style={{ margin: '.3rem 0 .8rem' }}>
+          Device said: <b>{LEVEL_WORD[d.device_alert?.level] || '-'}</b>{d.device_alert?.reasons?.length ? ` (${d.device_alert.reasons.join('; ')})` : ''}
+          {' · '}{d.checksum_ok ? 'data check OK' : <b style={{ color: '#B3261E' }}>data check FAILED: the report may have been edited</b>}
+        </div>
+        {d.items.length === 0 && <div className="note">No warning signs in the device report.</div>}
+        <ul className="evid" style={{ paddingLeft: '1.1rem' }}>
+          {d.items.map((it, i) => (
+            <li key={i} style={{ marginBottom: '.5rem' }}>
+              <b>{it.text}</b> <span className="fine">({it.dates.slice(0, 4).join(', ')}{it.dates.length > 4 ? ` +${it.dates.length - 4} more` : ''})</span>
+              <div>{it.effect}</div>
+            </li>))}
+        </ul>
+        {d.exposure?.length > 0 && <div className="fine">Exposure: {d.exposure.join(' · ')}</div>}
+        {d.complication_suspected && !d.complication_confirmed && d.suggested_complication && (
+          <div className="warn" style={{ marginTop: '.8rem' }}>
+            <b>Possible complication:</b> {d.complication_reasons.join(', ')}. Check it clinically, then
+            <button type="button" className="btn small" style={{ marginLeft: '.5rem' }} onClick={() => onConfirm(d.suggested_complication)}>
+              Confirm: {COMP_WORD[d.suggested_complication]}</button>
+          </div>)}
+        {d.complication_confirmed && <div className="note" style={{ marginTop: '.8rem' }}>Complication confirmed by the doctor: treatment options below use the complicated-cyst pathway.</div>}
+        {d.check_lungs && <div className="note" style={{ marginTop: '.5rem' }}>Low oxygen or chest symptoms: image the lungs too.</div>}
+        <div className="fine" style={{ marginTop: '.8rem' }}>{d.note}</div>
+      </Card>
     </>
   )
 }
