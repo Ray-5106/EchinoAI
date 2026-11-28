@@ -192,6 +192,8 @@ def _analyze_cnn(img, path):
     acts = {}
     layer = net.features[-1]
     def keep(m, i, o):
+        if not o.requires_grad:      # the flipped TTA pass runs under no_grad: keep the first pass for Grad-CAM
+            return
         acts["a"] = o
         o.register_hook(lambda g: acts.__setitem__("g", g))
     h1 = layer.register_forward_hook(keep)

@@ -218,6 +218,8 @@ async def image(file: UploadFile = File(...), scan_type: str = Form("CT scan")):
     ps = card.get("patient_safe") or {}
     if ps.get("acc"):
         iv = card.get("inactive_vs_not")
+        if isinstance(iv, dict):                  # the CT card stores {"acc": 0.79}, the MRI script a plain number
+            iv = iv.get("acc")
         unit = card.get("unit", "stage")
         base = card.get("baseline", 0.30)
         out["note"] = (f"Experimental. Tested on patients it never saw, it picks the right {unit} {ps['acc']:.0%} of the time "

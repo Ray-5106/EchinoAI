@@ -1,7 +1,10 @@
 .venv/
 __pycache__/
 *.pyc
-models/
+# trained models: only the shipped CT model and its test card are committed (public CT data, no patients)
+models/*
+!models/image_cnn.pt
+!models/image_cv_results.json
 logs/audit_log.csv
 .streamlit/secrets.toml
 
