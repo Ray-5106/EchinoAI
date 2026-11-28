@@ -11,6 +11,7 @@ import streamlit as st
 
 from echostage.pipeline import EchoStage, MODEL_PATH, load_csv
 from echostage.rules import STAGES, PHASE
+from echostage import imaging
 
 st.set_page_config(page_title="EchinoAI - Hydatid Cyst Staging", page_icon="assets/favicon.png",
                    layout="wide", initial_sidebar_state="collapsed")
@@ -232,8 +233,12 @@ def highlight(text, signs):
 def log_decision(row):
     os.makedirs("logs", exist_ok=True)
     new = not os.path.exists(AUDIT)
+    fields = list(row.keys())
+    if not new:
+        with open(AUDIT, encoding="utf-8") as f:
+            fields = next(csv.reader(f), fields) or fields
     with open(AUDIT, "a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(row.keys()))
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         if new:
             w.writeheader()
         w.writerow(row)
@@ -272,7 +277,7 @@ left, right = st.columns([1, 1.15], gap="large")
 with left:
     md('<div class="ea-eyebrow">Hydatid cyst staging &middot; WHO-IWGE</div>'
        '<div class="ea-h1">Stage the cyst.<br>Show the evidence.<br><em>Let the doctor decide.</em></div>'
-       '<p class="ea-lead">Paste an ultrasound or CT report. EchinoAI finds the WHO signs, gives the stage, '
+       '<p class="ea-lead">Choose ultrasound, CT or MRI, paste the report and add the scan image if you have it. EchinoAI finds the WHO signs, gives the stage, '
        'says how sure it is, and lists the guideline options for the doctor to accept or override.</p>')
 
 with right:
@@ -283,10 +288,15 @@ with right:
             qcols = st.container(key="ea_quick").columns(len(quick))
             for col, (t, c) in zip(qcols, quick):
                 col.button(t, key=f"q_{c}", on_click=load_sample, args=(c,), width="stretch")
+        scan = st.radio("Scan type", imaging.MODALITIES, horizontal=True, key="scan_type",
+                        help="Each scan type uses its own image model. A CT model is never run on an ultrasound image.")
         choice = st.selectbox("Or pick any sample report", ["Type or paste your own"] + list(samples), key="sample_choice")
         default = samples.get(choice, "")
-        text = st.text_area("Ultrasound / CT report", value=default, height=150, key=f"txt_{choice}",
-                            placeholder="e.g. Liver segment VI: 6 cm cyst with a floating detached membrane, no daughter cysts...")
+        text = st.text_area(f"{scan} report", value=default, height=150, key=f"txt_{choice}",
+                            placeholder=imaging.PLACEHOLDERS[scan])
+        upload = st.file_uploader(f"{scan} image (optional)", type=imaging.image_types(scan), key=f"img_{scan}")
+        ready, img_msg = imaging.model_status(scan)
+        st.caption(("✓ " if ready else "ⓘ ") + img_msg)
         with st.expander("Add structured fields (optional)"):
             f1, f2 = st.columns(2)
             size = f1.number_input("Largest diameter (cm)", min_value=0.0, max_value=40.0, value=0.0, step=0.1,
@@ -294,7 +304,7 @@ with right:
             location = f2.selectbox("Location", ["(from report)", "liver", "lung", "spleen", "kidney", "peritoneum"])
             comp = f1.selectbox("Complication", ["(from report)", "none", "rupture / infection / biliary communication"])
             sero = f2.selectbox("Echinococcus serology", ["(not done)", "positive", "negative"])
-        go = st.button("Analyse report", type="primary", width="stretch")
+        go = st.button(f"Analyse {scan.lower()}", type="primary", width="stretch")
 
 fields = {}
 if size > 0:
@@ -306,14 +316,60 @@ if comp != "(from report)":
 if sero != "(not done)":
     fields["serology"] = sero
 
-if (go or st.session_state.pop("autorun", False)) and text.strip():
-    with st.spinner("Reading the report and matching WHO-IWGE signs..."):
-        st.session_state["result"] = es.analyze(text, fields)
-    st.session_state["text"] = text
+run = go or st.session_state.pop("autorun", False)
+if run and (text.strip() or upload is not None):
+    st.session_state["scan"] = scan
+    st.session_state["image"] = None
+    if upload is not None:
+        try:
+            img = imaging.load_image(upload.getvalue(), upload.name)
+            with st.spinner(f"Checking the {scan} image..."):
+                st.session_state["image"] = {"img": img, "name": upload.name, **imaging.analyze_image(img, scan)}
+        except Exception:
+            st.error("Could not open that image. Try a PNG or JPG.")
+    if text.strip():
+        with st.spinner("Reading the report and matching WHO-IWGE signs..."):
+            st.session_state["result"] = es.analyze(text, fields)
+        st.session_state["text"] = text
+    else:
+        st.session_state["result"] = None
+        st.info("Image received. Paste the written report too: the WHO stage, evidence and options come from the report.")
 elif go:
-    st.warning("Paste a report or pick a sample first.")
+    st.warning("Paste a report, pick a sample or upload an image first.")
 
 res = st.session_state.get("result")
+scan_used = st.session_state.get("scan", scan)
+img_res = st.session_state.get("image")
+
+
+def image_section(res):
+    if not img_res:
+        return
+    md(f'<div class="ea-section">{esc(img_res["modality"])} image</div>')
+    i1, i2 = st.columns([1, 1.2], gap="medium")
+    with i1:
+        st.image(img_res["img"], caption=img_res["name"], width="stretch")
+    with i2:
+        if img_res["ok"]:
+            bars = ""
+            for s, p in img_res["probs"].items():
+                fill = MUSTARD if s == img_res["stage"] else "#C9BFAE"
+                bars += (f'<div class="ea-bar"><span>{esc(s)}</span><div class="t"><div class="f" '
+                         f'style="width:{max(2, p * 100):.0f}%;background:{fill}"></div></div><span class="p">{p:.0%}</span></div>')
+            if res:
+                agree = img_res["stage"] == res["most_likely"] or img_res["stage"] in res["prediction_set"]
+                bars += (f'<div class="ea-note">Image agrees with the report ({esc(img_res["stage"])}).</div>' if agree else
+                         f'<div class="ea-warn"><b>Image and report disagree.</b> Image suggests {esc(img_res["stage"])}, '
+                         f'report suggests {esc(res["most_likely"])}. Expert review.</div>')
+            bars += ('<div class="ea-fine">Image model trained on a public CT set with an assumed Gharbi → WHO mapping. '
+                     'The report-based stage above is the main result.</div>')
+            card(f"{img_res['modality']} image model", bars)
+        else:
+            card(f"{img_res['modality']} image model", f'<div class="ea-note">{esc(img_res["message"])}</div>')
+
+
+if img_res and not res:
+    image_section(None)
 
 # ---------------- empty state ----------------
 if not res:
@@ -373,8 +429,11 @@ if res:
        + ('<span class="ea-caution">Treat this stage as a suggestion only</span>' if soft else "") +
        f'<ul class="ea-reasons">{"".join(f"<li>{esc(r)}</li>" for r in reasons)}</ul>'
        f'<div class="ea-k" style="margin-bottom:.4rem">Prediction set &middot; 90% coverage</div>{pset}<div class="ea-hint">{cov}</div>'
-       f'<div class="ea-meta"><div>Size<b>{esc(size_txt)}</b></div><div>Location<b>{esc(res["location"] or "not found")}</b></div>'
+       f'<div class="ea-meta"><div>Scan<b>{esc(scan_used)}</b></div><div>Size<b>{esc(size_txt)}</b></div><div>Location<b>{esc(res["location"] or "not found")}</b></div>'
        f'<div>Most likely<b>{esc(top)} &middot; {top_p:.0%}</b></div></div></div></div>')
+
+    md(f'<div class="ea-note" style="margin-top:1rem"><b>{esc(scan_used)}.</b> {esc(imaging.MODALITY_NOTES[scan_used])}</div>')
+    image_section(res)
 
     md('<div class="ea-section">Why this stage</div>')
     c1, c2, c3 = st.columns([1.05, 1.1, 1.2], gap="medium")
@@ -433,7 +492,7 @@ if res:
     m1, m2 = st.columns(2, gap="medium")
     with m1:
         if res["missing"]:
-            body = "<ul>" + "".join(f'<li>Not documented: <b>{esc(m["label"])}</b>. Check on repeat ultrasound.</li>'
+            body = "<ul>" + "".join(f'<li>Not documented: <b>{esc(m["label"])}</b>. Check on repeat {esc(scan_used.lower())}.</li>'
                                     for m in res["missing"]) + "</ul>"
         else:
             body = f'<div style="color:{MUTED}">No key sign is missing.</div>'
@@ -468,7 +527,7 @@ if res:
                     st.error("Please give a reason for the override.")
                 else:
                     log_decision({"time": datetime.now().isoformat(timespec="seconds"), "clinician": who,
-                                  "report": text[:300], "system_stage": res["stage"] or "", "system_status": res["status"],
+                                  "scan_type": scan_used, "report": text[:300], "system_stage": res["stage"] or "", "system_status": res["status"],
                                   "prediction_set": "|".join(res["prediction_set"]), "decision": decision,
                                   "final_stage": final, "reason": reason})
                     st.success("Saved to the audit log.")
@@ -508,7 +567,8 @@ with t2:
 with t3:
     st.markdown(
         "- Trained and tested on synthetic reports only; **not validated on real patients**.\n"
-        "- Reads written reports in English. The CT image module is still being built.\n"
+        "- Reads written ultrasound, CT and MRI reports in English. Images: CT has its own model (trained on a public CT set "
+        "with an assumed Gharbi to WHO mapping); there are no ultrasound or MRI image models yet, so those are staged from the report.\n"
         "- CL (cystic lesion) is the hardest stage: vague CL reports usually come back as Insufficient data.\n"
         "- Management options are short summaries of the guidelines, not prescriptions.\n"
         "- Not a medical device. Every result needs a qualified clinician's review.")
