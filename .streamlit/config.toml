@@ -1,10 +1,20 @@
 [theme]
 base = "light"
-primaryColor = "#2563eb"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f5f7fb"
-textColor = "#0f172a"
-font = "sans serif"
+primaryColor = "#1E3A2B"
+backgroundColor = "#F6EFE4"
+secondaryBackgroundColor = "#EFE5D3"
+textColor = "#17211B"
+linkColor = "#1E3A2B"
+borderColor = "#E4D8C3"
+showWidgetBorder = true
+baseRadius = "large"
+buttonRadius = "full"
+font = "Onest:https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap"
+headingFont = "'Bricolage Grotesque':https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap"
+yellowBackgroundColor = "#FBEFD2"
+yellowTextColor = "#7A5300"
+blueBackgroundColor = "#E7EEE8"
+blueTextColor = "#1E3A2B"
 
 [browser]
 gatherUsageStats = false
