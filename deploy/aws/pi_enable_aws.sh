@@ -13,9 +13,9 @@ DROPIN=/etc/systemd/system/echinoai-api.service.d/aws.conf
 cd "$APP_DIR"
 
 if [ "${1:-}" = "--off" ]; then
-  [ -f "$ENV_FILE" ] && sed -i 's/^ECHINOAI_AWS=.*/ECHINOAI_AWS=0/' "$ENV_FILE"
+  [ -f "$ENV_FILE" ] && sudo sed -i 's/^ECHINOAI_AWS=.*/ECHINOAI_AWS=0/' "$ENV_FILE"
   sudo systemctl restart echinoai-api.service
-  echo "AWS off. Cases stay on the Pi. Turn back on: sed -i 's/^ECHINOAI_AWS=.*/ECHINOAI_AWS=1/' $ENV_FILE && sudo systemctl restart echinoai-api"
+  echo "AWS off. Cases stay on the Pi. Turn back on: sudo sed -i 's/^ECHINOAI_AWS=.*/ECHINOAI_AWS=1/' $ENV_FILE && sudo systemctl restart echinoai-api"
   exit 0
 fi
 
