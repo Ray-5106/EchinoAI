@@ -1,0 +1,57 @@
+{
+ "calibration": {
+  "n_train": 1680,
+  "n_cal": 420,
+  "temperature": 0.95,
+  "qhat": 0.7596452745913802,
+  "ece_ml_raw": 0.049700091675062015,
+  "ece_ml_scaled": 0.04163306097058026,
+  "novelty_threshold": 0.7861088279271301
+ },
+ "synthetic_test": {
+  "n": 560,
+  "accuracy_top1_fused": 0.8767857142857143,
+  "accuracy_fused_with_abstain": 0.7964285714285714,
+  "macro_f1_fused": 0.8661844038550306,
+  "accuracy_rules_only": 0.6732142857142858,
+  "accuracy_ml_only": 0.8839285714285714,
+  "rule_ml_agreement": 0.6964285714285714,
+  "conformal_coverage": 0.9267857142857143,
+  "avg_set_size": 1.3285714285714285,
+  "confident_rate": 0.7017857142857142,
+  "accuracy_on_confident": 0.9694656488549618,
+  "review_or_insufficient_rate": 0.29821428571428577,
+  "per_class_recall": {
+   "CL": 0.72,
+   "CE1": 0.768,
+   "CE2": 0.84,
+   "CE3a": 0.873,
+   "CE3b": 0.835,
+   "CE4": 0.74,
+   "CE5": 0.8
+  }
+ },
+ "hard_cases": {
+  "n": 25,
+  "accuracy_top1_fused": 0.84,
+  "accuracy_fused_with_abstain": 0.84,
+  "macro_f1_fused": 0.8448979591836734,
+  "accuracy_rules_only": 0.84,
+  "accuracy_ml_only": 0.8,
+  "rule_ml_agreement": 0.8,
+  "conformal_coverage": 0.96,
+  "avg_set_size": 1.48,
+  "confident_rate": 0.64,
+  "accuracy_on_confident": 1.0,
+  "review_or_insufficient_rate": 0.36,
+  "per_class_recall": {
+   "CL": 0.333,
+   "CE1": 0.75,
+   "CE2": 1.0,
+   "CE3a": 1.0,
+   "CE3b": 0.75,
+   "CE4": 1.0,
+   "CE5": 1.0
+  }
+ }
+}

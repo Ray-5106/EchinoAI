@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+models/
+logs/audit_log.csv
+.streamlit/secrets.toml

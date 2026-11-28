@@ -1,0 +1,26 @@
+case_id,report,size_cm,stage,note
+H01,"USG abdomen: A well defined anechoic cyst 6.2 x 5.1 cm in segment VII of liver. Double line sign seen along the wall. No septations or daughter cysts.",,CE1,classic CE1
+H02,"Large cyst in right lobe of liver measuring 11 cm with multiple daughter cysts giving honeycomb appearance. No calcification.",,CE2,classic CE2
+H03,"Cystic lesion in left lobe with floating membrane within it, water lily sign. 7 cm. Daughter cysts are not seen.",,CE3a,negation after
+H04,"Complex mixed echogenic lesion 9 x 8 cm right lobe with daughter vesicles within echogenic matrix.",,CE3b,classic CE3b
+H05,"Hepatic lesion 5 cm with heterogeneous hypoechoic degenerative content, ball of wool appearance, no daughter cysts.",,CE4,classic CE4
+H06,"Densely calcified lesion in segment VI with posterior acoustic shadowing, 4.5 cm. Likely old healed hydatid.",,CE5,calcified
+H07,"Simple appearing anechoic cyst 3 cm in right lobe. No wall, no internal echoes.",,CL,CL no signs
+H08,"Anechoic unilocular cyst of 4 cm in liver with hydatid sand moving on change of posture.",,CE1,CE1 via sand
+H09,"There is a cystic lesion in the liver measuring 8 cm.",,CL,generic description - expect uncertainty
+H10,"Cyst with internal septations in right lobe of liver, 6 cm.",,CE2,weak septations only
+H11,"Cyst in liver with possibly detached membrane, ? water lily sign, 6 cm.",,CE3a,hedged
+H12,"Liver cyst 10 x 9 cm with eggshell calcification of the wall and heterogeneous content.",,CE5,CE5 with content
+H13,"Hepatic hydatid cyst with rupture and communication with the bile duct; daughter cysts seen. 12 cm.",,CE2,complicated
+H14,"Solid appearing pseudotumour lesion in right lobe 6 cm, no calcification, no daughter cysts.",,CE4,CE4 pseudotumour
+H15,"Lesion with daughter cysts and calcified rim in segment V, 7 cm.",,CE3b,conflict calc + daughters
+H16,"Unilocular cyst 5.5 cm right lobe with visible wall; hydatid serology ELISA positive.",,CE1,CE1 + serology
+H17,"Anechoic cyst 2.8 cm in left lobe. Hydatid serology positive.",,CE1,CL + serology
+H18,"Multiseptated cyst 9 cm with rosette of daughter cysts, no solid component.",,CE2,rosette
+H19,"Detached laminated membrane seen in a 6.5 cm hepatic cyst, anechoic fluid around it.",,CE3a,CE3a phrasing
+H20,"Cystic lesion right lobe 8 cm with mixed echogenic content and few daughter vesicles at the periphery.",,CE3b,CE3b alt phrasing
+H21,"Heterogeneous lesion 5 cm with canyon like folded membranes and no daughter cysts.",,CE4,canyon
+H22,"Pulmonary hydatid cyst right lower lobe 6 cm with water lily sign on CT.",,CE3a,lung
+H23,"Calcified cyst wall noted; however daughter cysts are also seen within, 8 cm.",,CE3b,conflict
+H24,"Cyst in liver 7 cm, no daughter cysts, no calcification, no membrane detachment seen. Wall not clearly visible.",,CL,all negatives
+H25,"Infected hydatid cyst with air fluid level in right lobe, 9 cm, daughter cysts present.",,CE2,complicated infected

@@ -1,0 +1,131 @@
+"""Synthetic ultrasound-report generator built from WHO-IWGE criteria.
+
+Clearly SYNTHETIC - tell the judges. Designed to be realistic and hard:
+varied phrasing, negations, hedges, missing key signs ("general description"),
+distractor text, Gharbi wording, multiple sizes/locations, and a little label noise.
+"""
+import random
+import csv
+
+STAGE_PHRASES = {
+    "CL": {
+        "core": ["a unilocular anechoic cyst", "a simple-appearing anechoic cystic lesion", "a thin-walled cyst with clear fluid",
+                 "an anechoic fluid-filled lesion"],
+        "support": [],
+        "negate": ["no visible wall", "no internal septations", "no daughter cysts", "no calcification", "no hydatid sand"],
+    },
+    "CE1": {
+        "core": ["a unilocular anechoic cyst", "an anechoic unilocular cyst", "a uniformly anechoic content cyst",
+                 "a fluid-filled unilocular cyst"],
+        "support": ["with a visible wall showing the double-line sign", "with a distinct echogenic wall",
+                    "with hydatid sand that moves on repositioning (snowflake sign)", "with a double contour wall",
+                    "with mobile echogenic foci consistent with hydatid sand"],
+        "negate": ["no daughter cysts", "no septations", "no calcification", "no detached membrane"],
+    },
+    "CE2": {
+        "core": ["a multivesicular cyst with multiple daughter cysts", "a honeycomb appearance with daughter cysts",
+                 "a rosette pattern of daughter cysts", "multiple daughter cysts within the mother cyst",
+                 "a multiseptated cyst with a honeycomb pattern"],
+        "support": ["the septations represent walls of daughter cysts", "spoke-wheel arrangement of internal cysts"],
+        "negate": ["no calcification", "no solid matrix", "no detached membrane"],
+    },
+    "CE3a": {
+        "core": ["a detached laminated membrane floating in the cyst (water-lily sign)", "a water lily sign",
+                 "an undulating floating membrane", "detached endocyst within the cyst", "membranes are detached from the wall"],
+        "support": ["anechoic fluid around the floating membrane"],
+        "negate": ["no daughter cysts", "no calcification", "no solid matrix"],
+    },
+    "CE3b": {
+        "core": ["daughter cysts embedded within a solid echogenic matrix", "daughter vesicles within a solid matrix",
+                 "a complex mixed echogenic cyst with daughter cysts", "a predominantly solid lesion with daughter vesicles in echogenic matrix"],
+        "support": ["the matrix is heterogeneous", "few residual daughter vesicles at the periphery"],
+        "negate": ["no calcification", "no rupture"],
+    },
+    "CE4": {
+        "core": ["heterogeneous hypoechoic degenerative content giving a ball-of-wool appearance", "a ball of wool sign",
+                 "heterogeneous degenerative content with no daughter cysts", "a solid-appearing pseudotumour lesion"],
+        "support": ["canyon-like folded membranes", "mixed hypo and hyperechoic content"],
+        "negate": ["no daughter cysts", "no detached membrane"],
+    },
+    "CE5": {
+        "core": ["a densely calcified cyst wall", "eggshell calcification of the cyst wall", "a calcified lesion with posterior acoustic shadowing",
+                 "a cyst with thick calcified rim"],
+        "support": ["heterogeneous degenerative content within", "dense calcific foci"],
+        "negate": ["no daughter cysts", "no anechoic component"],
+    },
+}
+
+GHARBI = {"CE1": "Gharbi type I", "CE2": "Gharbi type III", "CE3a": "Gharbi type II", "CE4": "Gharbi type IV", "CE5": "Gharbi type V"}
+LOCS = ["right lobe of the liver", "left lobe of the liver", "segment VI of the liver", "segment VII of the liver",
+        "liver segment IVa", "right hepatic lobe", "spleen", "right lung lower lobe"]
+OPENERS = ["Ultrasound abdomen shows", "USG abdomen reveals", "Sonography demonstrates", "Real-time ultrasound of the abdomen shows",
+           "On ultrasound there is", "Findings:"]
+DISTRACT = ["Gall bladder is normal.", "Both kidneys normal in size and echotexture.", "No free fluid.", "Spleen normal.",
+            "Portal vein normal calibre.", "Mild fatty liver.", "No intrahepatic biliary dilatation.", "Pancreas obscured by bowel gas."]
+HEDGES = ["possibly ", "likely ", "suggestive of ", ""]
+
+
+def _size(rng):
+    a = round(rng.choice([rng.uniform(2, 5), rng.uniform(5, 10), rng.uniform(10, 16)]), 1)
+    b = round(a * rng.uniform(0.6, 0.95), 1)
+    return a, (f"{a} x {b} cm" if rng.random() < 0.7 else f"{int(a*10)} mm")
+
+
+def make_report(stage, rng, difficulty=0.3):
+    ph = STAGE_PHRASES[stage]
+    size, size_txt = _size(rng)
+    loc = rng.choice(LOCS)
+    parts = [f"{rng.choice(OPENERS)} {rng.choice(ph['core'])} measuring {size_txt} in the {loc}."]
+    if ph["support"] and rng.random() < 0.6:
+        parts.append(rng.choice(ph["support"]).capitalize() + ".")
+    if rng.random() < 0.6:
+        negs = rng.sample(ph["negate"], k=min(len(ph["negate"]), rng.randint(1, 2)))
+        parts.append(" ".join(n.capitalize() + "." for n in negs))
+    if stage in GHARBI and rng.random() < 0.15:
+        parts.append(f"Appearance corresponds to {GHARBI[stage]}.")
+    if rng.random() < 0.15:
+        parts.append(rng.choice(["Hydatid serology (ELISA) positive.", "Serology negative.", "IHA reactive."]))
+    if rng.random() < 0.05 and stage not in ("CE4", "CE5"):
+        parts.append(rng.choice(["Cyst appears ruptured with communication with the bile duct.", "Features suggest an infected cyst."]))
+    for _ in range(rng.randint(0, 3)):
+        parts.append(rng.choice(DISTRACT))
+    text = " ".join(parts)
+
+    # difficulty: degrade to a "general description" (drop the pathognomonic phrase)
+    if rng.random() < difficulty:
+        generic = rng.choice(["a cystic lesion", "a complex cystic lesion", "a cyst with internal echoes", "a hepatic cyst"])
+        text = f"{rng.choice(OPENERS)} {generic} measuring {size_txt} in the {loc}. " + " ".join(parts[1:])
+    if rng.random() < 0.1:
+        text = text.replace(rng.choice(ph["core"]), rng.choice(HEDGES) + rng.choice(ph["core"]))
+    return text, size, loc
+
+
+def generate(n_per_stage=300, seed=42, difficulty=0.3, label_noise=0.02):
+    rng = random.Random(seed)
+    stages = list(STAGE_PHRASES)
+    rows = []
+    for st in stages:
+        for i in range(n_per_stage):
+            text, size, loc = make_report(st, rng, difficulty)
+            label = st
+            if rng.random() < label_noise:
+                label = rng.choice(stages)
+            rows.append({"case_id": f"SYN-{st}-{i:04d}", "patient_id": f"P{rng.randint(0, 10**6):06d}",
+                         "report": text, "size_cm": size, "stage": label})
+    rng.shuffle(rows)
+    return rows
+
+
+def save_csv(rows, path):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+
+
+if __name__ == "__main__":
+    import os
+    os.makedirs("data/synthetic", exist_ok=True)
+    save_csv(generate(300, seed=42), "data/synthetic/train.csv")
+    save_csv(generate(80, seed=7), "data/synthetic/test.csv")
+    print("wrote data/synthetic/train.csv and test.csv")
