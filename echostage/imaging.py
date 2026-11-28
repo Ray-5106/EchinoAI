@@ -7,7 +7,8 @@ the pictures look completely different, so the answer would be meaningless.
                  frozen ResNet-50 + EfficientNet-B0 features -> SVM, trained by image_model.py on the
                  Kaggle hydatid-cyst CT set. Needs torch + torchvision and a model file in models/.
   Ultrasound  -> no labelled ultrasound images yet, so no model. The app stages from the written report.
-  MRI         -> same: no labelled MRI images yet, staged from the written report.
+  MRI         -> Lokesh trained one on 42 public MRI images (9 papers): 20% right on unseen papers (guessing 33%),
+                 so it is NOT shipped; MRI is staged from the written report (CT/MRI wording in lexicon.py).
   Drop a model at models/us_image_svm.joblib or models/mri_image_svm.joblib (same format) and it is used automatically.
 
 Everything heavy is imported lazily, so the app still runs on a server without torch.
@@ -91,6 +92,10 @@ def model_status(modality):
         name = "ultrasound" if modality == "Ultrasound" else "MRI"
         if find_model(modality) and _has("torch"):
             return True, f"{modality} image model loaded (ResNet-50 + EfficientNet-B0 features, SVM, experimental)."
+        if modality == "MRI":
+            return False, ("MRI image model not used: tested on images from papers it had never seen, it was not better "
+                           "than guessing (42 public MRI images). You can still upload the image to keep it with the case; "
+                           "the stage comes from the written MRI report.")
         return False, (f"No {name} image model yet (the only labelled image set is CT). You can still upload the image "
                        "to keep it with the case; the stage comes from the written report.")
     if not _has("torch"):

@@ -32,7 +32,7 @@ Most of the AI work on hydatid cysts that we came across only looks at images an
 - **Stage 2: it tells our Round 1 VEYRA wearable who to watch and what to watch for.** Ruptured cysts, lung cysts and patients going for PAIR or surgery get a monitoring profile; VEYRA learns the patient's own normal pulse, SpO2 and skin temperature, and alerts (with an SMS over 4G) when the signs of an allergic reaction or infection appear. See [hardware/](hardware/).
 
 > [!NOTE]
-> **Continuous learning, measured honestly.** A simulated "new hospital" sent 120 CT-style reports in wording the rule engine was never written for. Scoring each report *before* EchinoAI saw the doctor's stage: first 20 reports 65% right (60% right when Confident, Confident on 25%); last 20 reports 80% right (87.5% right when Confident, Confident on 80%). 5 of 12 retrained versions passed the safety gate; hard cases stayed 100% right when Confident in every version that went live. Repeatable run: `python tools/simulate_new_hospital.py` (synthetic reports). The case memory cleans itself so it can learn forever on the Pi (`echostage/memory_care.py`): shrinking it by 46% left 98% of answers unchanged and accuracy the same (`python tools/test_memory_care.py`).
+> **Continuous learning, measured honestly.** A simulated "new hospital" sent 120 CT-style reports in wording the rule engine was never written for. Scoring each report *before* EchinoAI saw the doctor's stage: first 20 reports 65% right (82% right when Confident, Confident on 55%); last 20 reports 80% right (87% right when Confident, Confident on 75%); hard cases stayed 100% right when Confident in every version that went live. Repeatable run: `python tools/simulate_new_hospital.py` (synthetic reports). The case memory cleans itself so it can learn forever on the Pi (`echostage/memory_care.py`): shrinking it by 46% left 98% of answers unchanged and accuracy the same (`python tools/test_memory_care.py`).
 
 ## Results
 
@@ -52,6 +52,12 @@ Most of the AI work on hydatid cysts that we came across only looks at images an
 | Conformal coverage (target 90%) | 92.7% | 97.7% |
 | Average size of the stage set | 1.33 | 1.27 |
 | Macro-F1 | 0.87 | 0.93 |
+
+CT and MRI report wording (Lokesh): 14 hand-written CT/MRI cases (M01–M14) 14/14 right (100% right when Confident);
+280 synthetic CT/MRI reports 97.2% right when Confident, 80.7% top-1, 88.6% coverage. Adding the CT/MRI wording changed
+none of the 604 ultrasound cases above.
+MRI *image* model: 42 MRI images from 9 published papers; tested on papers it never saw it was right 20% of the time
+(guessing: 33%), so it is **not used** in the app: MRI is staged from the report.
 
 > [!NOTE]
 > Since the organisers did not provide a dataset, we generated the training and test reports ourselves from the WHO-IWGE criteria, and we also wrote 44 messy cases by hand (including CT and MRI wording) to test it properly. Because of this, the numbers will most likely be different on real hospital reports.

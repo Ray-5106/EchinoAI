@@ -3,562 +3,562 @@
  "first20": {
   "accuracy": 0.65,
   "acc_conf_and_rate": [
-   0.6,
-   0.25
+   0.8181818181818182,
+   0.55
   ]
  },
  "last20": {
   "accuracy": 0.8,
   "acc_conf_and_rate": [
-   0.875,
-   0.8
+   0.8666666666666667,
+   0.75
   ]
  },
  "curve": [
   {
    "case": 1,
    "accuracy": 1.0,
-   "correct_when_confident": null,
-   "confident_rate": 0.0,
+   "correct_when_confident": 1.0,
+   "confident_rate": 1.0,
    "version": 0
   },
   {
    "case": 2,
    "accuracy": 1.0,
-   "correct_when_confident": null,
-   "confident_rate": 0.0,
+   "correct_when_confident": 1.0,
+   "confident_rate": 1.0,
    "version": 0
   },
   {
    "case": 3,
    "accuracy": 1.0,
-   "correct_when_confident": null,
-   "confident_rate": 0.0,
+   "correct_when_confident": 1.0,
+   "confident_rate": 0.6666666666666666,
    "version": 0
   },
   {
    "case": 4,
    "accuracy": 1.0,
    "correct_when_confident": 1.0,
-   "confident_rate": 0.25,
+   "confident_rate": 0.75,
    "version": 0
   },
   {
    "case": 5,
    "accuracy": 0.8,
    "correct_when_confident": 1.0,
-   "confident_rate": 0.2,
+   "confident_rate": 0.6,
    "version": 0
   },
   {
    "case": 6,
    "accuracy": 0.6666666666666666,
-   "correct_when_confident": 0.5,
-   "confident_rate": 0.3333333333333333,
+   "correct_when_confident": 0.75,
+   "confident_rate": 0.6666666666666666,
    "version": 0
   },
   {
    "case": 7,
    "accuracy": 0.7142857142857143,
-   "correct_when_confident": 0.5,
-   "confident_rate": 0.2857142857142857,
+   "correct_when_confident": 0.75,
+   "confident_rate": 0.5714285714285714,
    "version": 0
   },
   {
    "case": 8,
    "accuracy": 0.75,
-   "correct_when_confident": 0.5,
-   "confident_rate": 0.25,
+   "correct_when_confident": 0.8,
+   "confident_rate": 0.625,
    "version": 0
   },
   {
    "case": 9,
    "accuracy": 0.6666666666666666,
-   "correct_when_confident": 0.5,
-   "confident_rate": 0.2222222222222222,
+   "correct_when_confident": 0.8,
+   "confident_rate": 0.5555555555555556,
    "version": 0
   },
   {
    "case": 10,
    "accuracy": 0.7,
-   "correct_when_confident": 0.6666666666666666,
-   "confident_rate": 0.3,
+   "correct_when_confident": 0.8333333333333334,
+   "confident_rate": 0.6,
    "version": 0
   },
   {
    "case": 11,
    "accuracy": 0.7272727272727273,
-   "correct_when_confident": 0.6666666666666666,
-   "confident_rate": 0.2727272727272727,
+   "correct_when_confident": 0.8571428571428571,
+   "confident_rate": 0.6363636363636364,
    "version": 0
   },
   {
    "case": 12,
    "accuracy": 0.75,
-   "correct_when_confident": 0.6666666666666666,
-   "confident_rate": 0.25,
+   "correct_when_confident": 0.875,
+   "confident_rate": 0.6666666666666666,
    "version": 0
   },
   {
    "case": 13,
    "accuracy": 0.7692307692307693,
-   "correct_when_confident": 0.6666666666666666,
-   "confident_rate": 0.23076923076923078,
+   "correct_when_confident": 0.875,
+   "confident_rate": 0.6153846153846154,
    "version": 0
   },
   {
    "case": 14,
    "accuracy": 0.7857142857142857,
-   "correct_when_confident": 0.6666666666666666,
-   "confident_rate": 0.21428571428571427,
+   "correct_when_confident": 0.8888888888888888,
+   "confident_rate": 0.6428571428571429,
    "version": 0
   },
   {
    "case": 15,
    "accuracy": 0.7333333333333333,
-   "correct_when_confident": 0.6666666666666666,
-   "confident_rate": 0.2,
+   "correct_when_confident": 0.8888888888888888,
+   "confident_rate": 0.6,
    "version": 0
   },
   {
    "case": 16,
    "accuracy": 0.75,
-   "correct_when_confident": 0.75,
-   "confident_rate": 0.25,
+   "correct_when_confident": 0.9,
+   "confident_rate": 0.625,
    "version": 0
   },
   {
    "case": 17,
    "accuracy": 0.7647058823529411,
-   "correct_when_confident": 0.75,
-   "confident_rate": 0.23529411764705882,
+   "correct_when_confident": 0.9,
+   "confident_rate": 0.5882352941176471,
    "version": 0
   },
   {
    "case": 18,
    "accuracy": 0.7222222222222222,
-   "correct_when_confident": 0.75,
-   "confident_rate": 0.2222222222222222,
+   "correct_when_confident": 0.9,
+   "confident_rate": 0.5555555555555556,
    "version": 0
   },
   {
    "case": 19,
    "accuracy": 0.6842105263157895,
-   "correct_when_confident": 0.6,
-   "confident_rate": 0.2631578947368421,
+   "correct_when_confident": 0.8181818181818182,
+   "confident_rate": 0.5789473684210527,
    "version": 0
   },
   {
    "case": 20,
    "accuracy": 0.65,
-   "correct_when_confident": 0.6,
-   "confident_rate": 0.25,
+   "correct_when_confident": 0.8181818181818182,
+   "confident_rate": 0.55,
    "version": 0
   },
   {
    "case": 21,
    "accuracy": 0.65,
-   "correct_when_confident": 0.6666666666666666,
-   "confident_rate": 0.3,
-   "version": 2
+   "correct_when_confident": 0.8,
+   "confident_rate": 0.5,
+   "version": 0
   },
   {
    "case": 22,
-   "accuracy": 0.6,
-   "correct_when_confident": 0.5714285714285714,
-   "confident_rate": 0.35,
-   "version": 2
+   "accuracy": 0.65,
+   "correct_when_confident": 0.7777777777777778,
+   "confident_rate": 0.45,
+   "version": 0
   },
   {
    "case": 23,
-   "accuracy": 0.6,
-   "correct_when_confident": 0.625,
-   "confident_rate": 0.4,
-   "version": 2
+   "accuracy": 0.65,
+   "correct_when_confident": 0.8,
+   "confident_rate": 0.5,
+   "version": 0
   },
   {
    "case": 24,
    "accuracy": 0.6,
-   "correct_when_confident": 0.5714285714285714,
-   "confident_rate": 0.35,
-   "version": 2
+   "correct_when_confident": 0.7,
+   "confident_rate": 0.5,
+   "version": 0
   },
   {
    "case": 25,
    "accuracy": 0.65,
-   "correct_when_confident": 0.625,
-   "confident_rate": 0.4,
-   "version": 2
+   "correct_when_confident": 0.7,
+   "confident_rate": 0.5,
+   "version": 0
   },
   {
    "case": 26,
-   "accuracy": 0.65,
-   "correct_when_confident": 0.7142857142857143,
-   "confident_rate": 0.35,
-   "version": 2
+   "accuracy": 0.7,
+   "correct_when_confident": 0.7777777777777778,
+   "confident_rate": 0.45,
+   "version": 0
   },
   {
    "case": 27,
-   "accuracy": 0.6,
-   "correct_when_confident": 0.7142857142857143,
-   "confident_rate": 0.35,
-   "version": 2
+   "accuracy": 0.7,
+   "correct_when_confident": 0.8,
+   "confident_rate": 0.5,
+   "version": 0
   },
   {
    "case": 28,
-   "accuracy": 0.55,
-   "correct_when_confident": 0.7142857142857143,
-   "confident_rate": 0.35,
-   "version": 2
+   "accuracy": 0.7,
+   "correct_when_confident": 0.8,
+   "confident_rate": 0.5,
+   "version": 0
   },
   {
    "case": 29,
-   "accuracy": 0.6,
-   "correct_when_confident": 0.75,
-   "confident_rate": 0.4,
-   "version": 2
+   "accuracy": 0.75,
+   "correct_when_confident": 0.8,
+   "confident_rate": 0.5,
+   "version": 0
   },
   {
    "case": 30,
-   "accuracy": 0.55,
-   "correct_when_confident": 0.7142857142857143,
-   "confident_rate": 0.35,
-   "version": 2
+   "accuracy": 0.75,
+   "correct_when_confident": 0.8,
+   "confident_rate": 0.5,
+   "version": 0
   },
   {
    "case": 31,
-   "accuracy": 0.5,
-   "correct_when_confident": 0.7142857142857143,
-   "confident_rate": 0.35,
+   "accuracy": 0.7,
+   "correct_when_confident": 0.7777777777777778,
+   "confident_rate": 0.45,
    "version": 3
   },
   {
    "case": 32,
-   "accuracy": 0.45,
-   "correct_when_confident": 0.625,
-   "confident_rate": 0.4,
+   "accuracy": 0.7,
+   "correct_when_confident": 0.7777777777777778,
+   "confident_rate": 0.45,
    "version": 3
   },
   {
    "case": 33,
-   "accuracy": 0.45,
-   "correct_when_confident": 0.625,
-   "confident_rate": 0.4,
+   "accuracy": 0.7,
+   "correct_when_confident": 0.8,
+   "confident_rate": 0.5,
    "version": 3
   },
   {
    "case": 34,
-   "accuracy": 0.4,
-   "correct_when_confident": 0.625,
-   "confident_rate": 0.4,
+   "accuracy": 0.7,
+   "correct_when_confident": 0.8,
+   "confident_rate": 0.5,
    "version": 3
   },
   {
    "case": 35,
-   "accuracy": 0.4,
-   "correct_when_confident": 0.625,
-   "confident_rate": 0.4,
+   "accuracy": 0.7,
+   "correct_when_confident": 0.8,
+   "confident_rate": 0.5,
    "version": 3
   },
   {
    "case": 36,
-   "accuracy": 0.35,
-   "correct_when_confident": 0.5714285714285714,
-   "confident_rate": 0.35,
+   "accuracy": 0.65,
+   "correct_when_confident": 0.7,
+   "confident_rate": 0.5,
    "version": 3
   },
   {
    "case": 37,
-   "accuracy": 0.35,
-   "correct_when_confident": 0.625,
-   "confident_rate": 0.4,
+   "accuracy": 0.65,
+   "correct_when_confident": 0.7272727272727273,
+   "confident_rate": 0.55,
    "version": 3
   },
   {
    "case": 38,
-   "accuracy": 0.35,
-   "correct_when_confident": 0.625,
-   "confident_rate": 0.4,
+   "accuracy": 0.65,
+   "correct_when_confident": 0.7272727272727273,
+   "confident_rate": 0.55,
    "version": 3
   },
   {
    "case": 39,
-   "accuracy": 0.4,
-   "correct_when_confident": 0.75,
-   "confident_rate": 0.4,
+   "accuracy": 0.7,
+   "correct_when_confident": 0.8181818181818182,
+   "confident_rate": 0.55,
    "version": 3
   },
   {
    "case": 40,
-   "accuracy": 0.4,
-   "correct_when_confident": 0.75,
-   "confident_rate": 0.4,
+   "accuracy": 0.7,
+   "correct_when_confident": 0.8181818181818182,
+   "confident_rate": 0.55,
    "version": 3
   },
   {
    "case": 41,
-   "accuracy": 0.4,
-   "correct_when_confident": 0.75,
-   "confident_rate": 0.4,
+   "accuracy": 0.7,
+   "correct_when_confident": 0.8333333333333334,
+   "confident_rate": 0.6,
    "version": 3
   },
   {
    "case": 42,
-   "accuracy": 0.4,
-   "correct_when_confident": 0.8571428571428571,
-   "confident_rate": 0.35,
+   "accuracy": 0.7,
+   "correct_when_confident": 0.8333333333333334,
+   "confident_rate": 0.6,
    "version": 3
   },
   {
    "case": 43,
-   "accuracy": 0.35,
-   "correct_when_confident": 0.8333333333333334,
-   "confident_rate": 0.3,
+   "accuracy": 0.65,
+   "correct_when_confident": 0.8181818181818182,
+   "confident_rate": 0.55,
    "version": 3
   },
   {
    "case": 44,
-   "accuracy": 0.3,
-   "correct_when_confident": 0.8333333333333334,
-   "confident_rate": 0.3,
+   "accuracy": 0.7,
+   "correct_when_confident": 0.9,
+   "confident_rate": 0.5,
    "version": 3
   },
   {
    "case": 45,
-   "accuracy": 0.3,
-   "correct_when_confident": 0.8333333333333334,
-   "confident_rate": 0.3,
+   "accuracy": 0.7,
+   "correct_when_confident": 0.9090909090909091,
+   "confident_rate": 0.55,
    "version": 3
   },
   {
    "case": 46,
-   "accuracy": 0.3,
-   "correct_when_confident": 0.8333333333333334,
-   "confident_rate": 0.3,
+   "accuracy": 0.65,
+   "correct_when_confident": 0.9090909090909091,
+   "confident_rate": 0.55,
    "version": 3
   },
   {
    "case": 47,
-   "accuracy": 0.35,
-   "correct_when_confident": 0.8571428571428571,
-   "confident_rate": 0.35,
+   "accuracy": 0.65,
+   "correct_when_confident": 0.9090909090909091,
+   "confident_rate": 0.55,
    "version": 3
   },
   {
    "case": 48,
-   "accuracy": 0.4,
-   "correct_when_confident": 0.875,
-   "confident_rate": 0.4,
+   "accuracy": 0.65,
+   "correct_when_confident": 0.9090909090909091,
+   "confident_rate": 0.55,
    "version": 3
   },
   {
    "case": 49,
-   "accuracy": 0.35,
-   "correct_when_confident": 0.8571428571428571,
-   "confident_rate": 0.35,
+   "accuracy": 0.6,
+   "correct_when_confident": 0.9090909090909091,
+   "confident_rate": 0.55,
    "version": 3
   },
   {
    "case": 50,
-   "accuracy": 0.35,
-   "correct_when_confident": 0.8571428571428571,
-   "confident_rate": 0.35,
+   "accuracy": 0.55,
+   "correct_when_confident": 0.9,
+   "confident_rate": 0.5,
    "version": 3
   },
   {
    "case": 51,
-   "accuracy": 0.4,
-   "correct_when_confident": 0.8571428571428571,
-   "confident_rate": 0.35,
+   "accuracy": 0.6,
+   "correct_when_confident": 0.9,
+   "confident_rate": 0.5,
    "version": 5
   },
   {
    "case": 52,
-   "accuracy": 0.45,
-   "correct_when_confident": 1.0,
-   "confident_rate": 0.3,
+   "accuracy": 0.6,
+   "correct_when_confident": 0.8888888888888888,
+   "confident_rate": 0.45,
    "version": 5
   },
   {
    "case": 53,
-   "accuracy": 0.4,
-   "correct_when_confident": 1.0,
-   "confident_rate": 0.3,
+   "accuracy": 0.55,
+   "correct_when_confident": 0.875,
+   "confident_rate": 0.4,
    "version": 5
   },
   {
    "case": 54,
-   "accuracy": 0.45,
-   "correct_when_confident": 1.0,
-   "confident_rate": 0.35,
+   "accuracy": 0.55,
+   "correct_when_confident": 0.875,
+   "confident_rate": 0.4,
    "version": 5
   },
   {
    "case": 55,
-   "accuracy": 0.5,
-   "correct_when_confident": 1.0,
-   "confident_rate": 0.35,
+   "accuracy": 0.6,
+   "correct_when_confident": 0.875,
+   "confident_rate": 0.4,
    "version": 5
   },
   {
    "case": 56,
-   "accuracy": 0.55,
+   "accuracy": 0.65,
    "correct_when_confident": 1.0,
    "confident_rate": 0.4,
    "version": 5
   },
   {
    "case": 57,
-   "accuracy": 0.55,
+   "accuracy": 0.65,
    "correct_when_confident": 1.0,
    "confident_rate": 0.4,
    "version": 5
   },
   {
    "case": 58,
-   "accuracy": 0.6,
+   "accuracy": 0.7,
    "correct_when_confident": 1.0,
-   "confident_rate": 0.4,
+   "confident_rate": 0.45,
    "version": 5
   },
   {
    "case": 59,
-   "accuracy": 0.6,
+   "accuracy": 0.7,
    "correct_when_confident": 1.0,
-   "confident_rate": 0.35,
+   "confident_rate": 0.45,
    "version": 5
   },
   {
    "case": 60,
-   "accuracy": 0.6,
+   "accuracy": 0.7,
    "correct_when_confident": 1.0,
-   "confident_rate": 0.35,
+   "confident_rate": 0.45,
    "version": 5
   },
   {
    "case": 61,
-   "accuracy": 0.55,
+   "accuracy": 0.65,
    "correct_when_confident": 1.0,
-   "confident_rate": 0.3,
+   "confident_rate": 0.4,
    "version": 5
   },
   {
    "case": 62,
-   "accuracy": 0.6,
+   "accuracy": 0.65,
    "correct_when_confident": 1.0,
-   "confident_rate": 0.35,
+   "confident_rate": 0.45,
    "version": 5
   },
   {
    "case": 63,
-   "accuracy": 0.65,
+   "accuracy": 0.7,
    "correct_when_confident": 1.0,
-   "confident_rate": 0.4,
+   "confident_rate": 0.5,
    "version": 5
   },
   {
    "case": 64,
    "accuracy": 0.65,
    "correct_when_confident": 1.0,
-   "confident_rate": 0.4,
+   "confident_rate": 0.5,
    "version": 5
   },
   {
    "case": 65,
-   "accuracy": 0.65,
+   "accuracy": 0.6,
    "correct_when_confident": 1.0,
-   "confident_rate": 0.35,
+   "confident_rate": 0.45,
    "version": 5
   },
   {
    "case": 66,
-   "accuracy": 0.7,
+   "accuracy": 0.65,
    "correct_when_confident": 1.0,
-   "confident_rate": 0.35,
+   "confident_rate": 0.45,
    "version": 5
   },
   {
    "case": 67,
-   "accuracy": 0.65,
-   "correct_when_confident": 0.8571428571428571,
-   "confident_rate": 0.35,
+   "accuracy": 0.6,
+   "correct_when_confident": 1.0,
+   "confident_rate": 0.4,
    "version": 5
   },
   {
    "case": 68,
    "accuracy": 0.6,
-   "correct_when_confident": 0.8333333333333334,
-   "confident_rate": 0.3,
+   "correct_when_confident": 1.0,
+   "confident_rate": 0.4,
    "version": 5
   },
   {
    "case": 69,
    "accuracy": 0.6,
-   "correct_when_confident": 0.8333333333333334,
-   "confident_rate": 0.3,
+   "correct_when_confident": 1.0,
+   "confident_rate": 0.4,
    "version": 5
   },
   {
    "case": 70,
    "accuracy": 0.65,
-   "correct_when_confident": 0.8571428571428571,
-   "confident_rate": 0.35,
+   "correct_when_confident": 1.0,
+   "confident_rate": 0.45,
    "version": 5
   },
   {
    "case": 71,
    "accuracy": 0.65,
-   "correct_when_confident": 0.875,
-   "confident_rate": 0.4,
+   "correct_when_confident": 1.0,
+   "confident_rate": 0.5,
    "version": 7
   },
   {
    "case": 72,
    "accuracy": 0.65,
-   "correct_when_confident": 0.8888888888888888,
-   "confident_rate": 0.45,
+   "correct_when_confident": 1.0,
+   "confident_rate": 0.5,
    "version": 7
   },
   {
    "case": 73,
    "accuracy": 0.7,
-   "correct_when_confident": 0.9,
-   "confident_rate": 0.5,
+   "correct_when_confident": 1.0,
+   "confident_rate": 0.55,
    "version": 7
   },
   {
    "case": 74,
    "accuracy": 0.65,
-   "correct_when_confident": 0.8888888888888888,
-   "confident_rate": 0.45,
+   "correct_when_confident": 0.9090909090909091,
+   "confident_rate": 0.55,
    "version": 7
   },
   {
    "case": 75,
    "accuracy": 0.65,
-   "correct_when_confident": 0.9,
-   "confident_rate": 0.5,
+   "correct_when_confident": 0.9166666666666666,
+   "confident_rate": 0.6,
    "version": 7
   },
   {
    "case": 76,
    "accuracy": 0.65,
-   "correct_when_confident": 0.8888888888888888,
-   "confident_rate": 0.45,
+   "correct_when_confident": 0.9090909090909091,
+   "confident_rate": 0.55,
    "version": 7
   },
   {
    "case": 77,
    "accuracy": 0.65,
-   "correct_when_confident": 0.8888888888888888,
-   "confident_rate": 0.45,
+   "correct_when_confident": 0.9090909090909091,
+   "confident_rate": 0.55,
    "version": 7
   },
   {
    "case": 78,
    "accuracy": 0.65,
-   "correct_when_confident": 0.9,
-   "confident_rate": 0.5,
+   "correct_when_confident": 0.9090909090909091,
+   "confident_rate": 0.55,
    "version": 7
   },
   {
@@ -605,65 +605,65 @@
   },
   {
    "case": 85,
-   "accuracy": 0.8,
+   "accuracy": 0.85,
    "correct_when_confident": 0.9285714285714286,
    "confident_rate": 0.7,
    "version": 7
   },
   {
    "case": 86,
-   "accuracy": 0.75,
+   "accuracy": 0.8,
    "correct_when_confident": 0.9285714285714286,
    "confident_rate": 0.7,
    "version": 7
   },
   {
    "case": 87,
-   "accuracy": 0.75,
-   "correct_when_confident": 1.0,
-   "confident_rate": 0.65,
+   "accuracy": 0.8,
+   "correct_when_confident": 0.9285714285714286,
+   "confident_rate": 0.7,
    "version": 7
   },
   {
    "case": 88,
    "accuracy": 0.8,
-   "correct_when_confident": 1.0,
+   "correct_when_confident": 0.9285714285714286,
    "confident_rate": 0.7,
    "version": 7
   },
   {
    "case": 89,
    "accuracy": 0.8,
-   "correct_when_confident": 1.0,
+   "correct_when_confident": 0.9285714285714286,
    "confident_rate": 0.7,
    "version": 7
   },
   {
    "case": 90,
    "accuracy": 0.75,
-   "correct_when_confident": 1.0,
+   "correct_when_confident": 0.9230769230769231,
    "confident_rate": 0.65,
    "version": 7
   },
   {
    "case": 91,
    "accuracy": 0.75,
-   "correct_when_confident": 1.0,
+   "correct_when_confident": 0.9230769230769231,
    "confident_rate": 0.65,
    "version": 7
   },
   {
    "case": 92,
    "accuracy": 0.75,
-   "correct_when_confident": 1.0,
-   "confident_rate": 0.65,
+   "correct_when_confident": 0.9285714285714286,
+   "confident_rate": 0.7,
    "version": 7
   },
   {
    "case": 93,
    "accuracy": 0.75,
-   "correct_when_confident": 1.0,
-   "confident_rate": 0.65,
+   "correct_when_confident": 0.9285714285714286,
+   "confident_rate": 0.7,
    "version": 7
   },
   {
@@ -739,57 +739,57 @@
   {
    "case": 104,
    "accuracy": 0.65,
-   "correct_when_confident": 1.0,
-   "confident_rate": 0.65,
+   "correct_when_confident": 0.9285714285714286,
+   "confident_rate": 0.7,
    "version": 7
   },
   {
    "case": 105,
    "accuracy": 0.65,
-   "correct_when_confident": 1.0,
-   "confident_rate": 0.65,
+   "correct_when_confident": 0.9285714285714286,
+   "confident_rate": 0.7,
    "version": 7
   },
   {
    "case": 106,
    "accuracy": 0.7,
-   "correct_when_confident": 1.0,
-   "confident_rate": 0.7,
+   "correct_when_confident": 0.9333333333333333,
+   "confident_rate": 0.75,
    "version": 7
   },
   {
    "case": 107,
    "accuracy": 0.75,
-   "correct_when_confident": 1.0,
-   "confident_rate": 0.75,
-   "version": 7
-  },
-  {
-   "case": 108,
-   "accuracy": 0.7,
-   "correct_when_confident": 0.9333333333333333,
-   "confident_rate": 0.75,
-   "version": 7
-  },
-  {
-   "case": 109,
-   "accuracy": 0.75,
-   "correct_when_confident": 0.9333333333333333,
-   "confident_rate": 0.75,
-   "version": 7
-  },
-  {
-   "case": 110,
-   "accuracy": 0.8,
    "correct_when_confident": 0.9375,
    "confident_rate": 0.8,
    "version": 7
   },
   {
+   "case": 108,
+   "accuracy": 0.7,
+   "correct_when_confident": 0.875,
+   "confident_rate": 0.8,
+   "version": 7
+  },
+  {
+   "case": 109,
+   "accuracy": 0.75,
+   "correct_when_confident": 0.875,
+   "confident_rate": 0.8,
+   "version": 7
+  },
+  {
+   "case": 110,
+   "accuracy": 0.8,
+   "correct_when_confident": 0.8823529411764706,
+   "confident_rate": 0.85,
+   "version": 7
+  },
+  {
    "case": 111,
    "accuracy": 0.75,
-   "correct_when_confident": 0.9333333333333333,
-   "confident_rate": 0.75,
+   "correct_when_confident": 0.875,
+   "confident_rate": 0.8,
    "version": 11
   },
   {
@@ -851,8 +851,8 @@
   {
    "case": 120,
    "accuracy": 0.8,
-   "correct_when_confident": 0.875,
-   "confident_rate": 0.8,
+   "correct_when_confident": 0.8666666666666667,
+   "confident_rate": 0.75,
    "version": 11
   }
  ],
@@ -866,7 +866,7 @@
   },
   {
    "version": 1,
-   "time": "2026-11-28T22:51:45",
+   "time": "2026-11-28T23:00:11",
    "n_confirmed": 8,
    "n_holdout": 2,
    "memory_size": 1699,
@@ -913,17 +913,17 @@
    "gate_candidate": {
     "synthetic": {
      "n": 560,
-     "top1": 0.875,
+     "top1": 0.8767857142857143,
      "acc_conf": 0.9639423076923077,
      "conf_rate": 0.7428571428571429,
-     "coverage": 0.9
+     "coverage": 0.9017857142857143
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.6363636363636364,
-     "coverage": 0.9318181818181818
+     "conf_rate": 0.6590909090909091,
+     "coverage": 0.9090909090909091
     }
    },
    "holdout_before": 0.5,
@@ -933,19 +933,19 @@
     "ml": 0.8,
     "memory": 0.1
    },
-   "qhat": 0.7866310305953174
+   "qhat": 0.7939776314859119
   },
   {
    "version": 2,
-   "time": "2026-11-28T22:51:50",
+   "time": "2026-11-28T23:00:14",
    "n_confirmed": 16,
    "n_holdout": 4,
-   "memory_size": 1721,
-   "accepted": true,
+   "memory_size": 1717,
+   "accepted": false,
    "checks": {
-    "hard cases: correct-when-Confident not lower than base": true,
+    "hard cases: correct-when-Confident not lower than base": false,
     "hard cases: top-1 at most 1 case below base": true,
-    "synthetic test: correct-when-Confident within 0.5% of base": true,
+    "synthetic test: correct-when-Confident within 0.5% of base": false,
     "synthetic test: 90% set coverage >= 90%": true,
     "kept-aside confirmed cases: not worse than before": true
    },
@@ -971,7 +971,7 @@
      "top1": 0.875,
      "acc_conf": 0.9694656488549618,
      "conf_rate": 0.7017857142857142,
-     "coverage": 0.9285714285714286
+     "coverage": 0.9267857142857143
     },
     "hard": {
      "n": 44,
@@ -984,17 +984,17 @@
    "gate_candidate": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8875,
-     "acc_conf": 0.9656019656019657,
-     "conf_rate": 0.7267857142857143,
-     "coverage": 0.9160714285714285
+     "top1": 0.8857142857142857,
+     "acc_conf": 0.9634146341463414,
+     "conf_rate": 0.7321428571428571,
+     "coverage": 0.9125
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
-     "acc_conf": 1.0,
-     "conf_rate": 0.6363636363636364,
-     "coverage": 0.9545454545454546
+     "acc_conf": 0.9666666666666667,
+     "conf_rate": 0.6818181818181818,
+     "coverage": 0.9318181818181818
     }
    },
    "holdout_before": 0.25,
@@ -1004,11 +1004,11 @@
     "ml": 0.8,
     "memory": 0.1
    },
-   "qhat": 0.8219422767011453
+   "qhat": 0.807037497123689
   },
   {
    "version": 3,
-   "time": "2026-11-28T22:51:55",
+   "time": "2026-11-28T23:00:18",
    "n_confirmed": 24,
    "n_holdout": 6,
    "memory_size": 1742,
@@ -1039,47 +1039,47 @@
    "gate_active": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8875,
-     "acc_conf": 0.9656019656019657,
-     "conf_rate": 0.7267857142857143,
-     "coverage": 0.9160714285714285
-    },
-    "hard": {
-     "n": 44,
-     "top1": 0.8863636363636364,
-     "acc_conf": 1.0,
-     "conf_rate": 0.6363636363636364,
-     "coverage": 0.9545454545454546
-    }
-   },
-   "gate_candidate": {
-    "synthetic": {
-     "n": 560,
-     "top1": 0.8875,
-     "acc_conf": 0.9682151589242054,
-     "conf_rate": 0.7303571428571428,
-     "coverage": 0.9071428571428571
+     "top1": 0.875,
+     "acc_conf": 0.9694656488549618,
+     "conf_rate": 0.7017857142857142,
+     "coverage": 0.9267857142857143
     },
     "hard": {
      "n": 44,
      "top1": 0.9090909090909091,
      "acc_conf": 1.0,
      "conf_rate": 0.6136363636363636,
-     "coverage": 0.9318181818181818
+     "coverage": 0.9772727272727273
     }
    },
-   "holdout_before": 0.3333333333333333,
-   "holdout_candidate": 0.3333333333333333,
+   "gate_candidate": {
+    "synthetic": {
+     "n": 560,
+     "top1": 0.8839285714285714,
+     "acc_conf": 0.9684466019417476,
+     "conf_rate": 0.7357142857142858,
+     "coverage": 0.9071428571428571
+    },
+    "hard": {
+     "n": 44,
+     "top1": 0.8863636363636364,
+     "acc_conf": 1.0,
+     "conf_rate": 0.6363636363636364,
+     "coverage": 0.9090909090909091
+    }
+   },
+   "holdout_before": 0.5,
+   "holdout_candidate": 0.6666666666666666,
    "weights": {
     "rules": 0.1,
     "ml": 0.8,
     "memory": 0.1
    },
-   "qhat": 0.8059819638620691
+   "qhat": 0.7864535111055976
   },
   {
    "version": 4,
-   "time": "2026-11-28T22:51:59",
+   "time": "2026-11-28T23:00:22",
    "n_confirmed": 32,
    "n_holdout": 8,
    "memory_size": 1750,
@@ -1110,47 +1110,47 @@
    "gate_active": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8875,
-     "acc_conf": 0.9682151589242054,
-     "conf_rate": 0.7303571428571428,
+     "top1": 0.8839285714285714,
+     "acc_conf": 0.9684466019417476,
+     "conf_rate": 0.7357142857142858,
      "coverage": 0.9071428571428571
-    },
-    "hard": {
-     "n": 44,
-     "top1": 0.9090909090909091,
-     "acc_conf": 1.0,
-     "conf_rate": 0.6136363636363636,
-     "coverage": 0.9318181818181818
-    }
-   },
-   "gate_candidate": {
-    "synthetic": {
-     "n": 560,
-     "top1": 0.8821428571428571,
-     "acc_conf": 0.9635036496350365,
-     "conf_rate": 0.7339285714285714,
-     "coverage": 0.9125
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
      "conf_rate": 0.6590909090909091,
-     "coverage": 0.9318181818181818
+     "coverage": 0.9090909090909091
     }
    },
-   "holdout_before": 0.25,
-   "holdout_candidate": 0.75,
+   "gate_candidate": {
+    "synthetic": {
+     "n": 560,
+     "top1": 0.8803571428571428,
+     "acc_conf": 0.9619047619047619,
+     "conf_rate": 0.75,
+     "coverage": 0.9178571428571428
+    },
+    "hard": {
+     "n": 44,
+     "top1": 0.8863636363636364,
+     "acc_conf": 1.0,
+     "conf_rate": 0.5909090909090909,
+     "coverage": 0.8863636363636364
+    }
+   },
+   "holdout_before": 0.375,
+   "holdout_candidate": 0.875,
    "weights": {
     "rules": 0.1,
     "ml": 0.8,
     "memory": 0.1
    },
-   "qhat": 0.7866326244304416
+   "qhat": 0.7185504783211418
   },
   {
    "version": 5,
-   "time": "2026-11-28T22:52:03",
+   "time": "2026-11-28T23:00:26",
    "n_confirmed": 40,
    "n_holdout": 10,
    "memory_size": 1776,
@@ -1181,47 +1181,47 @@
    "gate_active": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8875,
-     "acc_conf": 0.9682151589242054,
-     "conf_rate": 0.7303571428571428,
+     "top1": 0.8839285714285714,
+     "acc_conf": 0.9684466019417476,
+     "conf_rate": 0.7357142857142858,
      "coverage": 0.9071428571428571
     },
     "hard": {
      "n": 44,
-     "top1": 0.9090909090909091,
+     "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.6136363636363636,
-     "coverage": 0.9318181818181818
+     "conf_rate": 0.6818181818181818,
+     "coverage": 0.9090909090909091
     }
    },
    "gate_candidate": {
     "synthetic": {
      "n": 560,
      "top1": 0.8857142857142857,
-     "acc_conf": 0.9662650602409638,
-     "conf_rate": 0.7410714285714286,
-     "coverage": 0.9089285714285714
+     "acc_conf": 0.9663461538461539,
+     "conf_rate": 0.7428571428571429,
+     "coverage": 0.9142857142857143
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
      "conf_rate": 0.6363636363636364,
-     "coverage": 0.9545454545454546
+     "coverage": 0.9090909090909091
     }
    },
-   "holdout_before": 0.3,
-   "holdout_candidate": 0.8,
+   "holdout_before": 0.4,
+   "holdout_candidate": 0.9,
    "weights": {
     "rules": 0.1,
     "ml": 0.8,
     "memory": 0.1
    },
-   "qhat": 0.7650879850929613
+   "qhat": 0.7451011514198473
   },
   {
    "version": 6,
-   "time": "2026-11-28T22:52:07",
+   "time": "2026-11-28T23:00:30",
    "n_confirmed": 48,
    "n_holdout": 12,
    "memory_size": 1787,
@@ -1253,46 +1253,46 @@
     "synthetic": {
      "n": 560,
      "top1": 0.8857142857142857,
-     "acc_conf": 0.9662650602409638,
-     "conf_rate": 0.7410714285714286,
-     "coverage": 0.9089285714285714
+     "acc_conf": 0.9663461538461539,
+     "conf_rate": 0.7428571428571429,
+     "coverage": 0.9142857142857143
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
      "conf_rate": 0.6363636363636364,
-     "coverage": 0.9545454545454546
+     "coverage": 0.9090909090909091
     }
    },
    "gate_candidate": {
     "synthetic": {
      "n": 560,
      "top1": 0.8696428571428572,
-     "acc_conf": 0.960880195599022,
-     "conf_rate": 0.7303571428571428,
-     "coverage": 0.9107142857142857
+     "acc_conf": 0.9634146341463414,
+     "conf_rate": 0.7321428571428571,
+     "coverage": 0.9035714285714286
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.6363636363636364,
-     "coverage": 0.9545454545454546
+     "conf_rate": 0.6136363636363636,
+     "coverage": 0.8863636363636364
     }
    },
-   "holdout_before": 0.3333333333333333,
-   "holdout_candidate": 0.6666666666666666,
+   "holdout_before": 0.4166666666666667,
+   "holdout_candidate": 0.75,
    "weights": {
     "rules": 0.1,
     "ml": 0.8,
     "memory": 0.1
    },
-   "qhat": 0.8118582288814171
+   "qhat": 0.7852855719816518
   },
   {
    "version": 7,
-   "time": "2026-11-28T22:52:11",
+   "time": "2026-11-28T23:00:35",
    "n_confirmed": 56,
    "n_holdout": 14,
    "memory_size": 1821,
@@ -1324,31 +1324,31 @@
     "synthetic": {
      "n": 560,
      "top1": 0.8857142857142857,
-     "acc_conf": 0.9662650602409638,
-     "conf_rate": 0.7410714285714286,
-     "coverage": 0.9089285714285714
+     "acc_conf": 0.9663461538461539,
+     "conf_rate": 0.7428571428571429,
+     "coverage": 0.9142857142857143
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
      "conf_rate": 0.6363636363636364,
-     "coverage": 0.9545454545454546
+     "coverage": 0.9090909090909091
     }
    },
    "gate_candidate": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8875,
-     "acc_conf": 0.966183574879227,
-     "conf_rate": 0.7392857142857143,
+     "top1": 0.8821428571428571,
+     "acc_conf": 0.9661016949152542,
+     "conf_rate": 0.7375,
      "coverage": 0.9321428571428572
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.6363636363636364,
+     "conf_rate": 0.6590909090909091,
      "coverage": 0.9090909090909091
     }
    },
@@ -1359,11 +1359,11 @@
     "ml": 0.8,
     "memory": 0.1
    },
-   "qhat": 0.7053818987362975
+   "qhat": 0.704069916489168
   },
   {
    "version": 8,
-   "time": "2026-11-28T22:52:15",
+   "time": "2026-11-28T23:00:39",
    "n_confirmed": 64,
    "n_holdout": 16,
    "memory_size": 1828,
@@ -1394,47 +1394,47 @@
    "gate_active": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8875,
-     "acc_conf": 0.966183574879227,
-     "conf_rate": 0.7392857142857143,
+     "top1": 0.8821428571428571,
+     "acc_conf": 0.9661016949152542,
+     "conf_rate": 0.7375,
      "coverage": 0.9321428571428572
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.6363636363636364,
+     "conf_rate": 0.6590909090909091,
      "coverage": 0.9090909090909091
     }
    },
    "gate_candidate": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8964285714285715,
-     "acc_conf": 0.9615384615384616,
-     "conf_rate": 0.7428571428571429,
-     "coverage": 0.9125
+     "top1": 0.8946428571428572,
+     "acc_conf": 0.963855421686747,
+     "conf_rate": 0.7410714285714286,
+     "coverage": 0.9160714285714285
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.5454545454545454,
-     "coverage": 0.9318181818181818
+     "conf_rate": 0.5681818181818182,
+     "coverage": 0.9090909090909091
     }
    },
    "holdout_before": 0.5,
-   "holdout_candidate": 0.75,
+   "holdout_candidate": 0.8125,
    "weights": {
     "rules": 0.1,
     "ml": 0.8,
     "memory": 0.1
    },
-   "qhat": 0.8032618831580561
+   "qhat": 0.8092767244203385
   },
   {
    "version": 9,
-   "time": "2026-11-28T22:52:19",
+   "time": "2026-11-28T23:00:44",
    "n_confirmed": 72,
    "n_holdout": 18,
    "memory_size": 1848,
@@ -1465,47 +1465,47 @@
    "gate_active": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8875,
-     "acc_conf": 0.966183574879227,
-     "conf_rate": 0.7392857142857143,
+     "top1": 0.8821428571428571,
+     "acc_conf": 0.9661016949152542,
+     "conf_rate": 0.7375,
      "coverage": 0.9321428571428572
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.6363636363636364,
+     "conf_rate": 0.6590909090909091,
      "coverage": 0.9090909090909091
     }
    },
    "gate_candidate": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8839285714285714,
-     "acc_conf": 0.9594272076372315,
-     "conf_rate": 0.7482142857142857,
-     "coverage": 0.9053571428571429
+     "top1": 0.8821428571428571,
+     "acc_conf": 0.9617224880382775,
+     "conf_rate": 0.7464285714285714,
+     "coverage": 0.9125
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.6363636363636364,
+     "conf_rate": 0.6590909090909091,
      "coverage": 0.8863636363636364
     }
    },
    "holdout_before": 0.5,
-   "holdout_candidate": 0.7777777777777778,
+   "holdout_candidate": 0.8333333333333334,
    "weights": {
     "rules": 0.1,
     "ml": 0.8,
     "memory": 0.1
    },
-   "qhat": 0.7494689772040557
+   "qhat": 0.7460298538737143
   },
   {
    "version": 10,
-   "time": "2026-11-28T22:52:23",
+   "time": "2026-11-28T23:00:48",
    "n_confirmed": 80,
    "n_holdout": 20,
    "memory_size": 1864,
@@ -1536,16 +1536,16 @@
    "gate_active": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8875,
-     "acc_conf": 0.966183574879227,
-     "conf_rate": 0.7392857142857143,
+     "top1": 0.8821428571428571,
+     "acc_conf": 0.9661016949152542,
+     "conf_rate": 0.7375,
      "coverage": 0.9321428571428572
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.6363636363636364,
+     "conf_rate": 0.6590909090909091,
      "coverage": 0.9090909090909091
     }
    },
@@ -1553,15 +1553,15 @@
     "synthetic": {
      "n": 560,
      "top1": 0.8803571428571428,
-     "acc_conf": 0.9637681159420289,
-     "conf_rate": 0.7392857142857143,
-     "coverage": 0.9089285714285714
+     "acc_conf": 0.9635036496350365,
+     "conf_rate": 0.7339285714285714,
+     "coverage": 0.9107142857142857
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.6363636363636364,
+     "conf_rate": 0.6590909090909091,
      "coverage": 0.8863636363636364
     }
    },
@@ -1572,11 +1572,11 @@
     "ml": 0.8,
     "memory": 0.1
    },
-   "qhat": 0.7803463412320221
+   "qhat": 0.8054280297441739
   },
   {
    "version": 11,
-   "time": "2026-11-28T22:52:27",
+   "time": "2026-11-28T23:00:53",
    "n_confirmed": 88,
    "n_holdout": 22,
    "memory_size": 1903,
@@ -1607,32 +1607,32 @@
    "gate_active": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8875,
-     "acc_conf": 0.966183574879227,
-     "conf_rate": 0.7392857142857143,
+     "top1": 0.8821428571428571,
+     "acc_conf": 0.9661016949152542,
+     "conf_rate": 0.7375,
      "coverage": 0.9321428571428572
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.6363636363636364,
+     "conf_rate": 0.6590909090909091,
      "coverage": 0.9090909090909091
     }
    },
    "gate_candidate": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8857142857142857,
-     "acc_conf": 0.9662650602409638,
-     "conf_rate": 0.7410714285714286,
-     "coverage": 0.9089285714285714
+     "top1": 0.8875,
+     "acc_conf": 0.9684466019417476,
+     "conf_rate": 0.7357142857142858,
+     "coverage": 0.9160714285714285
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.5909090909090909,
+     "conf_rate": 0.6136363636363636,
      "coverage": 0.8863636363636364
     }
    },
@@ -1643,19 +1643,19 @@
     "ml": 0.8,
     "memory": 0.1
    },
-   "qhat": 0.7435493850381454
+   "qhat": 0.7319356677901875
   },
   {
    "version": 12,
-   "time": "2026-11-28T22:52:32",
+   "time": "2026-11-28T23:00:57",
    "n_confirmed": 96,
    "n_holdout": 24,
-   "memory_size": 1903,
-   "accepted": false,
+   "memory_size": 1927,
+   "accepted": true,
    "checks": {
     "hard cases: correct-when-Confident not lower than base": true,
     "hard cases: top-1 at most 1 case below base": true,
-    "synthetic test: correct-when-Confident within 0.5% of base": false,
+    "synthetic test: correct-when-Confident within 0.5% of base": true,
     "synthetic test: 90% set coverage >= 90%": true,
     "kept-aside confirmed cases: not worse than before": true
    },
@@ -1678,32 +1678,32 @@
    "gate_active": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8857142857142857,
-     "acc_conf": 0.9662650602409638,
-     "conf_rate": 0.7410714285714286,
-     "coverage": 0.9107142857142857
+     "top1": 0.8875,
+     "acc_conf": 0.9684466019417476,
+     "conf_rate": 0.7357142857142858,
+     "coverage": 0.9160714285714285
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.5909090909090909,
+     "conf_rate": 0.6136363636363636,
      "coverage": 0.8863636363636364
     }
    },
    "gate_candidate": {
     "synthetic": {
      "n": 560,
-     "top1": 0.8875,
-     "acc_conf": 0.9591346153846154,
-     "conf_rate": 0.7428571428571429,
-     "coverage": 0.9071428571428571
+     "top1": 0.8857142857142857,
+     "acc_conf": 0.9661016949152542,
+     "conf_rate": 0.7375,
+     "coverage": 0.9125
     },
     "hard": {
      "n": 44,
      "top1": 0.8863636363636364,
      "acc_conf": 1.0,
-     "conf_rate": 0.6363636363636364,
+     "conf_rate": 0.6590909090909091,
      "coverage": 0.9090909090909091
     }
    },
@@ -1714,22 +1714,22 @@
     "ml": 0.8,
     "memory": 0.1
    },
-   "qhat": 0.800379521501392
+   "qhat": 0.8045158518874898
   }
  ],
  "retrain_log": [
   "v1 rejected, kept v0: failed synthetic test: correct-when-Confident within 0.5% of base. Kept-aside cases: 50% before, 50% with v1.",
-  "v2 accepted and now live: trained with 16 confirmed reports, fusion weights rules 0.1 / ML 0.8 / memory 0.1. Kept-aside cases: 25% before, 75% with v2.",
-  "v3 accepted and now live: trained with 24 confirmed reports, fusion weights rules 0.1 / ML 0.8 / memory 0.1. Kept-aside cases: 33% before, 33% with v3.",
-  "v4 rejected, kept v3: failed synthetic test: correct-when-Confident within 0.5% of base. Kept-aside cases: 25% before, 75% with v4.",
-  "v5 accepted and now live: trained with 40 confirmed reports, fusion weights rules 0.1 / ML 0.8 / memory 0.1. Kept-aside cases: 30% before, 80% with v5.",
-  "v6 rejected, kept v5: failed synthetic test: correct-when-Confident within 0.5% of base. Kept-aside cases: 33% before, 67% with v6.",
+  "v2 rejected, kept v0: failed hard cases: correct-when-Confident not lower than base; synthetic test: correct-when-Confident within 0.5% of base. Kept-aside cases: 25% before, 75% with v2.",
+  "v3 accepted and now live: trained with 24 confirmed reports, fusion weights rules 0.1 / ML 0.8 / memory 0.1. Kept-aside cases: 50% before, 67% with v3.",
+  "v4 rejected, kept v3: failed synthetic test: correct-when-Confident within 0.5% of base. Kept-aside cases: 38% before, 88% with v4.",
+  "v5 accepted and now live: trained with 40 confirmed reports, fusion weights rules 0.1 / ML 0.8 / memory 0.1. Kept-aside cases: 40% before, 90% with v5.",
+  "v6 rejected, kept v5: failed synthetic test: correct-when-Confident within 0.5% of base. Kept-aside cases: 42% before, 75% with v6.",
   "v7 accepted and now live: trained with 56 confirmed reports, fusion weights rules 0.1 / ML 0.8 / memory 0.1. Kept-aside cases: 43% before, 79% with v7.",
-  "v8 rejected, kept v7: failed synthetic test: correct-when-Confident within 0.5% of base. Kept-aside cases: 50% before, 75% with v8.",
-  "v9 rejected, kept v7: failed synthetic test: correct-when-Confident within 0.5% of base. Kept-aside cases: 50% before, 78% with v9.",
+  "v8 rejected, kept v7: failed synthetic test: correct-when-Confident within 0.5% of base. Kept-aside cases: 50% before, 81% with v8.",
+  "v9 rejected, kept v7: failed synthetic test: correct-when-Confident within 0.5% of base. Kept-aside cases: 50% before, 83% with v9.",
   "v10 rejected, kept v7: failed synthetic test: correct-when-Confident within 0.5% of base. Kept-aside cases: 55% before, 80% with v10.",
   "v11 accepted and now live: trained with 88 confirmed reports, fusion weights rules 0.1 / ML 0.8 / memory 0.1. Kept-aside cases: 59% before, 82% with v11.",
-  "v12 rejected, kept v11: failed synthetic test: correct-when-Confident within 0.5% of base. Kept-aside cases: 62% before, 83% with v12."
+  "v12 accepted and now live: trained with 96 confirmed reports, fusion weights rules 0.1 / ML 0.8 / memory 0.1. Kept-aside cases: 62% before, 83% with v12."
  ],
  "note": "Synthetic CT-style reports from a simulated new hospital; prequential (predict-then-learn) scoring."
 }

@@ -241,10 +241,11 @@ def _storage(s=None):
 def meta():
     """Everything the UI needs once: stages, phases, sample cases, honest test numbers."""
     samples = []
-    if os.path.exists("tests/hard_cases.csv"):
-        for r in load_csv("tests/hard_cases.csv"):
-            samples.append({"case_id": r["case_id"], "note": r.get("note", ""), "report": r["report"],
-                            "size_cm": r.get("size_cm") or None})
+    for f in ("tests/hard_cases.csv", "tests/hard_cases_ct_mri.csv"):
+        if os.path.exists(f):
+            for r in load_csv(f):
+                samples.append({"case_id": r["case_id"], "note": r.get("note", ""), "report": r["report"],
+                                "size_cm": r.get("size_cm") or None})
     return clean({"stages": STAGES, "phases": PHASE, "samples": samples, "eval": _eval(),
                   "scenarios": vmon.SCENARIOS, "scan_types": ["Ultrasound", "CT scan", "MRI"],
                   "modality_notes": getattr(imaging, "MODALITY_NOTES", {})})
