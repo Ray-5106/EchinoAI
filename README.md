@@ -1,154 +1,207 @@
-<p align="center"><img src="assets/hero.svg" alt="EchinoAI" width="100%"></p>
-
 <p align="center">
-EchinoAI reads the written ultrasound report of a hydatid cyst and works out its WHO-IWGE stage. While doing this, it also points out the exact words it used, tells you honestly when it is not sure, and then leaves the final decision to the doctor.
+  <img src="assets/echinoai-logo.png" alt="EchinoAI logo" width="520">
+  &nbsp;&nbsp;
+  <img src="assets/tech-forge-logo.png" alt="Team Tech_Forge logo" width="260">
 </p>
+<p align="center"><sub>EchinoAI, made by Team Tech_Forge</sub></p>
+
+<h3 align="center">EchinoAI × VEYRA: find hydatid disease early, stage it right, and watch the patient afterwards</h3>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> · <a href="#how-it-works">How it works</a> · <a href="#the-modern-hopfield-network">Hopfield memory</a> · <a href="#results">Results</a><br>
+  <a href="#the-story">The story</a> · <a href="#what-the-doctor-gets">What the doctor gets</a> · <a href="#how-echinoai-decides">How it decides</a> · <a href="#results">Results</a> · <a href="#run-it-yourself">Run it</a><br>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue">
   <img alt="Runs offline" src="https://img.shields.io/badge/runs-offline%2C%20CPU%20only-brightgreen">
   <img alt="DATANYX'26, PS 1502" src="https://img.shields.io/badge/DATANYX'26-PS%201502-8250df">
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-dark.png">
-  <img src="assets/screenshot-light.png" alt="EchinoAI app" width="100%">
-</picture>
-<p align="center"><sub><i>Here the app is staging a CE3b report, and since all 3 engines agree on the stage, it marks the case as CONFIDENT.</i></sub></p>
+EchinoAI is a decision support tool for hydatid disease (cystic echinococcosis). It works together with VEYRA, a wearable that our team built in Round 1. VEYRA tells people at high risk when they should see a doctor. EchinoAI then helps the doctor work out the WHO-IWGE stage of the cyst and choose a treatment, and it always shows the evidence behind its answer and says honestly when it is not sure. The doctor makes every final decision.
 
 ## Why we built it
 
-Most of the AI work on hydatid cysts that we came across only looks at images and gives back a single label, without explaining why or saying how sure it is. In many hospitals, though, the doctor often only has a short written description of the cyst, and the stage is what decides whether the patient gets tablets, a drainage procedure or surgery. So we wanted to build a tool that works directly from the report text and is honest about what it does not know.
+A hydatid cyst usually grows quietly for years, so many people only reach a hospital once it has already caused trouble. When they do, the treatment depends on the stage of the cyst, which goes from CL and CE1 up to CE5. A cyst can be treated with tablets, a drainage procedure called PAIR, surgery, or simply watched, and choosing the wrong one can harm the patient. In many hospitals the doctor only has a short written scan report, and most doctors outside big centres rarely see this disease.
 
-## What it does
+Most AI work on hydatid cysts that we found only looks at images and returns one label, without explaining it or saying how sure it is. We wanted something different. We wanted a tool that reaches people earlier, reads the report the way a careful specialist would, shows its reasons, and admits what it does not know.
 
-- It reads the text of an ultrasound or CT report, so it does not need any images or a GPU to run.
-- It finds the WHO-IWGE signs in the report and highlights the words behind each of them, and it also understands negations such as "no daughter cysts".
-- It gives the stage as CL or CE1 to CE5, keeping CE3a and CE3b apart, along with the phase of the cyst.
-- Instead of a single label, it gives a set of possible stages that contains the true stage about 90% of the time, and it lists the signs that are missing from the report.
-- It shows the management options from the guidelines along with their warnings, and the doctor can then accept or override the result, with every decision being saved to a log.
-- **It keeps learning from the doctors who use it.** A confirmed report joins the case memory at once; every 10 confirmed reports a new model is trained and goes live only if it passes a safety gate on a fixed test set. It never learns from its own guesses, an override that contradicts strong WHO evidence waits for a second clinician, and every version can be rolled back.
-- **Stage 2: it tells our Round 1 VEYRA wearable who to watch and what to watch for.** Ruptured cysts, lung cysts and patients going for PAIR or surgery get a monitoring profile; VEYRA learns the patient's own normal pulse, SpO2 and skin temperature, and alerts (with an SMS over 4G) when the signs of an allergic reaction or infection appear. See [hardware/](hardware/).
+## The story
 
-> [!NOTE]
-> **Continuous learning, measured honestly.** A simulated "new hospital" sent 120 CT-style reports in wording the rule engine was never written for. Scoring each report *before* EchinoAI saw the doctor's stage: first 20 reports 65% right (60% right when Confident, Confident on 25%); last 20 reports 80% right (92% right when Confident, Confident on 65%). Hard cases stayed 100% right when Confident in every version that went live. `python tools/simulate_new_hospital.py` (synthetic reports).
+The easiest way to understand the project is to follow one person through it.
 
-## Results
+Ravi is a cattle handler in a district where hydatid disease is common, and he has been given a VEYRA wearable. Over the first days, the device learns his own normal pulse, oxygen level and skin temperature. It keeps his last 20 readings and his 20 most unusual readings, each with a date, and once in a while it asks him a few simple questions about how he feels.
 
-<img src="assets/card.svg" alt="EchinoAI results card" width="100%">
+After some time, VEYRA notices that his skin temperature has gone up on several evenings, and Ravi ticks "pain in the upper right belly" in the check-in. The device now shows **See a doctor** and explains why. With one tap on his phone, Ravi downloads a short report as a PDF and takes it with him to the hospital.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/accuracy-dark.svg">
-  <img src="assets/accuracy-light.svg" alt="Accuracy chart" width="760">
-</picture>
+At the hospital, the doctor orders a CT scan. They then open EchinoAI on a laptop or in the Android app and upload the CT image, the written CT report and Ravi's VEYRA report. EchinoAI gives the stage of the cyst along with its evidence, how sure it is, and the treatment options. It also reads the VEYRA report and points out that the repeated fevers might mean the cyst is infected. The doctor checks this and confirms it with one button, and the treatment options change to the ones for a complicated cyst, which means surgery and no PAIR.
 
-<sub><i>This chart shows the Top-1 accuracy on 560 test reports that were kept aside during training. Overall, EchinoAI gets 87.7% of them right, but on the 70% of cases that it marks as CONFIDENT this goes up to 96.9%, and the remaining cases are sent for expert review.</i></sub>
+After the operation, VEYRA watches Ravi for the next 24 to 48 hours and warns the team early if signs of an allergic reaction or a rupture appear. Finally, when the doctor signs off the case, EchinoAI learns from it, so the next report from that hospital is read a little better.
 
-| | Synthetic test (n = 560) | Hand-Written cases (n = 44) |
-|---|---|---|
-| Accuracy when CONFIDENT | 96.9% | 100% |
-| Cases marked CONFIDENT | 70.2% | 59.1% |
-| Conformal coverage (target 90%) | 92.7% | 97.7% |
-| Average size of the stage set | 1.33 | 1.27 |
-| Macro-F1 | 0.87 | 0.93 |
+```mermaid
+flowchart LR
+    A[VEYRA watches a high-risk person] --> B[See a doctor + report PDF]
+    B --> C[Doctor uploads scan, report and PDF]
+    C --> D[EchinoAI: stage, how sure, treatment]
+    D --> E[Doctor confirms and signs off]
+    E --> F[VEYRA watches after treatment]
+    E --> G[EchinoAI learns from the case]
+```
 
-> [!NOTE]
-> Since the organisers did not provide a dataset, we generated the training and test reports ourselves from the WHO-IWGE criteria, and we also wrote 44 messy cases by hand (including CT and MRI wording) to test it properly. Because of this, the numbers will most likely be different on real hospital reports.
+## What the wearer sees
 
-## How it works
+<p align="center"><img src="assets/veyra-health-phone.png" alt="VEYRA Health on a phone" width="300"></p>
+
+VEYRA Health is a small website that runs on the wearable itself. The person joins the device's own Wi-Fi with their phone and opens a page, so it works even in a village with no internet. On that page they can see their readings right now, their own normal values, their last 20 readings and their 20 most unusual ones. They can also answer the symptom check-in and download the report PDF for their doctor.
+
+A wearable cannot see a cyst, and we are careful to say so. What it can notice are the warning signs that come with complications, such as fever, low oxygen, or a sudden rise in pulse together with a drop in oxygen, which can mean an allergic reaction from a leaking cyst. The early symptoms, like belly pain, a lump or yellow eyes, come from the check-in, because no sensor can feel them. Since the device measures skin temperature and not body temperature, a "fever" means a rise of at least 1 °C above the person's own normal. The full rules are in [hardware/](hardware/).
+
+## What the doctor gets
+
+<p align="center"><img src="assets/echinoai-device-card.png" alt="EchinoAI stage card and VEYRA device report" width="100%"></p>
+
+When a doctor analyses a case, EchinoAI gives three answers.
+
+1. **The stage, with the evidence.** It shows the WHO-IWGE stage and highlights the exact words in the report that point to each sign. It also understands negations such as "no daughter cysts".
+2. **How sure it is.** Instead of a single label, it gives a short set of possible stages that holds the true stage about 90% of the time. Each case is marked Confident, Needs expert review or Insufficient data, and when it is unsure it names the sign that would settle the question.
+3. **The treatment options.** These follow the WHO-IWGE expert consensus and depend on the stage, the size of the cyst and any complications. The doctor can accept or override the result, and every decision is saved in a log.
+
+When the doctor also uploads a VEYRA report, EchinoAI adds a card for it. The card shows how urgent the case looks, lists each finding with its dates, and explains what each one might mean. For example, repeated fevers suggest a possible infected cyst, and low oxygen means the lungs should be scanned too. If the report suggests a complication, the doctor can confirm it with one button, and the treatment options then switch to the ones for a complicated cyst. The device report never changes the stage itself, because WHO stages are defined only by imaging.
+
+EchinoAI reads ultrasound, CT and MRI reports. Scan images can be uploaded too, and for CT an experimental image model gives a second opinion with a heat map. The written report always decides, for reasons explained in the results below.
+
+## How EchinoAI decides
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/stages-dark.svg">
   <img src="assets/stages-light.svg" alt="The 7 WHO-IWGE stages" width="100%">
 </picture>
 
+First, a sign reader goes through the report and marks each WHO sign as present, absent or unclear, and it remembers the words that each sign came from. These signs are then passed to three separate engines that each give their own opinion.
+
+- The **WHO rule engine** follows the expert checklist step by step, so every decision can be traced to a rule.
+- The **ML model** reads the words of the report along with the signs and gives a probability for each stage. Its probabilities are calibrated so that it is not overconfident.
+- The **Hopfield memory** compares the report with past cases whose stage is known, which is explained in the next section.
+
+The three opinions are then combined, with 40% weight each for the rules and the ML model and 20% for the memory, and the weights are re-learned as the system learns from doctors. After that, a method called conformal prediction turns the combined scores into a set of stages that contains the true stage at least 90% of the time. If more than one stage is left in the set, or the engines disagree, the case goes to expert review. If the report has hardly any signs, it is marked as insufficient data. The whole decision runs on a normal CPU without the internet, and there is no large language model in it.
+
 ```mermaid
 flowchart LR
-    A[Report text] --> B[Sign extractor]
+    A[Report text] --> B[Sign reader]
     B --> C[WHO rule engine]
     B --> D[ML model]
     B --> E[Hopfield memory]
-    C --> F[Fusion and conformal set]
+    C --> F[Combine + conformal set]
     D --> F
     E --> F
-    F --> G[Status and management options]
-    G --> H[Clinician Sign-Off]
+    F --> G[Stage, status and treatment options]
+    G --> H[Doctor signs off]
 ```
 
-First, the sign extractor goes through the report and marks each WHO sign as present, absent or unclear, together with the words that it came from. These signs are then passed on to 3 separate engines. The WHO rule engine follows the consensus checklist step by step, the ML model uses TF-IDF features and the sign vector with logistic regression, and the Hopfield memory compares the report with the reference cases that it has stored, which is explained in the next section. The ML probabilities are calibrated with temperature scaling, $p = \mathrm{softmax}(z/T)$, so that the model is not overconfident, and then the outputs of the 3 engines are combined as follows.
+### The Hopfield memory
+
+A classic Hopfield network can only hold a few memories before they start to mix up. The modern version by [Ramsauer et al. (2020)](https://arxiv.org/abs/2008.02217) can hold a very large number of them, and its update step works the same way as attention in transformers. We use it as a memory of past reports and their confirmed stages.
+
+Each report is turned into a vector, and when a new report $\xi$ arrives, it is compared with every stored report $X$ in one step.
 
 ```math
-p(s) = 0.4\,p_{\text{rules}}(s) + 0.4\,p_{\text{ML}}(s) + 0.2\,p_{\text{memory}}(s)
+a = \mathrm{softmax}(\beta X \xi), \qquad \beta = 12
 ```
 
-After this, we use split conformal prediction to turn the combined probabilities into a set of stages,
+This one step gives three useful things. The weights $a$ show which stored reports the new one looks most like, so the closest three are shown to the doctor as similar past cases. Adding up the weights for each stage gives the memory's vote, which is its opinion in the combination above. And if even the closest stored report is not very similar, the case is flagged as unusual and sent for review. On its own, the memory gets 85.7% of the test reports right, and it takes only a few milliseconds on a normal CPU.
 
-```math
-C(x) = \{\, s : p(s \mid x) \ge 1 - \hat{q} \,\}
-```
+## It keeps learning, safely
 
-where $\hat{q}$ is found on a separate calibration set so that $C(x)$ contains the true stage at least 90% of the time. If more than one stage is left in the set, or if the engines do not agree with each other, the report is marked as NEEDS EXPERT REVIEW, and if hardly any signs are found at all, it is marked as INSUFFICIENT DATA.
+Every case that a doctor signs off teaches EchinoAI something. The confirmed report joins the Hopfield memory straight away, and after every 10 confirmed reports a new model is trained in the background while the doctors keep working. A new version only goes live if it passes a fixed safety check. It must not be worse on our hardest test cases, it may lose at most half a point on the main test set, and its stage sets must still hold the true stage at least 90% of the time. Any version can be rolled back with one click.
 
-## The modern Hopfield network
+EchinoAI only learns from doctors and never from its own guesses. If a doctor's answer goes against strong WHO evidence, that case waits until a second doctor agrees. Names, ID numbers, dates and phone numbers are removed from a report before it is stored, and scans are kept as pixels only.
 
-A classic Hopfield network stores binary patterns, and it can only hold a small number of them before the memories start to mix up, so it would not really be useful for us. The modern, continuous version by [Ramsauer et al. (2020)](https://arxiv.org/abs/2008.02217) fixes this, since it can store a very large number of patterns and its update rule turns out to be the same as the attention used in transformers. In EchinoAI, we use it as a case memory that remembers past reports along with their confirmed stages.
+Because each hospital runs EchinoAI on one small computer for years, the memory has to stay small. When it gets too big, it cleans itself. Near-identical cases are merged into one, and cases that the rest of the memory already handles well are removed first, oldest first. Rare stages and the hardest cases are always kept. Retraining uses a fixed-size, balanced sample of recent cases, so it takes the same few seconds after thousands of cases as it did after a hundred. Older cases move to a compressed archive instead of being deleted, and the doctors' sign-off log is never erased.
 
-To do this, each report is first turned into a vector that combines a short summary of its words (TF-IDF reduced with SVD) with its WHO sign vector. The 1,680 training reports are stored as the rows of a matrix $X$, and when a new report $\xi$ comes in, it is compared with all of them in a single step.
+## Results
 
-```math
-a = \mathrm{softmax}(\beta X \xi), \qquad \xi^{\text{new}} = X^{\top} a, \qquad \beta = 12
-```
+<img src="assets/card.svg" alt="EchinoAI results card" width="100%">
 
-This single step gives us 3 useful things. Firstly, the attention weights $a$ tell us which stored reports the new one looks most like, so the top 3 are shown in the app as similar past cases, which is the kind of evidence that doctors already trust. Secondly, by adding up the attention that falls on each stage, we get a memory vote,
+The organisers did not give us a dataset, so we built our own test material. We generated training and test reports from the WHO-IWGE criteria, and our team wrote 44 messy, tricky reports by hand. These numbers are therefore from synthetic and hand-written reports, and they will most likely be different on real hospital reports.
 
-```math
-p_{\text{memory}}(s) = \sum_{i} a_i \, [\, y_i = s \,]
-```
+| | Synthetic reports (560) | Hand-written cases (44) |
+|---|---|---|
+| Right when it says Confident | 96.9% | 100% |
+| Cases marked Confident | 70.2% | 59.1% |
+| True stage inside the set (target 90%) | 92.7% | 97.7% |
+| Right on the first guess | 87.7% | 90.9% |
 
-which is used as the third opinion in the fusion above. Thirdly, if even the closest stored report is not very similar, the case is flagged as novel and sent for expert review. We set this limit at the 2nd percentile of the best match similarity on the calibration reports, so only about 2% of normal reports would cross it by chance. The app also shows the Hopfield energy of the report,
+In simple words, about 7 out of 10 reports get a Confident answer, and those answers are right about 97% of the time. The rest go to an expert, which is the safe thing to do.
 
-```math
-E(\xi) = -\frac{1}{\beta}\log\sum_{i} \exp\!\left(\beta\, x_i^{\top}\xi\right) + \frac{1}{2}\,\xi^{\top}\xi
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/accuracy-dark.svg">
+  <img src="assets/accuracy-light.svg" alt="Accuracy chart" width="760">
+</picture>
 
-where a lower energy simply means that the report sits close to something that is already in memory. On its own, the memory gets 85.7% of the test reports right, and since the whole thing is basically one matrix multiplication, it runs in a few milliseconds on a normal CPU.
+EchinoAI also reads CT and MRI wording, such as "T2 hypointense rim" or "serpentine sign". On 14 hand-written CT and MRI cases it got all 14 right, and on 280 synthetic CT and MRI reports it was right 97.2% of the time when it said Confident. Adding this did not change the answer for any of the 604 ultrasound cases above.
 
-## Quick start
+To test learning, we pretended that a new hospital sent 120 CT-style reports written in wording EchinoAI had never seen, and we scored each one before the system learned its answer. It got 65% of the first 20 right and 80% of the last 20 right, and on the last 20 it was right 87% of the time when it said Confident. You can repeat this with `python tools/simulate_new_hospital.py`. When we shrank the memory by 46% with the clean-up, 98% of the answers stayed exactly the same and the accuracy did not change, which you can check with `python tools/test_memory_care.py`.
 
-To run it on your own laptop, you can follow these steps in PowerShell.
+### About the image models
+
+We were careful to test the image models in an honest way. Papers often report 92% to 100% on hydatid cyst images, but they usually split the images at random, so slices from the same patient end up in both the training and the test set. Lokesh tested our models the hard way instead.
+
+The CT model uses 2,247 public CT images in 5 classes. When the images are split at random it scores 92% to 97%, but when one patient's slices are never in both sets, it scores 46%, compared with 30% from always guessing the most common class. It tells inactive cysts apart from the others 79% of the time, and its heat map sits on the cyst for 4 of the 5 classes. The MRI model was trained on 42 images from 9 published papers, and on papers it had never seen it scored 20%, which is worse than the 33% from guessing, so we do not use it. This is why images are only an experimental second opinion and the written report always decides.
+
+## How it runs
+
+Each part is built so that patient data stays where it belongs.
+
+- **VEYRA** runs on its own with no internet, and the wearer's data stays on the device until they share the PDF.
+- **EchinoAI** runs on one Raspberry Pi in the hospital. The Pi holds the models, the learning and the sign-off log, and it serves the EchinoAI website.
+- **Doctors** open EchinoAI on a laptop on the hospital Wi-Fi, or in the Android app through a secure link to the Pi.
+- **After treatment**, VEYRA sends the patient's readings to the hospital Pi.
+
+When many doctors use it at once, their requests wait in a short queue instead of failing. Every night the Pi makes a backup of what it has learned.
+
+## Run it yourself
+
+To run EchinoAI on a laptop, open PowerShell and run these commands.
 
 ```powershell
-git clone https://github.com/Ray-5106/EchinoAI.git
+git clone -b web https://github.com/Ray-5106/EchinoAI.git
 cd EchinoAI
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements.txt -r server/requirements.txt
 python eval.py
-streamlit run app.py
+python -m uvicorn server.api:app --port 8000
 ```
 
-On macOS or Linux, you just need to activate the environment with `source .venv/bin/activate` instead. After that, open http://localhost:8501, pick one of the sample reports from the sidebar and press **Analyse**. We would suggest trying H04, H09 and H13 first, since they show a clear case, a vague case and a complicated case.
+Then open http://localhost:8000, choose a scan type, paste a scan report and press **Analyse**. On macOS or Linux, activate the environment with `source .venv/bin/activate` instead.
+
+The website only shows what a doctor needs. For a demo or for testing, open http://localhost:8000/?demo once instead. This adds example reports and our 58 test cases to the New case page, along with a Learning page and practice data on the Monitoring page. The cases H04, H09 and H13 are good to start with, because they show a clear case, a vague case and a complicated one. To hide these extras again, open the site with `?demo=0`.
+
+To try VEYRA Health without the wearable, run `python tools/mock_veyra_device.py` and open http://localhost:8090. You can download the report PDF there and upload it in EchinoAI next to a scan. To set up the Raspberry Pi, run `WITH_TORCH=1 bash deploy/pi/pi_setup.sh` on the Pi, which installs everything and starts EchinoAI when the Pi boots.
 
 ## Project layout
 
 ```
-app.py                     the Streamlit app, with evidence highlights and the audit log
-eval.py                    trains the model and writes the results to logs/eval_results.json
-image_model.py             image module for the Kaggle hydatid cyst CT set (runs on a Kaggle GPU)
-echostage/
-  lexicon.py, extract.py     WHO signs, negations and evidence spans
-  rules.py, treatment.py     WHO decision rules and management options
-  model.py, hopfield.py      ML model and Hopfield case memory
-  conformal.py, pipeline.py  calibration, conformal sets, learned fusion weights and status
-  continual.py               continuous learning from doctor sign-offs (gate, versions, rollback, quarantine)
-  learning.py                ever-learning scan image memory
-  monitor.py                 Stage 2: monitoring profiles, learned patient baseline, alerts, MQTT link to VEYRA
-hardware/                  VEYRA ESP32-S3 firmware template + MQTT contract
-tests/hard_cases.csv       the hand written test reports
-tools/                     README art, simulate_new_hospital.py (learning curve)
+server/                   the EchinoAI server that runs on the Raspberry Pi
+web/                      the EchinoAI website (also used inside the Android app)
+android/                  the Android app
+echostage/                the decision engine
+  lexicon.py, extract.py    WHO signs, negations and the words behind them
+  rules.py, treatment.py    WHO decision rules and treatment options
+  model.py, hopfield.py     the ML model and the Hopfield memory
+  conformal.py, pipeline.py calibration, conformal sets and how the engines are combined
+  continual.py              learning from doctor sign-offs, with the safety check
+  memory_care.py            keeps the memory small so it can learn for years
+  learning.py, imaging.py   scan images: image models and the scan memory
+  veyra_report.py           reads the VEYRA report and turns it into findings
+  monitor.py                watching patients with VEYRA after treatment
+hardware/                 VEYRA firmware for the ESP32-S3 and the VEYRA Health website
+deploy/pi/                setup and nightly backup for the Raspberry Pi
+tests/                    the hand-written test cases
+tools/                    test and demo scripts
+app.py                    the older Streamlit version, kept as a backup
 ```
 
 ## Team
 
-We are Team XLGAH, and we built EchinoAI at DATANYX'26 in MJCET, Hyderabad, for problem statement 1502, *Decoding Hydatid Cyst Stages for the Right Treatment*. Please keep in mind that EchinoAI is only meant to support decisions and is not a diagnostic device, so every stage and treatment option that it gives has to be checked by a qualified clinician.
+<p align="center"><img src="assets/tech-forge-logo.png" alt="Tech_Forge" width="420"></p>
+
+We are Team Tech_Forge, and we built EchinoAI at DATANYX'26 in MJCET, Hyderabad, for problem statement 1502, *Decoding Hydatid Cyst Stages for the Right Treatment*. Monish S led the team and wrote the WHO rules, the treatment logic and the hard test cases. Lokesh R built the CT and MRI image models and the CT and MRI report wording. Rayhan Hameed built the app, the learning system, the Raspberry Pi server, the websites and the link to VEYRA. Darius A made the presentation. VEYRA comes from our Round 1 prototype.
+
+> **Not a diagnosis. Only to be used as a doctor's aid tool.** Every stage and treatment option that EchinoAI gives has to be checked by a qualified doctor.
