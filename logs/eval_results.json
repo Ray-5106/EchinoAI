@@ -3,10 +3,10 @@
   "n_train": 1680,
   "n_cal": 420,
   "temperature": 0.95,
-  "qhat": 0.7596452745913802,
-  "ece_ml_raw": 0.049700091675062015,
-  "ece_ml_scaled": 0.04163306097058026,
-  "novelty_threshold": 0.7861088279271301
+  "qhat": 0.7596452745913613,
+  "ece_ml_raw": 0.04970009167504514,
+  "ece_ml_scaled": 0.041633060970564295,
+  "novelty_threshold": 0.7861088279271302
  },
  "synthetic_test": {
   "n": 560,
