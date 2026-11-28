@@ -5,7 +5,7 @@ backgroundColor = "#F6EFE4"
 secondaryBackgroundColor = "#EFE5D3"
 textColor = "#17211B"
 linkColor = "#1E3A2B"
-borderColor = "#E4D8C3"
+borderColor = "#948468"
 showWidgetBorder = true
 baseRadius = "large"
 buttonRadius = "full"
@@ -21,3 +21,4 @@ gatherUsageStats = false
 
 [client]
 toolbarMode = "minimal"
+showErrorDetails = "none"

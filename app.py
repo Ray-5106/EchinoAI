@@ -3,6 +3,7 @@ Look: Nila-style glass cards + Studio Cafe colours (cream, deep green, mustard) 
 """
 import csv
 import html
+import json
 import os
 from datetime import datetime
 
@@ -11,22 +12,22 @@ import streamlit as st
 from echostage.pipeline import EchoStage, MODEL_PATH, load_csv
 from echostage.rules import STAGES, PHASE
 
-st.set_page_config(page_title="EchinoAI - Hydatid Cyst Staging", page_icon="🩺",
+st.set_page_config(page_title="EchinoAI - Hydatid Cyst Staging", page_icon="assets/favicon.png",
                    layout="wide", initial_sidebar_state="collapsed")
 AUDIT = os.path.join("logs", "audit_log.csv")
 
 GREEN, MUSTARD, CREAM, INK, MUTED, LINE = "#1E3A2B", "#E2B23E", "#F6EFE4", "#17211B", "#5E6B62", "#E4D8C3"
-PHASE_COLOR = {"active": "#C2410C", "transitional": "#B7791F", "inactive": "#2F7D4F", "undetermined": "#6B6F68"}
-STATUS_STYLE = {  # text colour, soft background, friendly label
-    "CONFIDENT": ("#2F7D4F", "#E1F0E5", "Confident"),
-    "NEEDS EXPERT REVIEW": ("#8A5D00", "#FBEFD2", "Needs expert review"),
-    "INSUFFICIENT DATA": ("#B3392F", "#F8E0DC", "Insufficient data"),
+PHASE_COLOR = {"active": "#C2410C", "transitional": "#965B0D", "inactive": "#2F7D4F", "undetermined": "#6B6F68"}
+STATUS_STYLE = {  # text colour, soft background, friendly label, icon (never colour alone)
+    "CONFIDENT": ("#276A42", "#E1F0E5", "Confident", "✓"),
+    "NEEDS EXPERT REVIEW": ("#8A5D00", "#FBEFD2", "Needs expert review", "⚠\ufe0e"),
+    "INSUFFICIENT DATA": ("#B3392F", "#F8E0DC", "Insufficient data", "○"),
 }
 ENGINE_INFO = {"rules": ("WHO rule engine", "transparent checklist"),
                "ml": ("ML text model", "learned from reports"),
                "memory": ("Hopfield case memory", "similar past cases")}
 
-LOGO = ('<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">'
+LOGO = ('<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" focusable="false">'
         f'<circle cx="17" cy="17" r="17" fill="{MUSTARD}"/>'
         f'<circle cx="17" cy="17" r="10.5" fill="none" stroke="{GREEN}" stroke-width="2.2"/>'
         f'<circle cx="14" cy="16" r="3.2" fill="{GREEN}"/><circle cx="20.5" cy="14.5" r="2.6" fill="{GREEN}" opacity=".8"/>'
@@ -58,8 +59,8 @@ CSS = f"""
 .ea-eyebrow {{ display:inline-block; border:1px solid rgba(30,58,43,.18); border-radius:999px; padding:.3rem .85rem;
   font-size:.82rem; color:{GREEN}; background:rgba(255,255,255,.55); margin-bottom:1rem; }}
 .ea-h1 {{ font-family:'Bricolage Grotesque', 'Onest', sans-serif; font-weight:800; color:{GREEN};
-  font-size:clamp(2.2rem, 4.6vw, 3.7rem); line-height:1.0; letter-spacing:-.035em; margin:0 0 1rem 0; }}
-.ea-h1 em {{ color:#B8860B; font-style:normal; }}
+  font-size:clamp(2.1rem, 3.8vw, 3.3rem); line-height:1.0; letter-spacing:-.035em; margin:0 0 1rem 0; }}
+.ea-h1 em {{ color:#8F6408; font-style:normal; }}
 .ea-lead {{ color:{MUTED}; font-size:1.05rem; line-height:1.6; max-width:34rem; margin:0; }}
 
 /* cards */
@@ -93,7 +94,7 @@ CSS = f"""
   color:rgba(246,239,228,.75); margin-top:.6rem; }}
 .ea-phase {{ display:inline-block; padding:.32rem .85rem; border-radius:999px; color:white; font-size:.78rem; font-weight:600; letter-spacing:.06em; }}
 .ea-status {{ display:inline-flex; align-items:center; gap:.5rem; padding:.45rem 1rem; border-radius:999px; font-weight:600; font-size:.95rem; }}
-.ea-status i {{ width:.6rem; height:.6rem; border-radius:50%; display:inline-block; }}
+.ea-status i {{ font-style:normal; font-weight:700; }}
 .ea-reasons {{ margin:1rem 0 1.2rem 0; padding:0; list-style:none; }}
 .ea-reasons li {{ padding:.35rem 0 .35rem 1.2rem; position:relative; line-height:1.5; color:rgba(246,239,228,.92); }}
 .ea-reasons li:before {{ content:""; position:absolute; left:0; top:.85rem; width:.45rem; height:.45rem; border-radius:50%; background:{MUSTARD}; }}
@@ -117,7 +118,7 @@ CSS = f"""
 /* evidence */
 .ea-report {{ line-height:2; font-size:1.02rem; color:{INK}; }}
 .ea-yes {{ background:#DCEFE2; border-bottom:2px solid #2F7D4F; padding:.05rem .2rem; border-radius:4px; }}
-.ea-no {{ background:#EFE9DF; color:#8B8478; text-decoration:line-through; padding:.05rem .2rem; border-radius:4px; }}
+.ea-no {{ background:#EFE9DF; color:#6E685D; text-decoration:line-through; padding:.05rem .2rem; border-radius:4px; }}
 .ea-legend {{ display:flex; gap:1.2rem; flex-wrap:wrap; margin-top:.9rem; color:{MUTED}; font-size:.85rem; }}
 .ea-warn {{ background:#FBEFD2; border:1px solid #F0D99A; color:#6B4A00; border-radius:18px; padding:.75rem 1rem; margin:.6rem 0; }}
 .ea-note {{ background:#E7EEE8; border:1px solid #CFDDD2; color:{GREEN}; border-radius:18px; padding:.75rem 1rem; margin:.6rem 0; }}
@@ -132,11 +133,52 @@ CSS = f"""
 .ea-stagechip span {{ font-size:.72rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; }}
 .ea-foot {{ text-align:center; color:{MUTED}; font-size:.85rem; margin-top:3rem; }}
 
+/* scope banner */
+.ea-banner {{ display:flex; gap:.7rem; align-items:flex-start; background:#E7EEE8; border:1px solid #C9D8CD; color:{GREEN};
+  border-radius:20px; padding:.75rem 1.1rem; margin:-.6rem 0 1.6rem 0; font-size:.93rem; line-height:1.5; }}
+.ea-banner span {{ font-weight:700; }}
+.ea-hint {{ font-size:.85rem; color:rgba(246,239,228,.78); margin-top:.55rem; }}
+
+/* not confident: outline card, so the stage reads as a suggestion */
+.ea-result.soft {{ background:rgba(255,253,248,.85); color:{INK}; border:2px solid {GREEN}; box-shadow:0 10px 40px rgba(30,58,43,.08); }}
+.ea-result.soft .ea-k {{ color:{MUTED}; }}
+.ea-result.soft .ea-stage {{ color:{GREEN}; opacity:.75; }}
+.ea-result.soft .ea-stage small, .ea-result.soft .ea-hint {{ color:{MUTED}; }}
+.ea-result.soft .ea-reasons li {{ color:{INK}; }}
+.ea-result.soft .ea-chip {{ background:#F3ECDF; border-color:#C9BBA2; color:{GREEN}; }}
+.ea-result.soft .ea-chip.top {{ background:{MUSTARD}; border-color:{MUSTARD}; color:{INK}; }}
+.ea-result.soft .ea-meta {{ color:{MUTED}; }} .ea-result.soft .ea-meta b {{ color:{INK}; }}
+.ea-result.soft .ea-rings g {{ stroke:{GREEN}; }} .ea-result.soft .ea-rings circle[fill] {{ fill:{GREEN}; }}
+.ea-caution {{ display:inline-block; margin-left:.4rem; font-size:.82rem; color:{MUTED}; }}
+
+/* honest numbers */
+.ea-stats {{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.9rem; }}
+.ea-stat {{ background:rgba(255,255,255,.72); border:1px solid {LINE}; border-radius:22px; padding:1rem 1.1rem; }}
+.ea-stat b {{ display:block; font-family:'Bricolage Grotesque', sans-serif; font-weight:800; font-size:2rem; color:{GREEN}; letter-spacing:-.02em; }}
+.ea-stat span {{ color:{MUTED}; font-size:.88rem; line-height:1.4; }}
+
+/* accessibility */
+:focus-visible {{ outline:3px solid #8F6408 !important; outline-offset:2px !important; }}
+textarea, input {{ font-size:1rem !important; }}
+[data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] {{ min-height:44px; }}
+@media (prefers-reduced-motion: reduce) {{
+  *, *::before, *::after {{ animation-duration:.01ms !important; animation-iteration-count:1 !important;
+    transition-duration:.01ms !important; scroll-behavior:auto !important; }}
+  .ea-nav, .ea-card, .st-key-ea_input, .st-key-ea_signoff {{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }}
+}}
+
 @media (max-width: 720px) {{
   .ea-steps {{ display:none; }}
   .ea-pill {{ font-size:.75rem; padding:.45rem .8rem; }}
   .ea-result {{ grid-template-columns:1fr; gap:1rem; padding:1.5rem 1.4rem; border-radius:26px; }}
   .st-key-ea_input, .st-key-ea_signoff, .ea-card {{ border-radius:22px; padding:1.1rem 1.1rem; }}
+  .ea-stats {{ grid-template-columns:1fr 1fr; }}
+  .ea-h1 {{ font-size:2rem; }}
+  .ea-lead, .ea-eyebrow {{ display:none; }}
+  .st-key-ea_quick [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap !important; gap:.45rem !important; }}
+  .st-key-ea_quick [data-testid="stColumn"] {{ min-width:0 !important; width:auto !important; flex:1 1 0 !important; }}
+  .st-key-ea_quick button {{ padding:.3rem .4rem !important; }}
+  .st-key-ea_quick button p {{ font-size:.82rem !important; }}
 }}
 </style>
 """
@@ -150,6 +192,15 @@ def get_model():
         es.save()
         return es
     return EchoStage.load()
+
+
+@st.cache_data
+def eval_numbers():
+    try:
+        with open(os.path.join("logs", "eval_results.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
 
 
 def esc(x):
@@ -199,12 +250,23 @@ md(CSS)
 md(f'<div class="ea-nav"><div class="ea-brand">{LOGO}<span>EchinoAI</span></div>'
    '<div class="ea-steps"><span><b>1</b>Report</span><span><b>2</b>Stage</span><span><b>3</b>Evidence</span><span><b>4</b>Doctor sign-off</span></div>'
    '<div class="ea-pill">DATANYX\'26 &middot; PS 1502</div></div>')
+md('<div class="ea-banner" role="note"><span aria-hidden="true">&#9432;</span><div><span>Research prototype for clinical decision support.</span> '
+   'Not a medical device and not a diagnosis. The treating clinician makes the final staging and treatment decision.</div></div>')
+EV = eval_numbers()
 
 # ---------------- hero + input ----------------
 samples = {}
 if os.path.exists("tests/hard_cases.csv"):
     for r in load_csv("tests/hard_cases.csv"):
         samples[f"{r['case_id']} · {r['note']}"] = r["report"]
+QUICK = [("Clear case", "H04"), ("Vague report", "H09"), ("Ruptured cyst", "H13")]
+
+
+def load_sample(case_id):
+    for label in samples:
+        if label.startswith(case_id + " "):
+            st.session_state["sample_choice"] = label
+            st.session_state["autorun"] = True
 
 left, right = st.columns([1, 1.15], gap="large")
 with left:
@@ -215,7 +277,13 @@ with left:
 
 with right:
     with st.container(key="ea_input"):
-        choice = st.selectbox("Try a sample report", ["Type or paste your own"] + list(samples))
+        quick = [(t, c) for t, c in QUICK if any(k.startswith(c + " ") for k in samples)]
+        if quick:
+            st.caption("One tap: try an example")
+            qcols = st.container(key="ea_quick").columns(len(quick))
+            for col, (t, c) in zip(qcols, quick):
+                col.button(t, key=f"q_{c}", on_click=load_sample, args=(c,), width="stretch")
+        choice = st.selectbox("Or pick any sample report", ["Type or paste your own"] + list(samples), key="sample_choice")
         default = samples.get(choice, "")
         text = st.text_area("Ultrasound / CT report", value=default, height=150, key=f"txt_{choice}",
                             placeholder="e.g. Liver segment VI: 6 cm cyst with a floating detached membrane, no daughter cysts...")
@@ -238,8 +306,9 @@ if comp != "(from report)":
 if sero != "(not done)":
     fields["serology"] = sero
 
-if go and text.strip():
-    st.session_state["result"] = es.analyze(text, fields)
+if (go or st.session_state.pop("autorun", False)) and text.strip():
+    with st.spinner("Reading the report and matching WHO-IWGE signs..."):
+        st.session_state["result"] = es.analyze(text, fields)
     st.session_state["text"] = text
 elif go:
     st.warning("Paste a report or pick a sample first.")
@@ -248,6 +317,15 @@ res = st.session_state.get("result")
 
 # ---------------- empty state ----------------
 if not res:
+    if EV:
+        syn, hard = EV["synthetic_test"], EV["hard_cases"]
+        md('<div class="ea-section">Tested honestly</div>'
+           '<div class="ea-stats">'
+           f'<div class="ea-stat"><b>{syn["accuracy_on_confident"]:.1%}</b><span>accurate when it says Confident ({syn["n"]} test reports)</span></div>'
+           f'<div class="ea-stat"><b>{syn["conformal_coverage"]:.1%}</b><span>of the time the true stage was inside the 90% set</span></div>'
+           f'<div class="ea-stat"><b>{syn["confident_rate"]:.0%}</b><span>of reports called Confident, the rest go to expert review</span></div>'
+           f'<div class="ea-stat"><b>{hard["n"]}</b><span>hand-written hard cases, {hard["accuracy_on_confident"]:.0%} right when Confident</span></div>'
+           '</div><div class="ea-fine">Test reports are synthetic, generated from the WHO-IWGE criteria. Not yet validated on real patients.</div>')
     md('<div class="ea-section">How it works</div>')
     feats = [("Evidence, not a black box", "Every WHO sign it finds is highlighted in the report, including negations like \"no daughter cysts\"."),
              ("Says when it isn't sure", "Three engines vote. If they disagree or the report is vague, it asks for expert review instead of guessing."),
@@ -265,7 +343,8 @@ if not res:
 # ---------------- result ----------------
 if res:
     text = st.session_state["text"]
-    s_col, s_bg, s_label = STATUS_STYLE[res["status"]]
+    s_col, s_bg, s_label, s_icon = STATUS_STYLE[res["status"]]
+    soft = res["status"] != "CONFIDENT"
     top = res["most_likely"]
     top_p = res["probabilities"][top]
     if res["stage"]:
@@ -282,16 +361,18 @@ if res:
     else:
         pset = "".join(f'<span class="ea-chip{" top" if s == top else ""}">{esc(s)}</span>' for s in res["prediction_set"])
     size_txt = f'{res["size_cm"]} cm' if res["size_cm"] else "not found"
-    rings = ('<svg class="ea-rings" width="320" height="320" viewBox="0 0 320 320"><g fill="none" stroke="#F6EFE4" stroke-width="2">'
+    rings = ('<svg class="ea-rings" width="320" height="320" viewBox="0 0 320 320" aria-hidden="true" focusable="false"><g fill="none" stroke="#F6EFE4" stroke-width="2">'
              '<circle cx="160" cy="160" r="150"/><circle cx="160" cy="160" r="110"/><circle cx="160" cy="160" r="70"/></g>'
              '<circle cx="130" cy="150" r="26" fill="#F6EFE4"/><circle cx="190" cy="135" r="18" fill="#F6EFE4"/></svg>')
-    md(f'<div class="ea-result">{rings}'
+    cov = f'In testing, the true stage was inside this set {EV["synthetic_test"]["conformal_coverage"]:.0%} of the time.' if EV else ""
+    md(f'<div class="ea-result{" soft" if soft else ""}">{rings}'
        f'<div><div class="ea-k">WHO-IWGE stage</div><div class="ea-stage">{esc(big)}'
        + (f'<small>{esc(sub)}</small>' if sub else "") +
        f'</div><span class="ea-phase" style="background:{PHASE_COLOR[ph]}">{ph.upper()}</span></div>'
-       f'<div><span class="ea-status" style="background:{s_bg};color:{s_col}"><i style="background:{s_col}"></i>{s_label}</span>'
+       f'<div><span class="ea-status" role="status" style="background:{s_bg};color:{s_col}"><i aria-hidden="true">{s_icon}</i>{s_label}</span>'
+       + ('<span class="ea-caution">Treat this stage as a suggestion only</span>' if soft else "") +
        f'<ul class="ea-reasons">{"".join(f"<li>{esc(r)}</li>" for r in reasons)}</ul>'
-       f'<div class="ea-k" style="margin-bottom:.4rem">Prediction set &middot; 90% coverage</div>{pset}'
+       f'<div class="ea-k" style="margin-bottom:.4rem">Prediction set &middot; 90% coverage</div>{pset}<div class="ea-hint">{cov}</div>'
        f'<div class="ea-meta"><div>Size<b>{esc(size_txt)}</b></div><div>Location<b>{esc(res["location"] or "not found")}</b></div>'
        f'<div>Most likely<b>{esc(top)} &middot; {top_p:.0%}</b></div></div></div></div>')
 
@@ -395,7 +476,59 @@ if res:
             with st.expander("Audit log"):
                 st.dataframe(load_csv(AUDIT), width="stretch", hide_index=True)
 
-with st.expander("How the model is calibrated"):
-    st.json(es.cal_stats)
+md('<div class="ea-section">About EchinoAI</div>')
+t1, t2, t3, t4, t5 = st.tabs(["How it works", "Data and testing", "Limitations", "Privacy", "Team and sources"])
+with t1:
+    st.markdown(
+        "1. **Find the signs.** A sign extractor reads the report and marks each WHO-IWGE sign with the exact words, "
+        "including negations (\"no daughter cysts\") and hedges (\"possibly\").\n"
+        "2. **Three independent opinions.** A WHO rule engine (a transparent checklist), an ML text model "
+        "(TF-IDF words and WHO signs, logistic regression, temperature-scaled) and a Hopfield case memory "
+        "(finds similar reference cases and flags unusual ones).\n"
+        "3. **Say how sure it is.** The opinions are combined into a 90% conformal prediction set. The status is "
+        "**Confident** only when the engines agree, one stage is left in the set and the case looks familiar. "
+        "Otherwise it asks for expert review, or says the report doesn't have enough information.\n"
+        "4. **Doctor decides.** Guideline management options come with warnings. The clinician accepts or overrides "
+        "with a reason, and the decision goes to an audit log.")
+with t2:
+    if EV:
+        syn, hard = EV["synthetic_test"], EV["hard_cases"]
+        st.markdown(
+            f"- **Synthetic test set ({syn['n']} reports):** {syn['accuracy_top1_fused']:.1%} top-1 accuracy, macro-F1 {syn['macro_f1_fused']:.2f}, "
+            f"{syn['accuracy_on_confident']:.1%} accurate when Confident, coverage of the 90% set {syn['conformal_coverage']:.1%}, "
+            f"average set size {syn['avg_set_size']:.2f}.\n"
+            f"- **Hand-written hard cases ({hard['n']}):** {hard['accuracy_top1_fused']:.0%} top-1 accuracy, "
+            f"{hard['accuracy_on_confident']:.0%} accurate when Confident, coverage {hard['conformal_coverage']:.0%}.\n"
+            f"- **Each engine alone (synthetic test):** rules {syn['accuracy_rules_only']:.1%}, ML {syn['accuracy_ml_only']:.1%}.")
+    st.markdown("**Where the data comes from.** There was no organiser dataset of written reports, so the training and test "
+                "reports are synthetic, generated from the WHO-IWGE criteria with noise and messy wording. The hard cases were "
+                "written by hand to be difficult. Numbers on real hospital reports will be different.")
+    with st.expander("Calibration details"):
+        st.json(es.cal_stats)
+with t3:
+    st.markdown(
+        "- Trained and tested on synthetic reports only; **not validated on real patients**.\n"
+        "- Reads written reports in English. The CT image module is still being built.\n"
+        "- CL (cystic lesion) is the hardest stage: vague CL reports usually come back as Insufficient data.\n"
+        "- Management options are short summaries of the guidelines, not prescriptions.\n"
+        "- Not a medical device. Every result needs a qualified clinician's review.")
+with t4:
+    st.markdown(
+        "- The report you paste is analysed in memory on the server running this app. It is **not saved** unless a "
+        "clinician presses **Save to audit log**.\n"
+        "- The audit log stores the time, the clinician name you type, the first 300 characters of the report, the "
+        "system stage and status, the decision and the reason. On the online demo it is wiped when the app restarts.\n"
+        "- Please **do not paste real patient names or IDs** into the online demo.")
+with t5:
+    st.markdown(
+        "**Team XLGAH** at DATANYX'26, MJCET Hyderabad, problem statement 1502: Decoding Hydatid Cyst Stages for the Right Treatment.\n\n"
+        "- Person A, Monish: WHO rules, clinical logic and pitch\n"
+        "- Person B: CT image AI\n"
+        "- Person C: app, ML and integration\n\n"
+        "**Sources**\n\n"
+        "- WHO Informal Working Group on Echinococcosis (Brunetti E, Kern P, Vuitton DA). Expert consensus for the diagnosis "
+        "and treatment of cystic and alveolar echinococcosis in humans. *Acta Tropica* 2010; 114: 1–16.\n"
+        "- WHO guidelines for the treatment of patients with cystic echinococcosis. World Health Organization, 2025. "
+        "[who.int](https://www.who.int/publications/i/item/9789240110472)")
 md('<div class="ea-foot"><b>Decision support only, not a diagnostic device.</b> '
    'Every stage and treatment option is for review by a qualified clinician.<br>Team XLGAH &middot; DATANYX\'26, MJCET</div>')
