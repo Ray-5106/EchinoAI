@@ -45,16 +45,16 @@ Most of the AI work on hydatid cysts that we came across only looks at images an
 
 <sub><i>This chart shows the Top-1 accuracy on 560 test reports that were kept aside during training. Overall, EchinoAI gets 87.7% of them right, but on the 70% of cases that it marks as CONFIDENT this goes up to 96.9%, and the remaining cases are sent for expert review.</i></sub>
 
-| | Synthetic test (n = 560) | Hand-Written cases (n = 25) |
+| | Synthetic test (n = 560) | Hand-Written cases (n = 44) |
 |---|---|---|
 | Accuracy when CONFIDENT | 96.9% | 100% |
-| Cases marked CONFIDENT | 70.2% | 64% |
-| Conformal coverage (target 90%) | 92.7% | 96% |
-| Average size of the stage set | 1.33 | 1.48 |
-| Macro-F1 | 0.87 | 0.84 |
+| Cases marked CONFIDENT | 70.2% | 59.1% |
+| Conformal coverage (target 90%) | 92.7% | 97.7% |
+| Average size of the stage set | 1.33 | 1.27 |
+| Macro-F1 | 0.87 | 0.93 |
 
 > [!NOTE]
-> Since the organisers did not provide a dataset, we generated the training and test reports ourselves from the WHO-IWGE criteria, and we also wrote 25 messy cases by hand to test it properly. Because of this, the numbers will most likely be different on real hospital reports.
+> Since the organisers did not provide a dataset, we generated the training and test reports ourselves from the WHO-IWGE criteria, and we also wrote 44 messy cases by hand (including CT and MRI wording) to test it properly. Because of this, the numbers will most likely be different on real hospital reports.
 
 ## How it works
 
