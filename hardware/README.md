@@ -1,3 +1,37 @@
+# Stage 0 · VEYRA Health (early warning, before any scan)
+
+**Story.** VEYRA is given to people at high risk of hydatid disease: cattle, sheep and goat handlers, slaughterhouse
+workers, families with dogs, people in endemic districts. The device learns the wearer's own normal, keeps the
+**last 20 readings** and the **20 most abnormal readings** (with dates), takes a short symptom check-in, and says
+**"see a doctor"** when warning signs appear. The wearer downloads a **report PDF** from the device's own website and
+takes it to the doctor. The doctor uploads the **CT scan + the report PDF** into EchinoAI (website or Android app).
+EchinoAI stages the cyst from the scan/report as before; the device report is an extra **decision factor around the
+stage**: possible complication (doctor confirms), urgency, "image the lungs". It never changes the WHO stage.
+
+**Honest limits.** A hydatid cyst is usually silent for years and no wearable can see it. Vitals change only with
+complications: fever (infected cyst, blocked bile duct), low oxygen + cough (lung cyst, rupture into the airway),
+pulse up + oxygen down (allergic reaction when a cyst leaks). The early symptoms (right upper belly pain, a lump,
+yellow eyes, long cough) come from the check-in. Skin temperature, not core: fever = a rise of 1 °C or more above the
+wearer's own normal. Prototype thresholds, not a medical device.
+
+| Piece | File |
+|---|---|
+| Rules (score, last 20 / abnormal 20, alert) | `veyra_echinoai/veyra_logic.h` = `echostage/veyra_report.py` (checked identical by `python tools/test_veyra_logic.py`: demo week + 200 random weeks) |
+| Website served by the ESP32 | `veyra_site/index.html` → `python tools/build_veyra_site.py` → `veyra_echinoai/veyra_site.h` (8 KB gzipped) |
+| Report PDF | made in the phone's browser: 3 pages (summary + alert, last 20, most abnormal 20), data embedded (marker block + attached `veyra_report.json`) + SHA-256 |
+| EchinoAI side | `POST /api/device_report`, `device_report_id` in `/api/analyse`, "VEYRA device report" card |
+| Demo without hardware | `python tools/mock_veyra_device.py` → http://localhost:8090 (Ravi K, cattle handler, evening fevers + belly pain → "See a doctor") |
+
+**Use it.** Flash the sketch (below). On the phone: join Wi-Fi **VEYRA-01** (password `veyra1234`), open
+**http://192.168.4.1** (or http://veyra.local). The OLED shows OK / SEE DOC / URGENT and the address. The phone sets
+the device clock if Wi-Fi time (NTP) and GPS have not. One stored reading per `READING_MIN` minutes (60; **set 1 for
+the demo** so 20 readings come in 20 minutes). Data survives power-off (LittleFS: pick a partition scheme with SPIFFS).
+
+**Alert rules** (same in C++ and Python):
+- **URGENT**: pulse up ≥ 20% and SpO2 down ≥ 3 together; coughing blood or salty fluid; itchy rash + short of breath; yellow eyes + fever.
+- **SEE A DOCTOR**: fever in ≥ 3 readings in 7 days; low oxygen in ≥ 3; check-in: right upper belly pain, lump, yellow eyes, cough > 2 weeks, rash; high-risk (≥ 2 risk answers) + any warning sign.
+- Otherwise none (high-risk people are told to ask about a screening ultrasound).
+
 # Stage 2 · VEYRA × EchinoAI
 
 **EchinoAI decides who to watch and what to watch for. VEYRA watches.**

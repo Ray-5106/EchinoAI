@@ -60,6 +60,12 @@ def _num(x):
     return x is not None and x == x
 
 
+def _r1(rise):
+    """rise to 1 decimal, half up, from whole hundredths (same as r1() in the firmware)."""
+    h = int(round(rise * 100))
+    return (h + 5) // 10 / 10
+
+
 # ---------------------------------------------------------------- one reading
 def score_reading(r, base):
     """r: {hr, spo2, temp, sos?, fall?}; base: {hr, spo2, temp} (the wearer's normal). Adds rise/score/why/flags."""
@@ -69,9 +75,9 @@ def score_reading(r, base):
     rise = round(tp - bt, 2) if _num(tp) and _num(bt) else None
     if rise is not None:
         if rise >= FEVER_RISE:
-            score += 3; flags.append("fever"); why.append(f"skin temp +{rise:.1f} C (fever?)")
+            score += 3; flags.append("fever"); why.append(f"skin temp +{_r1(rise):.1f} C (fever?)")
         elif rise >= WARM_RISE:
-            score += 1; flags.append("warm"); why.append(f"skin temp +{rise:.1f} C")
+            score += 1; flags.append("warm"); why.append(f"skin temp +{_r1(rise):.1f} C")
     if _num(sp):
         if sp < SPO2_LOW:
             score += 3; flags.append("spo2_low"); why.append(f"SpO2 {sp:.0f}% low")
@@ -299,14 +305,13 @@ def apply_to_result(res, findings, confirmed=False):
 
 
 # ---------------------------------------------------------------- demo history (mock device + tests)
-def demo_history(now=None, interval_min=60, story="cattle_fever", seed=7):
-    """7 days of hourly readings for a cattle handler: normal days, then evening fevers + right upper belly pain."""
+def demo_stream(now=None, interval_min=60, story="cattle_fever", seed=7):
+    """Raw readings (before scoring): 7 days for a cattle handler, normal days then evening fevers from day 4.5."""
     import random
     rnd = random.Random(seed)
     now = int(now or time.time())
-    base = {"hr": 74.0, "spo2": 97.0, "temp": 33.6}
-    st = Store()
     n = 7 * 24 * 60 // interval_min
+    out = []
     for i in range(n):
         t = now - (n - 1 - i) * interval_min * 60
         day, hour = i * interval_min / 1440, time.localtime(t).tm_hour
@@ -314,6 +319,16 @@ def demo_history(now=None, interval_min=60, story="cattle_fever", seed=7):
              "temp": round(rnd.gauss(33.6, 0.15), 2), "gsr": int(rnd.gauss(1800, 80))}
         if story == "cattle_fever" and day >= 4.5 and hour in (18, 19, 20, 21, 22):
             r["temp"] = round(33.6 + rnd.uniform(1.1, 1.6), 2); r["hr"] = round(rnd.gauss(92, 3), 1)
+        out.append(r)
+    return out
+
+
+def demo_history(now=None, interval_min=60, story="cattle_fever", seed=7):
+    """7 days of hourly readings for a cattle handler: normal days, then evening fevers + right upper belly pain."""
+    now = int(now or time.time())
+    base = {"hr": 74.0, "spo2": 97.0, "temp": 33.6}
+    st = Store()
+    for r in demo_stream(now, interval_min, story, seed):
         st.add(score_reading(r, base))
     checkins = []
     if story == "cattle_fever":

@@ -14,7 +14,17 @@
    6. Publishes  echinoai/v1/<code>/vitals  every profile interval, and  .../alert  on SOS, fall or RED.
    7. RED or SOS: buzzer + LED + SMS with GPS link through the A7670C (works without Wi-Fi). Logs to microSD.
 
-  Board: ESP32-S3, Arduino core 3.x (uses ledcAttach / ledcWriteTone).
+  STAGE 0 (early warning, given to cattle handlers / people in endemic areas):
+   8. Keeps the wearer's LAST 20 readings and 20 MOST ABNORMAL readings (one reading = average over READING_MIN
+      minutes, scored against the wearer's own normal), the symptom check-ins and risk answers, in flash (LittleFS).
+   9. Hosts its own website "VEYRA Health": join the Wi-Fi hotspot VEYRA-01 (password below) and open
+      http://192.168.4.1 (or http://veyra.local). The site shows the readings, takes the check-in, says
+      "see a doctor" when warning signs appear, and downloads the report PDF the doctor uploads into EchinoAI.
+      Rules: veyra_logic.h (tested against echostage/veyra_report.py by tools/test_veyra_logic.py).
+      Site: hardware/veyra_site/index.html -> python tools/build_veyra_site.py -> veyra_site.h.
+
+  Board: ESP32-S3, Arduino core 3.x (uses ledcAttach / ledcWriteTone). Partition scheme with a SPIFFS/LittleFS
+  part (e.g. "8M with spiffs" or "16M Flash (3MB APP/9.9MB FATFS)").
   Libraries (Library Manager): Adafruit SSD1306 + GFX, Adafruit TMP117, Adafruit BME680, SparkFun MAX3010x,
   TinyGPSPlus, PubSubClient (Nick O'Leary), ArduinoJson 7.
   Hobby sensors, not a medical device. Thresholds are prototype values, not clinical ones.
@@ -32,6 +42,13 @@
 #include <MAX30105.h>
 #include "spo2_algorithm.h"
 #include <TinyGPSPlus.h>
+#include <WebServer.h>
+#include <ESPmDNS.h>
+#include <LittleFS.h>
+#include <time.h>
+#include <sys/time.h>
+#include "veyra_logic.h"     // Stage 0 rules (same as echostage/veyra_report.py)
+#include "veyra_site.h"      // the VEYRA Health website, gzipped
 
 // ================= SETTINGS: CHANGE THESE =================
 const char* WIFI_SSID   = "EchinoAI";          // the Pi's Wi-Fi / your phone hotspot
@@ -40,7 +57,9 @@ const char* MQTT_HOST   = "192.168.1.50";      // the Pi's IP (pi_setup.sh print
 const int   MQTT_PORT   = 1883;
 const char* FIXED_PATIENT = "";                // leave "" to pair automatically, or e.g. "EA-7K2QM"
 const char* ALERT_PHONE = "";                  // e.g. "+91XXXXXXXXXX" for SMS on RED / SOS; "" = no SMS
-const char* DEVICE_ID   = "VEYRA-01";
+const char* DEVICE_ID   = "VEYRA-01";          // also the name of the device's own Wi-Fi hotspot
+const char* AP_PASS     = "veyra1234";         // hotspot password (8+ characters)
+const int   READING_MIN = 60;                  // one stored reading per hour; set 1 for the demo
 
 // ================= PIN CONFIGURATION (Round 1 board) =================
 #define SDA_PIN 8
@@ -72,6 +91,7 @@ TinyGPSPlus gps;
 SPIClass sdSPI(FSPI);
 WiFiClient net;
 PubSubClient mqtt(net);
+WebServer web(80);
 
 bool oledOK = false, tmpOK = false, bmeOK = false, maxOK = false, mpuOK = false, sdOK = false;
 
@@ -96,6 +116,16 @@ volatile bool fallFlag = false, sosFlag = false;
 String level = "GREEN";
 int   alarmStreak = 0;
 String lastWhy = "";
+
+// ================= STAGE 0 STATE (VEYRA Health) =================
+vl::Store store;
+vl::Checkin checkins[5]; int nCk = 0;           // newest first
+uint8_t risks = 0;
+String wearer = "", area = "";
+vl::Alert sAlert;
+double accHR = 0, accSp = 0, accT = 0; int nHR = 0, nSp = 0, nT = 0; bool accSos = false, accFall = false;
+bool fsOK = false;
+
 
 // ================= BASELINE (this patient's normal) =================
 struct Baseline {
@@ -274,7 +304,7 @@ void onMessage(char* t, byte* payload, unsigned int len) {
 void keepConnected() {
   static unsigned long lastTry = 0;
   if (WiFi.status() != WL_CONNECTED) {
-    if (millis() - lastTry > 10000) { lastTry = millis(); WiFi.disconnect(); WiFi.begin(WIFI_SSID, WIFI_PASS); }
+    if (millis() - lastTry > 60000) { lastTry = millis(); WiFi.disconnect(false); WiFi.begin(WIFI_SSID, WIFI_PASS); }   // slow retries: STA scans can drop hotspot users
     return;
   }
   if (!mqtt.connected() && millis() - lastTry > 5000) {
@@ -347,8 +377,15 @@ void drawScreen() {
   if (!oledOK || millis() - last < 2000) return;
   last = millis();
   display.clearDisplay(); display.setTextColor(SSD1306_WHITE); display.setCursor(0, 0);
-  if (level != "GREEN") page = 0; else page = (page + 1) % 3;
-  if (page == 0) {
+  if (level != "GREEN" || sAlert.level) page = 0; else page = (page + 1) % 3;
+  if (page == 0 && !P.code.length()) {            // Stage 0: early warning for the wearer
+    display.setTextSize(1); display.println("VEYRA Health");
+    display.setTextSize(2); display.println(sAlert.level == vl::URGENT ? "URGENT" : sAlert.level == vl::SEE_DOCTOR ? "SEE DOC" : "OK");
+    display.setTextSize(1);
+    display.println(sAlert.level ? "See a doctor: report" : "No warning signs");
+    display.printf("WiFi %s\n", DEVICE_ID);
+    display.println(WiFi.softAPIP().toString());
+  } else if (page == 0) {
     display.setTextSize(1); display.println(P.code.length() ? "VEYRA x EchinoAI" : "VEYRA - waiting");
     display.setTextSize(2); display.println(P.code.length() ? P.code : String("no patient"));
     display.setTextSize(1); display.printf("%s %s\n", P.stage.c_str(), P.prof.c_str());
@@ -368,6 +405,175 @@ void drawScreen() {
     display.printf("Env  %.1fC %.0f%%\n", bmeTemp, humidity);
   }
   display.display();
+}
+
+// ================= STAGE 0: VEYRA Health (store, alert, website) =================
+
+uint32_t nowT() { time_t t = time(nullptr); return t > 1700000000 ? (uint32_t)t : 0; }
+
+uint32_t epochFromCivil(int y, int m, int d, int hh, int mm, int ss) {   // UTC, no timezone library needed
+  y -= m <= 2; int era = (y >= 0 ? y : y - 399) / 400; unsigned yoe = (unsigned)(y - era * 400);
+  unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1; unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+  long days = era * 146097L + (long)doe - 719468L;
+  return (uint32_t)(days * 86400L + hh * 3600L + mm * 60L + ss);
+}
+void setClock(uint32_t t) { struct timeval tv = {(time_t)t, 0}; settimeofday(&tv, nullptr); }
+void clockFromGPS() {
+  if (nowT() || !gps.date.isValid() || !gps.time.isValid() || gps.date.year() < 2025) return;
+  setClock(epochFromCivil(gps.date.year(), gps.date.month(), gps.date.day(), gps.time.hour(), gps.time.minute(), gps.time.second()));
+}
+
+void saveAll() {
+  if (!fsOK) return;
+  File f = LittleFS.open("/veyra.bin", "w");
+  if (!f) return;
+  uint8_t ver = 1; f.write(&ver, 1);
+  f.write(&store.nLast, 1); f.write((uint8_t*)store.last, sizeof(vl::Reading) * store.nLast);
+  f.write(&store.nAb, 1); f.write((uint8_t*)store.ab, sizeof(vl::Reading) * store.nAb);
+  uint8_t nc = nCk; f.write(&nc, 1); f.write((uint8_t*)checkins, sizeof(vl::Checkin) * nCk);
+  f.write(&risks, 1);
+  f.print(wearer); f.print('\n'); f.print(area); f.print('\n');
+  f.close();
+}
+void loadAll() {
+  if (!fsOK || !LittleFS.exists("/veyra.bin")) return;
+  File f = LittleFS.open("/veyra.bin", "r");
+  if (!f) return;
+  uint8_t ver = 0; f.read(&ver, 1);
+  if (ver != 1) { f.close(); return; }
+  f.read(&store.nLast, 1); if (store.nLast > vl::N) store.nLast = vl::N;
+  f.read((uint8_t*)store.last, sizeof(vl::Reading) * store.nLast);
+  f.read(&store.nAb, 1); if (store.nAb > vl::N) store.nAb = vl::N;
+  f.read((uint8_t*)store.ab, sizeof(vl::Reading) * store.nAb);
+  uint8_t nc = 0; f.read(&nc, 1); nCk = nc > 5 ? 5 : nc;
+  f.read((uint8_t*)checkins, sizeof(vl::Checkin) * nCk);
+  f.read(&risks, 1);
+  wearer = f.readStringUntil('\n'); wearer.trim();
+  area = f.readStringUntil('\n'); area.trim();
+  f.close();
+}
+
+void refreshAlert() {
+  uint32_t now = nowT();
+  if (!now && store.nLast) now = store.last[store.nLast - 1].t;
+  uint8_t before = sAlert.level;
+  vl::screen(store, checkins, nCk, risks, now, sAlert);
+  if (sAlert.level > before) {                    // new warning: two short chirps
+    for (int i = 0; i < 2; i++) { ledcWriteTone(BUZZER_PIN, 1800); delay(120); ledcWriteTone(BUZZER_PIN, 0); delay(120); }
+  }
+}
+
+void accumulate() {                               // every sample: average into the next stored reading
+  if (fingerOn && !isnan(hr)) { accHR += hr; nHR++; }
+  if (fingerOn && !isnan(spo2)) { accSp += spo2; nSp++; }
+  if (!isnan(skinTemp) && skinTemp > 25) { accT += skinTemp; nT++; }
+  if (sosFlag) accSos = true;
+  if (fallFlag) accFall = true;
+}
+
+void takeReading() {
+  vl::Reading r;
+  r.t = nowT();
+  r.hr = nHR ? roundf(accHR / nHR * 10) / 10 : NAN;
+  r.spo2 = nSp ? roundf(accSp / nSp * 10) / 10 : NAN;
+  r.temp = nT ? roundf(accT / nT * 100) / 100 : NAN;
+  vl::Base b;
+  if (bHR.ready()) b.hr = roundf(bHR.mu * 10) / 10;
+  if (bSpO2.ready()) b.spo2 = roundf(bSpO2.mu * 10) / 10;
+  if (bTemp.ready()) b.temp = roundf(bTemp.mu * 100) / 100;
+  vl::score(r, b, accSos, accFall);
+  if (!isnan(r.hr) || !isnan(r.spo2) || !isnan(r.temp) || accSos || accFall) {
+    store.add(r);
+    saveAll();
+    refreshAlert();
+    Serial.printf("reading t=%u score %d %s | alert %s\n", (unsigned)r.t, r.score, r.why, vl::LEVEL_KEY[sAlert.level]);
+  }
+  accHR = accSp = accT = 0; nHR = nSp = nT = 0; accSos = accFall = false;
+}
+
+void addNumJ(JsonObject o, const char* k, float v, int dec) {
+  if (isnan(v)) o[k] = nullptr; else o[k] = roundf(v * powf(10, dec)) / powf(10, dec);
+}
+void readingJson(JsonObject o, const vl::Reading& r) {
+  o["t"] = r.t; addNumJ(o, "hr", r.hr, 1); addNumJ(o, "spo2", r.spo2, 1); addNumJ(o, "temp", r.temp, 2); addNumJ(o, "rise", r.rise, 2);
+  o["score"] = r.score;
+  JsonArray f = o["flags"].to<JsonArray>();
+  for (int i = 0; i < 9; i++) if (r.flags & (1 << i)) f.add(vl::FLAG_KEY[i]);
+  o["why"] = r.why;
+}
+void sendState() {
+  JsonDocument d;
+  d["device"] = DEVICE_ID; d["wearer"] = wearer; d["area"] = area; d["interval_min"] = READING_MIN;
+  JsonArray rk = d["risks"].to<JsonArray>();
+  for (int i = 0; i < 6; i++) if (risks & (1 << i)) rk.add(vl::RISK_KEY[i]);
+  d["time_ok"] = nowT() != 0; d["now"] = nowT();
+  JsonObject lv = d["live"].to<JsonObject>();
+  addNumJ(lv, "hr", fingerOn ? hr : NAN, 0); addNumJ(lv, "spo2", fingerOn ? spo2 : NAN, 0); addNumJ(lv, "temp", skinTemp, 1);
+  lv["level"] = level;
+  JsonObject b = d["baseline"].to<JsonObject>();
+  addNumJ(b, "hr", bHR.ready() ? bHR.mu : NAN, 1); addNumJ(b, "spo2", bSpO2.ready() ? bSpO2.mu : NAN, 1);
+  addNumJ(b, "temp", bTemp.ready() ? bTemp.mu : NAN, 2); b["ready"] = bHR.ready() && bTemp.ready();
+  JsonArray la = d["last20"].to<JsonArray>();
+  for (int i = 0; i < store.nLast; i++) readingJson(la.add<JsonObject>(), store.last[i]);
+  JsonArray ab = d["abnormal20"].to<JsonArray>();
+  for (int i = 0; i < store.nAb; i++) readingJson(ab.add<JsonObject>(), store.ab[i]);
+  JsonArray ck = d["checkins"].to<JsonArray>();
+  for (int i = 0; i < nCk; i++) {
+    JsonObject c = ck.add<JsonObject>(); c["t"] = checkins[i].t; c["days"] = checkins[i].days;
+    JsonArray sy = c["symptoms"].to<JsonArray>();
+    for (int k = 0; k < 8; k++) if (checkins[i].sym & (1 << k)) sy.add(vl::SYM_KEY[k]);
+  }
+  JsonObject al = d["alert"].to<JsonObject>();
+  al["level"] = vl::LEVEL_KEY[sAlert.level]; al["advice"] = sAlert.advice;
+  JsonArray rs = al["reasons"].to<JsonArray>();
+  for (int i = 0; i < sAlert.n; i++) rs.add(sAlert.reasons[i]);
+  JsonObject w = d["wifi"].to<JsonObject>();
+  w["mode"] = WiFi.status() == WL_CONNECTED ? "hotspot + wifi" : "hotspot"; w["ip"] = WiFi.softAPIP().toString();
+  String out; serializeJson(d, out);
+  web.sendHeader("Cache-Control", "no-store");
+  web.send(200, "application/json", out);
+}
+bool bodyJson(JsonDocument& d) {
+  if (deserializeJson(d, web.arg("plain"))) { web.send(400, "application/json", "{\"error\":\"bad json\"}"); return false; }
+  return true;
+}
+uint8_t bits(JsonArray a, const char* const* keys, int n) {
+  uint8_t m = 0;
+  for (JsonVariant v : a) {
+    const char* s = v.as<const char*>(); if (!s) continue;
+    for (int i = 0; i < n; i++) if (!strcmp(s, keys[i])) m |= 1 << i;
+  }
+  return m;
+}
+void setupWeb() {
+  web.on("/", HTTP_GET, []() {
+    web.sendHeader("Content-Encoding", "gzip");
+    web.send_P(200, "text/html; charset=utf-8", (const char*)VEYRA_SITE_GZ, VEYRA_SITE_GZ_LEN);
+  });
+  web.on("/api/state", HTTP_GET, sendState);
+  web.on("/api/checkin", HTTP_POST, []() {
+    JsonDocument d; if (!bodyJson(d)) return;
+    if (nCk == 5) nCk = 4;
+    memmove(&checkins[1], &checkins[0], sizeof(vl::Checkin) * nCk);
+    checkins[0].t = nowT(); checkins[0].sym = bits(d["symptoms"].as<JsonArray>(), vl::SYM_KEY, 8);
+    checkins[0].days = d["days"] | 0; nCk++;
+    saveAll(); refreshAlert(); sendState();
+  });
+  web.on("/api/profile", HTTP_POST, []() {
+    JsonDocument d; if (!bodyJson(d)) return;
+    wearer = String((const char*)(d["wearer"] | "")).substring(0, 40);
+    area = String((const char*)(d["area"] | "")).substring(0, 40);
+    risks = bits(d["risks"].as<JsonArray>(), vl::RISK_KEY, 6);
+    saveAll(); refreshAlert(); sendState();
+  });
+  web.on("/api/time", HTTP_POST, []() {             // the phone sets the clock if NTP and GPS have not
+    JsonDocument d; if (!bodyJson(d)) return;
+    uint32_t t = d["t"] | 0;
+    if (!nowT() && t > 1700000000) setClock(t);
+    web.send(200, "application/json", "{\"ok\":true}");
+  });
+  web.onNotFound([]() { web.send(404, "application/json", "{\"error\":\"not found\"}"); });
+  web.begin();
 }
 
 // ================= SETUP =================
@@ -401,8 +607,17 @@ void setup() {
 
   Serial.printf("OLED %d TMP117 %d BME688 %d MAX30102 %d MPU6500 %d SD %d\n", oledOK, tmpOK, bmeOK, maxOK, mpuOK, sdOK);
 
-  WiFi.mode(WIFI_STA);
+  fsOK = LittleFS.begin(true);
+  loadAll();
+  refreshAlert();
+  WiFi.mode(WIFI_AP_STA);                         // own hotspot for the VEYRA Health site + the Pi's Wi-Fi for EchinoAI
+  WiFi.softAP(DEVICE_ID, AP_PASS);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
+  configTime(0, 0, "pool.ntp.org", "time.google.com");   // UTC epoch; the website shows local time
+  if (MDNS.begin("veyra")) MDNS.addService("http", "tcp", 80);
+  setupWeb();
+  Serial.printf("VEYRA Health site: join Wi-Fi %s (password %s), open http://%s | flash %s, %d readings stored\n",
+                DEVICE_ID, AP_PASS, WiFi.softAPIP().toString().c_str(), fsOK ? "ok" : "FAILED", store.nLast);
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setCallback(onMessage);
   mqtt.setBufferSize(1024);
@@ -419,16 +634,20 @@ void loop() {
   updateOutputs();
   keepConnected();
   mqtt.loop();
+  web.handleClient();
 
   static unsigned long lastSlow = 0, lastSample = 0, lastLog = 0;
   if (millis() - lastSlow >= 500) { lastSlow = millis(); readSlowSensors(); }
   if (millis() - lastSample >= (unsigned long)P.sample_s * 1000UL) {
     lastSample = millis();
     evaluate();
+    accumulate();
     publishVitals();
     fallFlag = false; sosFlag = false;          // sent once
     Serial.printf("%s %s hr %.0f spo2 %.0f skin %.2f gsr %d %s\n", P.code.c_str(), level.c_str(), hr, spo2, skinTemp, gsrValue, lastWhy.c_str());
   }
-  if (millis() - lastLog >= 5000) { lastLog = millis(); logToSD(); }
+  if (millis() - lastLog >= 5000) { lastLog = millis(); logToSD(); clockFromGPS(); }
+  static unsigned long lastReading = 0;
+  if (millis() - lastReading >= (unsigned long)READING_MIN * 60000UL) { lastReading = millis(); takeReading(); }
   drawScreen();
 }
