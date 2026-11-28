@@ -153,6 +153,10 @@ Each part is built so that patient data stays where it belongs.
 
 When many doctors use it at once, their requests wait in a short queue instead of failing. Every night the Pi makes a backup of what it has learned.
 
+## On AWS (optional)
+
+The Pi stays the server and works offline. With AWS turned on, every signed-off case also goes to our AWS account: the sign-off record into a **DynamoDB** database, and the de-identified report, the scan and the VEYRA report PDF the patient brought into a private, encrypted **S3** bucket. Uploads run in the background from a local queue, so a doctor never waits and nothing is lost when the Pi is offline. The website can also be served from **S3 + CloudFront**, with `/api` passed through to the Pi. VEYRA has its own separate website and nothing in common with this setup. Step-by-step setup: [`deploy/aws/README.md`](deploy/aws/README.md). Test without an account: `python tools/test_aws.py`.
+
 ## Run it yourself
 
 To run EchinoAI on a laptop, open PowerShell and run these commands.
@@ -188,7 +192,9 @@ echostage/                the decision engine
   memory_care.py            keeps the memory small so it can learn for years
   learning.py, imaging.py   scan images: image models and the scan memory
   veyra_report.py           reads the VEYRA report PDF and turns it into findings
+  cloud.py                  optional AWS link: sign-offs to DynamoDB, case files to S3, offline queue
 deploy/pi/                setup and nightly backup for the Raspberry Pi
+deploy/aws/               AWS: DynamoDB + S3 setup, turning it on for the Pi, website on CloudFront
 tests/                    the hand-written test cases and a demo VEYRA report PDF
 tools/                    test and demo scripts
 app.py                    the older Streamlit version, kept as a backup

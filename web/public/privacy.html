@@ -25,6 +25,11 @@
   <p>The app and website send data only to the EchinoAI server run by our team on our own Raspberry Pi. We do not use
   advertising, analytics or tracking services, and we do not sell or share data with third parties. The public link to
   the server passes through Tailscale Funnel, which carries the encrypted (HTTPS) connection.</p>
+  <p>When the hospital turns on cloud storage, each case a clinician signs off is also copied to our team's own Amazon
+  Web Services (AWS) account in the Sydney region (ap-southeast-2; the hackathon's AWS account only allows this
+  region), so for now the data is stored in Australia: the sign-off record goes to
+  a private DynamoDB database and the case files go to a private, encrypted S3 bucket that is never public. Only the
+  EchinoAI server holds the key that can write there. A clinician can keep a case on the Raspberry Pi only.</p>
 
   <h2>What is processed and stored</h2>
   <ul>
@@ -35,6 +40,9 @@
       the confirmed stage. If chosen, a de-identified copy of the scan image.</li>
     <li><b>VEYRA report PDF</b> (only if the doctor uploads one): read on the server to show its findings next to the
       stage. The findings are kept in the server's memory for the last 20 uploads only and are not saved to disk.</li>
+    <li><b>Cloud case store</b> (only if cloud storage is on, when the case is signed off): the report text after the
+      same de-identification, a de-identified copy of the scan image (pixels only, no DICOM or photo metadata), the VEYRA
+      report PDF if one was uploaded (it shows the wearer's name as the wearer entered it), and the sign-off record.</li>
   </ul>
 
   <h2>What you should not enter</h2>
@@ -46,7 +54,8 @@
   access; when you pick a scan to upload, Android's own file picker is used and only the chosen file is read.</p>
 
   <h2>Keeping and deleting data</h2>
-  <p>Data is kept on the Raspberry Pi for the duration of the research prototype and can be deleted on request.
+  <p>Data is kept on the Raspberry Pi, and in the AWS case store if it is turned on, for the duration of the research
+  prototype and can be deleted from both on request.
   Contact the team to ask for deletion of anything you entered.</p>
 
   <h2>Contact</h2>

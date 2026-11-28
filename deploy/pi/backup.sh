@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Nightly backup of everything EchinoAI has learned (Hopfield memories, confirmed cases, model versions,
-# sign-off/audit log). Keeps the last 14 backups. Copies to a USB stick if one is mounted under /media.
+# sign-off/audit log). Keeps the last 14 backups. Copies to a USB stick if one is mounted under /media,
+# and to AWS S3 if AWS is turned on (deploy/aws/pi_enable_aws.sh).
 #   bash deploy/pi/backup.sh            (pi_setup.sh installs it to run every night at 02:30)
 set -euo pipefail
 APP_DIR="${APP_DIR:-$HOME/EchinoAI}"
@@ -21,6 +22,11 @@ else
   tar -czf "$FILE" $PARTS
 fi
 ls -1t "$DEST"/echinoai_*.tar.gz | tail -n +15 | xargs -r rm -f
+# off-site copy to AWS S3, if deploy/aws/pi_enable_aws.sh turned AWS on (encrypted bucket, kept 90 days)
+if [ -r /etc/echinoai/aws.env ] && [ -x "$APP_DIR/.venv/bin/python" ]; then
+  ( set -a; . /etc/echinoai/aws.env; set +a; "$APP_DIR/.venv/bin/python" -m echostage.cloud backup "$FILE" ) \
+    || echo "S3 backup failed (the local backup is fine; it will try again tomorrow)"
+fi
 USB=$(ls -d /media/*/* 2>/dev/null | head -1 || true)
 if [ -n "$USB" ] && [ -w "$USB" ]; then
   mkdir -p "$USB/echinoai_backups" && cp "$FILE" "$USB/echinoai_backups/" && \

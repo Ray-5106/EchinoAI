@@ -169,7 +169,7 @@ export default function StagePage({ meta }) {
         {res?.device && <DeviceCard d={res.device} onConfirm={v => { setComp(v); run(shown.report, shown.size, shown.scan, file, v) }} />}
         {res && <Details res={res} text={shown.report} scan={shown.scan} />}
         {(img || imgErr) && <ImageCard img={img} err={imgErr} res={res} />}
-        {res && <Signoff res={res} report={shown.report} size={shown.size} scan={shown.scan} img={img} stages={meta?.stages || []} />}
+        {res && <Signoff res={res} report={shown.report} size={shown.size} scan={shown.scan} img={img} devId={dev?.report_id || null} stages={meta?.stages || []} />}
       </div>
     </>
   )
@@ -383,7 +383,7 @@ function Details({ res, text, scan }) {
   )
 }
 
-function Signoff({ res, report, size, scan, img, stages }) {
+function Signoff({ res, report, size, scan, img, devId, stages }) {
   const [decision, setDecision] = useState('Accept')
   const [final, setFinal] = useState(res.most_likely)
   const [who, setWho] = useState('')
@@ -403,7 +403,8 @@ function Signoff({ res, report, size, scan, img, stages }) {
     setBusy(true)
     try {
       const r = await api.signoff({ report, size_cm: size ? Number(size) : null, scan_type: scan, clinician: who, decision, final_stage: final,
-        reason, teach_report: teach, image_id: img && teachImg ? img.image_id : null })
+        reason, teach_report: teach, image_id: img && teachImg ? img.image_id : null,
+        case_image_id: img?.image_id || null, device_report_id: devId })
       setMsgs(r.messages)
     } catch (e2) { setErr(e2.message) } finally { setBusy(false) }
   }

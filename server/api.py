@@ -33,6 +33,7 @@ from echostage.learning import ScanMemory                        # noqa: E402
 from echostage import imaging                                    # noqa: E402
 from echostage import veyra_report as vreport                    # noqa: E402
 from echostage import memory_care                                # noqa: E402
+from echostage import cloud                                      # noqa: E402  AWS (optional, off by default)
 
 VERSION = "web-0.1"
 AUDIT = os.path.join("logs", "audit_log.csv")
@@ -97,6 +98,7 @@ def _warm_up():
 def _start_warm_up():
     if os.environ.get("ECHINOAI_WARMUP", "1") != "0":
         threading.Thread(target=_warm_up, daemon=True).start()
+    cloud.start()                                # AWS uploader thread, only if ECHINOAI_AWS=1
 
 
 class AnalyseIn(BaseModel):
@@ -118,6 +120,9 @@ class SignoffIn(BaseModel):
     reason: str = ""
     teach_report: bool = True
     image_id: str | None = None                  # teach the scan memory too (from /api/image)
+    case_image_id: str | None = None             # scan to keep with the case in AWS S3 (from /api/image)
+    device_report_id: str | None = None          # VEYRA report PDF the patient brought (from /api/device_report)
+    share_case: bool = True                      # False = keep this case on the Pi only
 
 
 def _fields(size_cm, complication=None, serology=None):
@@ -144,7 +149,7 @@ def health():
     s = LEARNER.summary()
     return {"ok": True, "version": VERSION, "model_version": s["active"], "n_learned": s["n_learned"],
             "image_models": {m: imaging.model_status(m)[1] for m in ("CT scan", "Ultrasound", "MRI")},
-            "storage": _storage(s), "time": datetime.now().isoformat(timespec="seconds")}
+            "storage": _storage(s), "cloud": cloud.status(), "time": datetime.now().isoformat(timespec="seconds")}
 
 
 def _storage(s=None):
@@ -190,6 +195,7 @@ def analyse(inp: AnalyseIn):
 
 
 DEVICE_REPORTS = {}
+DEVICE_PDFS = {}                                  # report_id -> PDF bytes, last 5 only, kept for the AWS case store
 
 
 @app.post("/api/device_report")
@@ -209,6 +215,10 @@ async def device_report(file: UploadFile = File(...)):
     DEVICE_REPORTS[rid] = f
     for k in list(DEVICE_REPORTS)[:-20]:
         DEVICE_REPORTS.pop(k, None)
+    if cloud.enabled():
+        DEVICE_PDFS[rid] = data
+        for k in list(DEVICE_PDFS)[:-5]:
+            DEVICE_PDFS.pop(k, None)
     return clean(dict(f, report_id=rid))
 
 
@@ -283,7 +293,48 @@ def signoff(inp: SignoffIn):
             img, mod = LAST_IMAGE[inp.image_id]
             r = SCANS.add(img, mod, inp.final_stage, inp.clinician, inp.decision)
             out["messages"].append(r["message"])
+    if inp.share_case and cloud.enabled():       # AWS: queued locally, uploaded in the background
+        try:
+            img = LAST_IMAGE.get(inp.case_image_id or inp.image_id or "", (None, None))[0]
+            pdf = DEVICE_PDFS.get(inp.device_report_id or "")
+            case_id = cloud.queue_case(dict(row, size_cm=inp.size_cm, model_version=LEARNER.summary()["active"],
+                                            system_most_likely=res.get("most_likely")),
+                                       report=inp.report, image=img, device_pdf=pdf)
+            parts = ["report"] + (["scan"] if img is not None else []) + (["VEYRA PDF"] if pdf else [])
+            out["case_id"] = case_id
+            out["messages"].append(f"Case {case_id} ({', '.join(parts)}) queued for the AWS case store.")
+        except Exception as e:                   # never lose a sign-off because of the cloud
+            out["messages"].append(f"AWS upload not queued ({type(e).__name__}). Saved on the Pi.")
     return clean(out)
+
+
+# ---------------- AWS (optional) ----------------
+@app.get("/api/cloud")
+def cloud_status():
+    return cloud.status()
+
+
+@app.get("/api/cloud/signoffs")
+def cloud_signoffs(limit: int = 20):
+    """Latest sign-offs from the DynamoDB database (newest first)."""
+    if not cloud.enabled():
+        raise HTTPException(404, "AWS is not turned on for this server (ECHINOAI_AWS=1).")
+    try:
+        return clean(cloud.recent(limit))
+    except Exception as e:
+        raise HTTPException(503, f"AWS not reachable: {type(e).__name__}")
+
+
+@app.post("/api/cloud/sync")
+def cloud_sync():
+    """Upload the queue now (instead of waiting for the background thread)."""
+    if not cloud.enabled():
+        raise HTTPException(404, "AWS is not turned on for this server (ECHINOAI_AWS=1).")
+    try:
+        n = cloud.drain()
+    except Exception as e:
+        raise HTTPException(503, f"AWS not reachable: {type(e).__name__}: {e}")
+    return {"uploaded": n, "pending": cloud.pending()}
 
 
 def _audit(row):
