@@ -1,7 +1,8 @@
 <p align="center"><img src="assets/hero.svg" alt="EchinoAI" width="100%"></p>
 
 <p align="center">
-EchinoAI reads the written ultrasound report of a hydatid cyst and works out its WHO-IWGE stage. While doing this, it also points out the exact words it used, tells you honestly when it is not sure, and then leaves the final decision to the doctor.
+<b>EchinoAI × VEYRA</b>: find hydatid disease early, stage it right, watch the patient after.<br>
+The VEYRA wearable tells high-risk people when to see a doctor. EchinoAI reads the scan report, works out the WHO-IWGE stage with the exact words it used, says honestly when it is not sure, and leaves the final decision to the doctor.
 </p>
 
 <p align="center">
@@ -16,6 +17,18 @@ EchinoAI reads the written ultrasound report of a hydatid cyst and works out its
   <img src="assets/screenshot-light.png" alt="EchinoAI app" width="100%">
 </picture>
 <p align="center"><sub><i>Here the app is staging a CE3b report, and since all 3 engines agree on the stage, it marks the case as CONFIDENT.</i></sub></p>
+
+## The story
+
+1. **VEYRA is given to people at high risk** of hydatid disease (cystic echinococcosis): cattle, sheep and goat handlers, slaughterhouse workers, families with dogs, people in endemic districts. It learns the wearer's own normal pulse, oxygen and skin temperature.
+2. **It keeps the last 20 readings and the 20 most unusual ones**, with dates, takes a short symptom check-in, and says **See a doctor** (or **Go to a doctor today**) when warning signs appear. It runs its own website: the phone joins the device's Wi-Fi, no internet needed. See [hardware/](hardware/).
+3. **The wearer downloads a report PDF** and takes it to the doctor with their scan.
+4. **The doctor uploads the CT (or ultrasound / MRI) scan, its report and the VEYRA PDF into EchinoAI**: on a laptop in the hospital, or in the Android app.
+5. **EchinoAI gives three answers**: the WHO stage with its evidence, how sure it is (a 90% prediction set + Confident / Needs expert review / Insufficient data), and the guideline treatment options. The **VEYRA report is a decision factor around the stage**: it flags a possible complication for the doctor to confirm, the urgency, and whether to image the lungs. It never changes the stage.
+6. **After treatment, VEYRA watches the patient** (24–48 h after PAIR or surgery) for an allergic reaction or rupture, starting from their own normal.
+7. **Every doctor sign-off teaches EchinoAI**, behind a safety gate, and the case memory cleans itself so it can keep learning for years on one Raspberry Pi per hospital.
+
+A wearable cannot see a cyst: VEYRA catches the warning signs of complications (fever, low oxygen, an allergic reaction) and the symptoms people report. Test reports are synthetic or hand-written; see [Results](#results) for the honest numbers.
 
 ## Why we built it
 
