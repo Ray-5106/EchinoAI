@@ -24,3 +24,22 @@ H22,"Pulmonary hydatid cyst right lower lobe 6 cm with water lily sign on CT.",,
 H23,"Calcified cyst wall noted; however daughter cysts are also seen within, 8 cm.",,CE3b,conflict
 H24,"Cyst in liver 7 cm, no daughter cysts, no calcification, no membrane detachment seen. Wall not clearly visible.",,CL,all negatives
 H25,"Infected hydatid cyst with air fluid level in right lobe, 9 cm, daughter cysts present.",,CE2,complicated infected
+H26,"CT abdomen: detached endocyst floating within low-attenuation fluid with water-lily sign.",,CE3a,CT detached membrane
+H27,"MRI T2-weighted: T2-hypointense floating membranes within T2-hyperintense cyst fluid.",,CE3a,MRI detached membrane
+H28,"MRI: multivesicular cyst with multiple T2-hyperintense daughter cysts in a fluid matrix with honeycomb appearance.",,CE2,MRI daughter cysts
+H29,"CT: daughter cysts embedded within a predominantly solid matrix in a mixed-density lesion.",,CE3b,CT solid matrix
+H41,"Ultrasound liver: simple anechoic unilocular cyst; no visible double-line sign, no hydatid sand, no daughter cysts.",,CL,CL without specific CE signs
+H42,"Ultrasound liver: simple anechoic unilocular cyst with a clearly visible double-line sign.",,CE1,CE1 visible double line
+H43,"USG abdomen: 24 mm anechoic hepatic cyst; wall not clearly seen, no hydatid sand.",,CL,CL mm wall not seen
+H44,"USG abdomen: 24 mm anechoic hepatic cyst with distinct double-contour sign.",,CE1,CE1 mm double contour
+H45,"USG liver: unilocular anechoic cyst, no visible cyst wall and no hydatid sand; hydatid serology negative.",,CL,CL negative serology
+H46,"USG liver: unilocular anechoic cyst with hydatid sand and falling snow appearance.",,CE1,CE1 hydatid sand
+H47,"USG abd: simple anechoic cyst in Rt lobe; no double-line sign, no daughter cysts or detached membrane.",,CL,Indian shorthand CL
+H48,"USG abd: simple anechoic cyst in Rt lobe with double-line sign present.",,CE1,Indian shorthand CE1
+H49,"Ultrasound: 3.2 cm anechoic liver cyst; wall is not seen and no mobile echogenic particles are identified.",,CL,CL no wall or sand
+H50,"Ultrasound: 3.2 cm anechoic liver cyst with mobile echogenic particles (hydatid sand).",,CE1,CE1 mobile particles
+H51,"USG whole abdomen: simple unilocular fluid-filled hepatic cyst; no visible wall, no hydatid sand.",,CL,CL fluid filled
+H52,"USG whole abdomen: simple unilocular fluid-filled hepatic cyst with a well-defined visible cyst wall.",,CE1,CE1 visible wall
+H53,"USG liver: 28 mm anechoic cyst with visble double-line sign.",,CE1,CE1 minor spelling error
+H54,"USG liver: 28 mm simple anechoic cyst, wall not seen; no hydatid sand or daughter cysts.",,CL,CL mm shorthand
+H55,"Ultrasound: fluid-filled hepatic cyst with a laminated wall and no daughter cysts.",,CE1,CE1 laminated wall

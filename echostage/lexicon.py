@@ -42,7 +42,7 @@ SIGNS = {
         r"\bcalcific (?:rim|wall|foci)\b",
     ]),
     "complicated": ("Complication (rupture / infection / biliary communication)", [
-        r"\bruptur(?:e|ed)\b", r"\binfected\b", r"\babscess\b", r"\b(?:cysto)?biliary communication\b", r"\bcommunicat(?:es|ion) with (?:the )?(?:bile|biliary)\b",
+        r"\bruptur(?:e|ed)\b", r"\binfect(?:ion|ed|ious)\b", r"\babscess\b", r"\b(?:cysto)?biliary communication\b", r"\bcommunicat(?:es|ion) with (?:the )?(?:bile|biliary)\b",
         r"\bair[- ]fluid level\b", r"\bfistula\b",
     ]),
     "serology_positive": ("Positive echinococcus serology", [
