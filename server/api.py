@@ -80,6 +80,25 @@ app = FastAPI(title="EchinoAI API", version=VERSION)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
+# ---------------- warm-up ----------------
+# On a Pi 4 the first CT image takes ~55 s (torch import + model load); after that ~6 s.
+# Load the CT model in the background right after start, so the first doctor (or judge) does not wait.
+def _warm_up():
+    try:
+        from PIL import Image
+        with LOCK:
+            imaging.analyze_image(Image.new("RGB", (256, 256), (90, 90, 90)), "CT scan")
+        print("EchinoAI: CT image model warmed up", flush=True)
+    except Exception as e:                       # never stops the server: the image model is optional
+        print(f"EchinoAI: CT warm-up skipped ({e})", flush=True)
+
+
+@app.on_event("startup")
+def _start_warm_up():
+    if os.environ.get("ECHINOAI_WARMUP", "1") != "0":
+        threading.Thread(target=_warm_up, daemon=True).start()
+
+
 class AnalyseIn(BaseModel):
     report: str = Field(..., min_length=1, max_length=20000)
     size_cm: float | None = None
