@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">EchinoAI</string>
     <!-- The Raspberry Pi backend the app talks to (public Tailscale Funnel link). Can also be changed inside the app: tap the dot at the top right. -->
-    <string name="server_url">https://CHANGE-ME.ts.net</string>
+    <string name="server_url">https://echinoai.taild2872f.ts.net</string>
 </resources>
