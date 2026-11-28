@@ -4,3 +4,9 @@ __pycache__/
 models/
 logs/audit_log.csv
 .streamlit/secrets.toml
+
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

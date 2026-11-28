@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EchinoAI</string>
+    <!-- The online app this APK opens. Change it here if the Streamlit link changes. -->
+    <string name="app_url">https://echinoai.streamlit.app/?embed=true</string>
+    <string name="offline_title">Can\'t reach EchinoAI</string>
+    <string name="offline_body">Check that the phone has internet, then tap to try again.\n\nIf the app was asleep, it can take up to a minute to wake up.</string>
+</resources>
