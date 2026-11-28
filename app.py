@@ -522,9 +522,10 @@ with t4:
 with t5:
     st.markdown(
         "**Team XLGAH** at DATANYX'26, MJCET Hyderabad, problem statement 1502: Decoding Hydatid Cyst Stages for the Right Treatment.\n\n"
-        "- Person A, Monish: WHO rules, clinical logic and pitch\n"
-        "- Person B: CT image AI\n"
-        "- Person C: app, ML and integration\n\n"
+        "- **Monish S** (team lead): WHO rules, clinical logic and test cases\n"
+        "- **Lokesh R**: CT image AI\n"
+        "- **Person C**: app, ML and integration\n"
+        "- **Darius A**: slides and pitch deck\n\n"
         "**Sources**\n\n"
         "- WHO Informal Working Group on Echinococcosis (Brunetti E, Kern P, Vuitton DA). Expert consensus for the diagnosis "
         "and treatment of cystic and alveolar echinococcosis in humans. *Acta Tropica* 2010; 114: 1–16.\n"
