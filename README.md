@@ -155,7 +155,7 @@ When many doctors use it at once, their requests wait in a short queue instead o
 
 ## On AWS (optional)
 
-The Pi stays the server and works offline. With AWS turned on, every signed-off case also goes to our AWS account: the sign-off record into a **DynamoDB** database, and the de-identified report, the scan and the VEYRA report PDF the patient brought into a private, encrypted **S3** bucket. Uploads run in the background from a local queue, so a doctor never waits and nothing is lost when the Pi is offline. The website can also be served from **S3 + CloudFront**, with `/api` passed through to the Pi. VEYRA has its own separate website and nothing in common with this setup. Step-by-step setup: [`deploy/aws/README.md`](deploy/aws/README.md). Test without an account: `python tools/test_aws.py`.
+The Pi stays the server and works offline. With AWS turned on, every signed-off case also goes to our AWS account: the sign-off record into a **DynamoDB** database, and the de-identified report, the scan and the VEYRA report PDF the patient brought into a private, encrypted **S3** bucket. Uploads run in the background from a local queue, so a doctor never waits and nothing is lost when the Pi is offline. The website can also be served from **S3 + CloudFront**, with `/api` passed through to the Pi. VEYRA has its own separate website and nothing in common with this setup. Live on AWS: **https://d3r2rz0shwy2jf.cloudfront.net** (website on CloudFront, analyses run on the Pi). Step-by-step setup: [`deploy/aws/README.md`](deploy/aws/README.md). Test without an account: `python tools/test_aws.py`.
 
 ## Run it yourself
 
