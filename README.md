@@ -153,6 +153,10 @@ Each part is built so that patient data stays where it belongs.
 
 When many doctors use it at once, their requests wait in a short queue instead of failing. Every night the Pi makes a backup of what it has learned.
 
+## On AWS (optional)
+
+The Pi stays the server and works offline. With AWS turned on, every signed-off case also goes to our AWS account: the sign-off record into a **DynamoDB** database, and the de-identified report, the scan and the VEYRA report PDF the patient brought into a private, encrypted **S3** bucket. Uploads run in the background from a local queue, so a doctor never waits and nothing is lost when the Pi is offline. The website can also be served from **S3 + CloudFront**, with `/api` passed through to the Pi. VEYRA has its own separate website and nothing in common with this setup. Step-by-step setup: [`deploy/aws/README.md`](deploy/aws/README.md). Test without an account: `python tools/test_aws.py`.
+
 ## Run it yourself
 
 To run EchinoAI on a laptop, open PowerShell and run these commands.
@@ -171,13 +175,19 @@ Then open http://localhost:8000, choose a scan type, paste a scan report and pre
 
 The website only shows what a doctor needs. For a demo or for testing, open http://localhost:8000/?demo once instead. This adds example reports and our 58 test cases to the New case page, along with a Learning page. The cases H04, H09 and H13 are good to start with, because they show a clear case, a vague case and a complicated one. To hide these extras again, open the site with `?demo=0`.
 
+### The website
+
+The website works the same on a phone and a computer, and it is also what the Android app shows. Each page has its own title and description, so a bookmark or a shared link says where it points, and sharing the link on WhatsApp or LinkedIn shows a preview picture. A wrong link opens a proper "page not found" page instead of an error. The footer has the team's email and address, the [privacy policy](https://github.com/Ray-5106/EchinoAI/blob/web/web/public/privacy.html) and the [terms of use](https://github.com/Ray-5106/EchinoAI/blob/web/web/public/terms.html). EchinoAI sets no cookies and has no analytics or tracking, so there is no cookie banner.
+
+The start page builds up line by line when it opens, pages fade in when you switch between them, and new results slide in after **Analyse**. Buttons and cards react when you hover with a mouse or press on a phone, and the top bar, cards and phone tab bar are frosted glass. If the phone or computer has "reduce motion" turned on, all of this movement switches off. The site also ships `robots.txt` (search engines may list the pages but not the API), `sitemap.xml` and a full set of icons for browsers and phones.
+
 To try the VEYRA report, upload `tests/veyra_report_demo.pdf` next to a scan report, and check the reader with `python tools/test_device_report.py`. To set up the Raspberry Pi, run `WITH_TORCH=1 bash deploy/pi/pi_setup.sh` on the Pi, which installs everything and starts EchinoAI when the Pi boots.
 
 ## Project layout
 
 ```
 server/                   the EchinoAI server that runs on the Raspberry Pi
-web/                      the EchinoAI website (also used inside the Android app)
+web/                      the EchinoAI website (also used inside the Android app): pages, 404, privacy, terms, icons
 android/                  the Android app
 echostage/                the decision engine
   lexicon.py, extract.py    WHO signs, negations and the words behind them
@@ -188,7 +198,9 @@ echostage/                the decision engine
   memory_care.py            keeps the memory small so it can learn for years
   learning.py, imaging.py   scan images: image models and the scan memory
   veyra_report.py           reads the VEYRA report PDF and turns it into findings
+  cloud.py                  optional AWS link: sign-offs to DynamoDB, case files to S3, offline queue
 deploy/pi/                setup and nightly backup for the Raspberry Pi
+deploy/aws/               AWS: DynamoDB + S3 setup, turning it on for the Pi, website on CloudFront
 tests/                    the hand-written test cases and a demo VEYRA report PDF
 tools/                    test and demo scripts
 app.py                    the older Streamlit version, kept as a backup
