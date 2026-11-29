@@ -175,13 +175,19 @@ Then open http://localhost:8000, choose a scan type, paste a scan report and pre
 
 The website only shows what a doctor needs. For a demo or for testing, open http://localhost:8000/?demo once instead. This adds example reports and our 58 test cases to the New case page, along with a Learning page. The cases H04, H09 and H13 are good to start with, because they show a clear case, a vague case and a complicated one. To hide these extras again, open the site with `?demo=0`.
 
+### The website
+
+The website works the same on a phone and a computer, and it is also what the Android app shows. Each page has its own title and description, so a bookmark or a shared link says where it points, and sharing the link on WhatsApp or LinkedIn shows a preview picture. A wrong link opens a proper "page not found" page instead of an error. The footer has the team's email and address, the [privacy policy](https://github.com/Ray-5106/EchinoAI/blob/web/web/public/privacy.html) and the [terms of use](https://github.com/Ray-5106/EchinoAI/blob/web/web/public/terms.html). EchinoAI sets no cookies and has no analytics or tracking, so there is no cookie banner.
+
+The start page builds up line by line when it opens, pages fade in when you switch between them, and new results slide in after **Analyse**. Buttons and cards react when you hover with a mouse or press on a phone, and the top bar, cards and phone tab bar are frosted glass. If the phone or computer has "reduce motion" turned on, all of this movement switches off. The site also ships `robots.txt` (search engines may list the pages but not the API), `sitemap.xml` and a full set of icons for browsers and phones.
+
 To try the VEYRA report, upload `tests/veyra_report_demo.pdf` next to a scan report, and check the reader with `python tools/test_device_report.py`. To set up the Raspberry Pi, run `WITH_TORCH=1 bash deploy/pi/pi_setup.sh` on the Pi, which installs everything and starts EchinoAI when the Pi boots.
 
 ## Project layout
 
 ```
 server/                   the EchinoAI server that runs on the Raspberry Pi
-web/                      the EchinoAI website (also used inside the Android app)
+web/                      the EchinoAI website (also used inside the Android app): pages, 404, privacy, terms, icons
 android/                  the Android app
 echostage/                the decision engine
   lexicon.py, extract.py    WHO signs, negations and the words behind them
