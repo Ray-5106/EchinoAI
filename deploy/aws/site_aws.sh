@@ -64,6 +64,7 @@ if [ -z "$DIST_ID" ] || [ "$DIST_ID" = "None" ]; then
   fi
   CONFIG="{\"CallerReference\":\"$SITE-$(date +%s)\",\"Comment\":\"$SITE\",\"Enabled\":true,
     \"DefaultRootObject\":\"index.html\",\"HttpVersion\":\"http2and3\",\"PriceClass\":\"PriceClass_200\",
+    \"CustomErrorResponses\":{\"Quantity\":1,\"Items\":[{\"ErrorCode\":403,\"ResponsePagePath\":\"/404.html\",\"ResponseCode\":\"404\",\"ErrorCachingMinTTL\":10}]},
     \"Origins\":$ORIGINS,\"CacheBehaviors\":$BEHAVIORS,
     \"DefaultCacheBehavior\":{\"TargetOriginId\":\"site-s3\",\"ViewerProtocolPolicy\":\"redirect-to-https\",
       \"CachePolicyId\":\"$CACHE_OPTIMIZED\",\"Compress\":true,

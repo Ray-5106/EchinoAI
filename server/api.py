@@ -417,6 +417,12 @@ if os.path.isdir(WEB_DIST):
         f = os.path.join(WEB_DIST, path)
         if path and os.path.isfile(f) and os.path.abspath(f).startswith(WEB_DIST):
             return FileResponse(f)
+        # The app uses #page links, so any other path is a wrong link: show the 404 page with a real 404 status
+        nf = os.path.join(WEB_DIST, "404.html")
+        if path and not path.startswith("api/") and os.path.isfile(nf):
+            return FileResponse(nf, status_code=404)
+        if path.startswith("api/"):
+            return JSONResponse({"detail": "Not found"}, status_code=404)
         return FileResponse(os.path.join(WEB_DIST, "index.html"))
 else:
     @app.get("/", include_in_schema=False)

@@ -1,0 +1,7 @@
+# EchinoAI is a doctor's tool. The pages can be indexed, the API cannot.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /docs
+
+Sitemap: https://echinoai.taild2872f.ts.net/sitemap.xml

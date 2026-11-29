@@ -11,7 +11,20 @@ const PAGES = [
   ['about', 'About', 'M12 8v.01M11 12h1v5h1'],
 ]
 
-const fromHash = () => (PAGES.find(p => location.hash === `#${p[0]}`) || PAGES[0])[0]
+// Unknown links (#something-old) get a "not found" page instead of silently showing New case
+const fromHash = () => {
+  const h = location.hash.replace(/^#/, '')
+  if (!h || h === 'main') return 'stage'
+  return (PAGES.find(p => p[0] === h) || ['missing'])[0]
+}
+
+// Title and description per page, so tabs, bookmarks and shared links say where they point
+const META = {
+  stage: ['New case · EchinoAI', "Stage a hydatid cyst from the imaging report and scan: WHO-IWGE stage, the evidence, how sure EchinoAI is, and the treatment options."],
+  learning: ['Learning · EchinoAI', 'How EchinoAI learns from cases that doctors sign off, with the scores before and after.'],
+  about: ['About · EchinoAI', 'How to use EchinoAI, how it was tested, its limits, privacy and the team behind it.'],
+  missing: ['Page not found · EchinoAI', 'This EchinoAI page does not exist.'],
+}
 
 function Icon({ d }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -33,6 +46,12 @@ export default function App() {
     api.health().then(setHealth).catch(() => setHealth(null))
   }
   useEffect(() => { connect(); const t = setInterval(() => api.health().then(h => { setHealth(h); setDown('') }).catch(() => setHealth(null)), 20000); return () => clearInterval(t) }, [])
+
+  useEffect(() => {
+    const [title, desc] = META[page] || META.stage
+    document.title = title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', desc)
+  }, [page])
 
   const ok = !!health
   return (
@@ -65,13 +84,20 @@ export default function App() {
             {page === 'stage' && <StagePage meta={meta} />}
             {page === 'learning' && DEMO && <LearningPage />}
             {page === 'about' && <AboutPage meta={meta} />}
+            {page === 'missing' && <NotFound onHome={() => go('stage')} />}
           </>
         )}
       </main>
 
       <footer className="foot">
         <div className="disclaimer" role="note"><b>Not a diagnosis.</b> Only to be used as a doctor's aid tool.</div>
-        EchinoAI · Team Tech_Forge · DATANYX'26, MJCET · <a href="./privacy.html">Privacy policy</a>
+        <div>EchinoAI · Team Tech_Forge · DATANYX'26, MJCET, Banjara Hills, Hyderabad</div>
+        <div className="footlinks">
+          <a href="mailto:rayhanhameed5@gmail.com">rayhanhameed5@gmail.com</a>
+          <a href="./privacy.html">Privacy policy</a>
+          <a href="./terms.html">Terms of use</a>
+        </div>
+        <div className="fine">No cookies, no tracking.</div>
       </footer>
 
       <nav className="bottombar" aria-label="Main">
@@ -81,12 +107,23 @@ export default function App() {
   )
 }
 
+function NotFound({ onHome }) {
+  return (
+    <Card className="notfound">
+      <p className="nf-code" aria-hidden="true">4<span>0</span>4</p>
+      <h1 className="nf-h">We couldn't find that page</h1>
+      <p className="fine">The link may be old or typed wrong. Nothing was lost.</p>
+      <button className="btn primary" onClick={onHome}>Start a new case</button>
+    </Card>
+  )
+}
+
 function Settings({ health, onSave }) {
   const [url, setUrl] = useState(apiBase())
   return (
     <Card title="Server" style={{ marginBottom: '1rem' }}>
       <label className="lbl" htmlFor="srv">EchinoAI server address</label>
-      <input id="srv" type="text" inputMode="url" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://echinoai-pi.your-tailnet.ts.net" />
+      <input id="srv" type="text" inputMode="url" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://echinoai.taild2872f.ts.net" />
       <div className="hint">Leave empty on the website served by the Pi. In the phone app, use the Pi's public link, or http://&lt;Pi IP&gt;:8000 on the same Wi-Fi.</div>
       {health && <div className="fine">Connected · {health.version} · {health.time}</div>}
       <div className="row" style={{ marginTop: '.8rem' }}>

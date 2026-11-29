@@ -223,3 +223,13 @@ details.more > summary:focus-visible { outline: 3px solid #E2B23E; outline-offse
 
 .foot .disclaimer { font-size: .95rem; color: var(--ink, #1E3A2B); background: rgba(255,255,255,.55); border: 1px solid var(--line, #E3DCCF);
   border-radius: 14px; padding: .6rem 1rem; margin: 0 auto .7rem; max-width: 46rem; text-align: center; }
+
+/* footer contact + legal links, 404 view */
+.foot .footlinks { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.1rem; margin: .45rem 0 .3rem; }
+.foot .footlinks a { color: var(--green, #1E3A2B); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.notfound { text-align: center; max-width: 480px; margin: 2rem auto; }
+.nf-code { font-size: 4.5rem; font-weight: 800; line-height: 1; margin: .2rem 0 .4rem; color: var(--green, #1E3A2B); letter-spacing: -.04em; }
+.nf-code span { color: var(--mustard, #E2B33C); }
+.nf-h { font-size: 1.35rem; margin: 0 0 .3rem; }
+.notfound .btn { margin-top: 1rem; }
+html, body { overflow-x: clip; }
