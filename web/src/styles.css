@@ -233,3 +233,51 @@ details.more > summary:focus-visible { outline: 3px solid #E2B23E; outline-offse
 .nf-h { font-size: 1.35rem; margin: 0 0 .3rem; }
 .notfound .btn { margin-top: 1rem; }
 html, body { overflow-x: clip; }
+
+/* ---------- motion and glass (all of it switches off with "reduce motion" in the phone or computer settings) ---------- */
+:root { --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-spring: cubic-bezier(.34, 1.4, .64, 1); }
+
+/* intro: the start page builds up line by line, then the form card slides in */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+.nav { animation: rise .6s var(--ease-out) both; }
+.hero .eyebrow { animation: rise .6s var(--ease-out) .05s both; }
+.hero h1.h1 { animation: rise .7s var(--ease-out) .12s both; }
+.hero .lead { animation: rise .7s var(--ease-out) .24s both; }
+.hero > :last-child { animation: pop .75s var(--ease-out) .3s both; }
+.h1 em { background: linear-gradient(transparent 62%, rgba(226,179,60,.35) 62%) no-repeat 0 0 / 0% 100%; animation: mark .9s var(--ease-out) .8s forwards; }
+@keyframes mark { to { background-size: 100% 100%; } }
+
+/* page change: the new page fades up instead of jumping */
+.page-enter { animation: rise .45s var(--ease-out) both; }
+.page-enter .card, .page-enter .stagechip { animation: pop .55s var(--ease-out) both; }
+.page-enter .card:nth-of-type(2), .page-enter .stagechip:nth-child(2) { animation-delay: .05s; }
+.page-enter .card:nth-of-type(3), .page-enter .stagechip:nth-child(3) { animation-delay: .1s; }
+.page-enter .stagechip:nth-child(4) { animation-delay: .15s; } .page-enter .stagechip:nth-child(5) { animation-delay: .2s; }
+.page-enter .stagechip:nth-child(6) { animation-delay: .25s; } .page-enter .stagechip:nth-child(7) { animation-delay: .3s; }
+
+/* transitions on everything you can press */
+.tab, .server, .btn, .seg button, .drop, .bottombar button, .stagechip, .card, .foot a, textarea, input, select {
+  transition: background-color .25s var(--ease-out), color .25s var(--ease-out), border-color .25s var(--ease-out),
+              box-shadow .3s var(--ease-out), transform .3s var(--ease-out), opacity .25s; }
+.btn:active:not(:disabled), .seg button:active, .bottombar button:active, .tab:active { transform: scale(.96); transition-duration: .08s; }
+
+/* hover: only on devices with a mouse, so phones never get stuck in a hover state */
+@media (hover: hover) and (pointer: fine) {
+  .btn.primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(226,178,62,.45); }
+  .btn.ghost:hover, .btn.dark:hover { transform: translateY(-1px); }
+  .card:hover { box-shadow: 0 16px 48px rgba(30,58,43,.11); }
+  .stagechip:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(30,58,43,.12); }
+  .drop:hover { border-color: var(--green); background: #F2F6F0; }
+  .brand img { transition: transform .6s var(--ease-spring); } .brand:hover img { transform: rotate(-12deg) scale(1.06); }
+  .foot a { text-decoration-color: transparent; } .foot a:hover { text-decoration-color: currentColor; color: var(--green); }
+}
+
+/* glass: frosted nav, cards and phone tab bar (the page already has a soft colour wash behind them) */
+.nav, .card { border-color: rgba(255,255,255,.65); box-shadow: 0 10px 40px rgba(30,58,43,.07), inset 0 1px 0 rgba(255,255,255,.8); }
+.eyebrow { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+@media (max-width: 720px) {
+  .bottombar { background: rgba(30,58,43,.82); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    border: 1px solid rgba(255,255,255,.12); }
+}
+@media (prefers-reduced-motion: reduce) { .h1 em { background-size: 100% 100%; } .bottombar { backdrop-filter: none !important; } }

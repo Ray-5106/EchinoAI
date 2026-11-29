@@ -80,12 +80,12 @@ export default function App() {
             </div>
           </Card>
         ) : !meta ? <Spinner label="Connecting" /> : (
-          <>
+          <div className="page-enter" key={page}>
             {page === 'stage' && <StagePage meta={meta} />}
             {page === 'learning' && DEMO && <LearningPage />}
             {page === 'about' && <AboutPage meta={meta} />}
             {page === 'missing' && <NotFound onHome={() => go('stage')} />}
-          </>
+          </div>
         )}
       </main>
 
